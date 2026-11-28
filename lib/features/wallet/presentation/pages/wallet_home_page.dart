@@ -7,29 +7,41 @@ import 'package:wallet_unsaac/features/wallet/presentation/widgets/firebase_stat
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_tile.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_state.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_cubit.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_state.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_selector.dart';
 
-/// Pantalla principal de Wallet UNSAAC (Sesión 1).
-///
-/// Muestra el resumen que entrega el repositorio y permite alternar el tema.
-/// El cambio de tema lo resuelve `ThemeCubit`; la pantalla solo envía la
-/// intención del usuario y se reconstruye cuando el estado cambia.
+/// La pantalla traduce estados y envía eventos; los totales viven en el dominio.
 class WalletHomePage extends StatelessWidget {
   const WalletHomePage({super.key, required this.firebaseStatus});
 
   final FirebaseStatus firebaseStatus;
 
-  void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$feature se habilita en la Sesión 2.'),
-          duration: const Duration(seconds: 2),
+  Future<void> _confirmClear(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Vaciar historial?'),
+        content: const Text(
+          'Se eliminarán todos los movimientos de esta sesión.',
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Vaciar'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirmed != true) return;
+    context.read<MovementsBloc>().add(const MovementsCleared());
   }
 
   @override
@@ -47,9 +59,13 @@ class WalletHomePage extends StatelessWidget {
               color: theme.colorScheme.primary,
             ),
             const SizedBox(width: 8),
-            const Text(
-              'Wallet UNSAAC',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+            const Flexible(
+              child: Text(
+                'Wallet UNSAAC',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+              ),
             ),
           ],
         ),
@@ -75,113 +91,158 @@ class WalletHomePage extends StatelessWidget {
             }),
             onPressed: () => context.read<ThemeCubit>().toggle(),
           ),
+          PopupMenuButton<String>(
+            tooltip: 'Opciones del historial',
+            onSelected: (_) => _confirmClear(context),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
+            ],
+          ),
           const SizedBox(width: 8),
         ],
       ),
-      body: BlocBuilder<BalanceCubit, BalanceState>(
-        builder: (context, state) {
-          if (state is BalanceInitial || state is BalanceLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state is BalanceFailure) {
-            return _ErrorView(
-              message: state.message,
-              onRetry: context.read<BalanceCubit>().load,
-            );
-          }
+      body: BlocBuilder<MovementsBloc, MovementsState>(
+        builder: (context, state) => switch (state) {
+          MovementsInitial() || MovementsLoading() => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          MovementsFailure(:final message) => _ErrorView(
+            message: message,
+            onRetry: () =>
+                context.read<MovementsBloc>().add(const MovementsStarted()),
+          ),
+          MovementsReady(:final summary) => _MovementsView(
+            summary: summary,
+            firebaseStatus: firebaseStatus,
+          ),
+        },
+      ),
+    );
+  }
+}
 
-          final summary = (state as BalanceSuccess).summary;
-          return BlocBuilder<PrivacyCubit, PrivacyState>(
-            builder: (context, privacy) => RefreshIndicator(
-              onRefresh: context.read<BalanceCubit>().load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
-                  Text(
-                    'Hola, estudiante UNSAAC',
-                    style: theme.textTheme.headlineSmall?.copyWith(
+class _MovementsView extends StatelessWidget {
+  const _MovementsView({required this.summary, required this.firebaseStatus});
+
+  final WalletSummary summary;
+  final FirebaseStatus firebaseStatus;
+
+  void _addDemoMovement(BuildContext context, MovementType type) {
+    final now = DateTime.now();
+    final isIncome = type == MovementType.income;
+    final movement = Movement(
+      id: 'tx-${now.microsecondsSinceEpoch}',
+      title: isIncome ? 'Ingreso de demostración' : 'Egreso de demostración',
+      category: isIncome ? 'Ingreso extra' : 'Alimentación',
+      amount: isIncome ? 150 : 25.50,
+      type: type,
+      date: now,
+    );
+    context.read<MovementsBloc>().add(MovementAdded(movement));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BlocBuilder<PrivacyCubit, PrivacyState>(
+      builder: (context, privacy) => RefreshIndicator(
+        onRefresh: () async {
+          final bloc = context.read<MovementsBloc>();
+          final completed = bloc.stream.firstWhere(
+            (state) => state is MovementsReady || state is MovementsFailure,
+          );
+          bloc.add(const MovementsStarted());
+          await completed;
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            Text(
+              'Hola, estudiante UNSAAC',
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Este es el resumen de tus finanzas en noviembre de 2026.',
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+            BalanceCard(
+              summary: summary,
+              hideBalance: privacy.hidden,
+              onTogglePrivacy: context.read<PrivacyCubit>().toggle,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () =>
+                        _addDemoMovement(context, MovementType.income),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Ingreso'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () =>
+                        _addDemoMovement(context, MovementType.expense),
+                    icon: const Icon(Icons.remove_rounded),
+                    label: const Text('Egreso'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Últimos movimientos',
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Este es el resumen de tus finanzas en noviembre de 2026.',
-                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                Text(
+                  '${summary.movements.length} registros',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(height: 20),
-                  BalanceCard(
-                    summary: summary,
-                    hideBalance: privacy.hidden,
-                    onTogglePrivacy: context.read<PrivacyCubit>().toggle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (summary.isEmpty)
+              const _EmptyMovements()
+            else
+              for (final movement in summary.movements) ...[
+                MovementTile(
+                  movement: movement,
+                  hideAmount: privacy.hidden,
+                  onDelete: () => context.read<MovementsBloc>().add(
+                    MovementRemoved(movement.id),
                   ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: () =>
-                              _showComingSoon(context, 'Registrar ingreso'),
-                          icon: const Icon(Icons.add_rounded),
-                          label: const Text('Ingreso'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () =>
-                              _showComingSoon(context, 'Registrar egreso'),
-                          icon: const Icon(Icons.remove_rounded),
-                          label: const Text('Egreso'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Últimos movimientos',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            _showComingSoon(context, 'El historial completo'),
-                        child: const Text('Ver todos'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  if (summary.isEmpty)
-                    const _EmptyMovements()
-                  else
-                    for (final movement in summary.movements) ...[
-                      MovementTile(
-                        movement: movement,
-                        hideAmount: privacy.hidden,
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                  const SizedBox(height: 12),
-                  FirebaseStatusCard(status: firebaseStatus),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Text(
-                      'Datos de demostración · Wallet UNSAAC 1.0.0',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+                const SizedBox(height: 10),
+              ],
+            const SizedBox(height: 12),
+            FirebaseStatusCard(status: firebaseStatus),
+            const SizedBox(height: 16),
+            Center(
+              child: Text(
+                'Datos de demostración · Wallet UNSAAC 1.0.0',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
@@ -191,7 +252,7 @@ class _ErrorView extends StatelessWidget {
   const _ErrorView({required this.message, required this.onRetry});
 
   final String message;
-  final Future<void> Function() onRetry;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {

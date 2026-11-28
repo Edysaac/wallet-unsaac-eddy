@@ -10,7 +10,9 @@ import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_reposit
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_cubit.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 
 // Activado únicamente con --dart-define=SIMULAR_ERROR=true para la demostración.
 const _simularError = bool.fromEnvironment('SIMULAR_ERROR');
@@ -27,6 +29,17 @@ class _FailOnceRepository implements WalletRepository {
     }
     return _delegate.loadSummary();
   }
+
+  @override
+  Future<WalletSummary> addMovement(Movement movement) =>
+      _delegate.addMovement(movement);
+
+  @override
+  Future<WalletSummary> removeMovement(String movementId) =>
+      _delegate.removeMovement(movementId);
+
+  @override
+  Future<WalletSummary> clearMovements() => _delegate.clearMovements();
 }
 
 /// Raíz de la aplicación.
@@ -34,11 +47,9 @@ class _FailOnceRepository implements WalletRepository {
 /// Aquí se inyectan las dependencias que el resto del árbol necesita:
 /// - `RepositoryProvider<WalletRepository>`: capa de datos disponible para
 ///   cualquier pantalla o bloc.
-/// - `BlocProvider<ThemeCubit>`: estado global del tema.
-///
-/// `BlocBuilder` escucha el `ThemeCubit` y reconstruye `MaterialApp` cuando
-/// cambia el modo claro/oscuro. Es el primer flujo evento → estado → interfaz
-/// del curso.
+/// - `MovementsBloc`: resumen y operaciones de la Sesión 2.
+/// - `ThemeCubit` y `PrivacyCubit`: preferencias de la Sesión 1.
+/// Los providers se mantienen por encima de MaterialApp al cambiar el tema.
 class WalletApp extends StatelessWidget {
   const WalletApp({
     super.key,
@@ -61,9 +72,22 @@ class WalletApp extends StatelessWidget {
               : InMemoryWalletRepository(),
         ),
       ],
-      child: BlocProvider(
-        create: (_) =>
-            ThemeCubit(preferences: themePreferences, initialMode: initialMode),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) => ThemeCubit(
+              preferences: themePreferences,
+              initialMode: initialMode,
+            ),
+          ),
+          BlocProvider(create: (_) => PrivacyCubit()),
+          BlocProvider(
+            lazy: false,
+            create: (context) =>
+                MovementsBloc(repository: context.read<WalletRepository>())
+                  ..add(const MovementsStarted()),
+          ),
+        ],
         child: BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, themeState) {
             return MaterialApp(
@@ -72,16 +96,7 @@ class WalletApp extends StatelessWidget {
               theme: AppTheme.light(themeState.seedColor),
               darkTheme: AppTheme.dark(themeState.seedColor),
               themeMode: themeState.mode,
-              home: MultiBlocProvider(
-                providers: [
-                  BlocProvider(create: (_) => PrivacyCubit()),
-                  BlocProvider(
-                    create: (context) =>
-                        BalanceCubit(context.read<WalletRepository>())..load(),
-                  ),
-                ],
-                child: WalletHomePage(firebaseStatus: firebaseStatus),
-              ),
+              home: WalletHomePage(firebaseStatus: firebaseStatus),
             );
           },
         ),

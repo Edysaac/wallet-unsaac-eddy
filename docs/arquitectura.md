@@ -1,4 +1,4 @@
-# Arquitectura de Wallet UNSAAC — Sesión 1
+# Arquitectura de Wallet UNSAAC — Sesión 2
 
 ## Diagrama de capas
 
@@ -7,24 +7,37 @@ flowchart TB
     subgraph P["Presentación (Flutter)"]
         UI["WalletHomePage<br/>BalanceCard · MovementTile"]
         BB["BlocBuilder / BlocProvider"]
-    end
-    subgraph D["Dominio (Dart puro)"]
+        MB["MovementsBloc<br/>eventos y estados sellados"]
         TS["ThemeState"]
         TC["ThemeCubit"]
+        PC["PrivacyCubit"]
+    end
+    subgraph D["Dominio (Dart puro)"]
         WS["WalletSummary · Movement"]
         WR["WalletRepository (contrato)"]
     end
     subgraph DAT["Datos"]
         IMR["InMemoryWalletRepository"]
-        FB["FirebaseBootstrap → firebase_core"]
+    end
+    subgraph ROOT["Composición e infraestructura"]
+        APP["WalletApp<br/>RepositoryProvider → MultiBlocProvider"]
+        FB["FirebaseBootstrap → FirebaseStatus"]
     end
     UI --> BB
     BB -->|"lee estado"| TC
     UI -->|"toggle()"| TC
     TC --> TS
-    UI -->|"loadSummary()"| WR
-    WR -.->|"implementa"| IMR
-    FB -.->|"credenciales"| IMR
+    UI -->|"evento"| MB
+    MB -->|"consulta contrato"| WR
+    MB -->|"estado"| BB
+    BB -->|"reconstruye"| UI
+    UI -->|"privacidad"| PC
+    IMR -.->|"implementa"| WR
+    MB --> WS
+    IMR --> WS
+    APP -->|"inyecta"| MB
+    APP -->|"crea"| IMR
+    FB -->|"estado de conexión"| APP
 ```
 
 ## Regla de dependencia
@@ -37,6 +50,38 @@ presentation  →  domain  ←  data
 - `data` implementa los contratos y depende de infraestructura (memoria,
   Firebase, HTTP).
 - `domain` no importa `flutter/material.dart`, `firebase_core` ni `http`.
+
+`WalletApp` es la raíz de composición: conoce la implementación de datos y la
+inyecta como contrato. La pantalla solo envía eventos y usa un switch exhaustivo
+para `Initial`, `Loading`, `Ready` y `Failure`. Firebase se inicializa al arrancar;
+los movimientos siguen en memoria y no se leen ni escriben en Firebase.
+
+## Flujo de movimientos
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant W as WalletHomePage
+    participant B as MovementsBloc
+    participant R as WalletRepository
+    participant V as BlocBuilder
+    U->>W: pulsa Ingreso
+    W->>B: MovementAdded(movement)
+    B->>R: addMovement(movement)
+    R-->>B: WalletSummary con lista inmutable
+    B-->>V: MovementsReady(summary)
+    V-->>U: saldo y movimientos actualizados
+```
+
+Los totales se calculan en `WalletSummary`. `Movement` y `WalletSummary`
+comparan por valor con Equatable; eliminar un id inexistente desde `Ready`
+suprime una emisión equivalente. Solo el inicio, recarga o reintento emite
+`Loading`; alta, baja y limpieza mantienen la lista durante la espera y terminan
+en `Ready` o `Failure`. Mantener la lista también ante un fallo de mutación es
+parte del reto 3, pendiente en esta etapa.
+
+`BalanceCubit` queda como referencia de la Sesión 1 y conserva sus pruebas
+unitarias; la aplicación ya utiliza exclusivamente `MovementsBloc` para los datos.
 
 ## Flujo del tema
 
@@ -63,7 +108,7 @@ features/
 └── wallet/
     ├── domain/        # entidades y contratos
     ├── data/          # implementaciones (memoria, Firestore)
-    └── presentation/  # páginas y widgets
+    └── presentation/  # blocs/movements, cubits, páginas y widgets
 ```
 
 Cuando la unidad avance, se agregarán `features/auth/` y

@@ -8,10 +8,12 @@ class MovementTile extends StatelessWidget {
     super.key,
     required this.movement,
     required this.hideAmount,
+    required this.onDelete,
   });
 
   final Movement movement;
   final bool hideAmount;
+  final VoidCallback onDelete;
 
   static const Color _incomeLight = Color(0xFF2E7D32);
   static const Color _incomeDark = Color(0xFF81C784);
@@ -48,11 +50,21 @@ class MovementTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: Text(
-          hideAmount
-              ? '••••••'
-              : '${movement.isIncome ? '+' : '-'} ${MoneyFormat.soles(movement.amount)}',
-          style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              hideAmount
+                  ? '••••••'
+                  : '${movement.isIncome ? '+' : '-'} ${MoneyFormat.soles(movement.amount)}',
+              style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+            ),
+            IconButton(
+              tooltip: 'Eliminar ${movement.title}',
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
+          ],
         ),
       ),
     );

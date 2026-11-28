@@ -9,18 +9,19 @@ import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_cubit.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_selector.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 
-class CountingRepository implements WalletRepository {
+class CountingRepository extends InMemoryWalletRepository {
+  CountingRepository() : super(latency: Duration.zero);
   int calls = 0;
-  final delegate = InMemoryWalletRepository(latency: Duration.zero);
 
   @override
   Future<WalletSummary> loadSummary() {
     calls++;
-    return delegate.loadSummary();
+    return super.loadSummary();
   }
 }
 
@@ -36,7 +37,11 @@ void main() {
           providers: [
             BlocProvider(create: (_) => ThemeCubit(preferences: prefs)),
             BlocProvider(create: (_) => PrivacyCubit()),
-            BlocProvider(create: (_) => BalanceCubit(repository)..load()),
+            BlocProvider(
+              create: (_) =>
+                  MovementsBloc(repository: repository)
+                    ..add(const MovementsStarted()),
+            ),
           ],
           child: const MaterialApp(
             home: WalletHomePage(
@@ -79,7 +84,11 @@ void main() {
                 ThemeCubit(preferences: prefs, initialMode: ThemeMode.dark),
           ),
           BlocProvider(create: (_) => PrivacyCubit()),
-          BlocProvider(create: (_) => BalanceCubit(repository)..load()),
+          BlocProvider(
+            create: (_) =>
+                MovementsBloc(repository: repository)
+                  ..add(const MovementsStarted()),
+          ),
         ],
         child: const MaterialApp(
           home: WalletHomePage(firebaseStatus: FirebaseStatus.notConfigured()),

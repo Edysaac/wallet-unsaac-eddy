@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
-import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_cubit.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_state.dart';
 
-class TestRepository implements WalletRepository {
-  TestRepository(this.responses);
+class TestRepository extends InMemoryWalletRepository {
+  TestRepository(this.responses) : super(latency: Duration.zero);
   final List<Future<WalletSummary> Function()> responses;
   int calls = 0;
   @override

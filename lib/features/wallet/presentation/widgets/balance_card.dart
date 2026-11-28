@@ -49,15 +49,16 @@ class BalanceCard extends StatelessWidget {
                 color: onPrimaryMuted,
               ),
               const SizedBox(width: 8),
-              Text(
-                'Saldo disponible',
-                style: TextStyle(
-                  color: onPrimaryMuted,
-                  fontSize: 14,
-                  letterSpacing: 0.2,
+              Expanded(
+                child: Text(
+                  'Saldo disponible',
+                  style: TextStyle(
+                    color: onPrimaryMuted,
+                    fontSize: 14,
+                    letterSpacing: 0.2,
+                  ),
                 ),
               ),
-              const Spacer(),
               IconButton(
                 tooltip: hideBalance ? 'Mostrar saldo' : 'Ocultar saldo',
                 onPressed: onTogglePrivacy,

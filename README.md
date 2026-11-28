@@ -1,13 +1,19 @@
-# Wallet UNSAAC — retos de la Sesión 1
+# Wallet UNSAAC — Sesión 2: taller guiado (D1)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
-(IF616AIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
+(IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
-Esta es la versión de la **Sesión 1 (lunes 9 de noviembre de 2026)**: arquitectura
-por capas, patrón BLoC con `ThemeCubit`, Material 3 y conexión con Firebase para
-Android, además de los cuatro retos de la guía. Los datos son de demostración y viven en memoria; la autenticación y
-Firestore se incorporan en las sesiones 3 y 5.
+Esta versión implementa el **taller guiado de la Sesión 2**, sobre los cuatro
+retos terminados de la Sesión 1. Incorpora `MovementsBloc` con eventos explícitos
+de carga, alta, baja y limpieza; estados sellados; repositorio inyectado;
+igualdad por valor y pruebas unitarias. Conserva Material 3, tema persistente,
+privacidad, paleta y la configuración de Firebase para Android.
+
+Los datos viven en memoria: sobreviven a cambios de tema y recargas del resumen,
+pero se restablecen al reiniciar el proceso. Autenticación y Firestore se
+incorporan en las sesiones 3 y 5. Los cuatro retos de la **Sesión 2** quedan
+pendientes hasta completar la verificación y capturar las evidencias del taller.
 
 ## Estado verificado
 
@@ -15,8 +21,17 @@ Firestore se incorporan en las sesiones 3 y 5.
 |---|---|
 | `flutter --version` | Flutter 3.47.5 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | Sin observaciones |
-| `flutter test` | 21 pruebas aprobadas |
+| `flutter test` | 40 pruebas aprobadas |
+| `flutter test test/movements_bloc_test.dart` | 9 pruebas aprobadas |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
+
+Comprobación automática: 28/11/2026. Punto de partida: commit `28b1c44`, rama de
+trabajo `sesion-02`, análisis sin observaciones y **21 pruebas** aprobadas. La guía
+parte de 13; este proyecto ya tenía pruebas adicionales de los retos anteriores.
+Se agregan las 14 pruebas del taller (9 del Bloc y 5 de igualdad), 2 del
+repositorio y 3 de interfaz: **21 + 14 + 2 + 3 = 40**.
+La ejecución visual y compilación Android de esta versión se revisarán en la
+siguiente etapa; al implementar el taller no había un Android conectado.
 
 > Firebase se configuró para Android con el proyecto `wallet-unsaac-a72ed` y la
 > aplicación mostró «Firebase: conectado». Esto confirma la inicialización de
@@ -46,14 +61,27 @@ flutter run
 
 La app abre con datos de demostración: saldo `S/ 1,274.60` y siete movimientos.
 
-### Retos implementados
+### Funciones del taller de la Sesión 2
+
+- **Ingreso** agrega un movimiento de demostración de S/ 150.
+- **Egreso** agrega un movimiento de demostración de S/ 25.50.
+- El icono de papelera elimina el movimiento por su identificador.
+- El menú superior **Vaciar historial** solicita confirmación. Cancelar conserva
+  los datos; confirmar deja la lista vacía y los totales en cero.
+- Deslizar para actualizar vuelve a cargar el resumen actual; no restaura la
+  semilla. Reiniciar la aplicación sí restaura los siete datos de demostración.
+- Un fallo muestra la vista de error con **Reintentar**. El aviso con SnackBar y
+  la conservación de la lista ante un fallo de alta o baja pertenecen al reto 3.
+
+### Retos conservados de la Sesión 1
 
 1. **Tema persistente:** el botón de tema recorre claro → oscuro → sistema. El
    modo se guarda con `shared_preferences` y se carga antes de `runApp`.
 2. **Saldo privado:** el botón de ojo oculta o muestra el saldo y los importes.
    La preferencia dura mientras la aplicación está abierta.
-3. **Estados del saldo:** `BalanceCubit` muestra carga, éxito o error. El botón
-   «Reintentar» y el gesto de actualizar vuelven a consultar el repositorio.
+3. **Estados del saldo:** la pantalla ahora utiliza `MovementsBloc` para carga,
+   éxito, error y reintento. `BalanceCubit` y sus pruebas unitarias se conservan
+   como referencia de la sesión anterior; ya no se inyecta en la aplicación.
 4. **Color semilla:** el botón de paleta permite elegir granate, azul, verde o
    violeta en los modos claro y oscuro. El color dura durante la sesión y vuelve
    al granate al reiniciar la aplicación.
@@ -131,8 +159,12 @@ lib/
         │   └── repositories/
         │       └── in_memory_wallet_repository.dart
         └── presentation/
+            ├── blocs/movements/
+            │   ├── movements_event.dart   # inicio, alta, baja y limpieza
+            │   ├── movements_state.dart   # Initial, Loading, Ready, Failure
+            │   └── movements_bloc.dart    # un manejador por evento
             ├── cubit/
-            │   ├── balance_cubit.dart / balance_state.dart
+            │   ├── balance_cubit.dart / balance_state.dart # referencia Sesión 1
             │   └── privacy_cubit.dart / privacy_state.dart
             ├── pages/
             │   └── wallet_home_page.dart
@@ -158,6 +190,42 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 ## Flujo BLoC de la sesión
 
 ```text
+Usuario pulsa Ingreso
+        ↓
+WalletHomePage → add(MovementAdded(movement))
+        ↓
+MovementsBloc → WalletRepository.addMovement(movement)
+        ↓
+InMemoryWalletRepository → copia inmutable del WalletSummary actualizado
+        ↓
+MovementsBloc → emit(MovementsReady(summary))
+        ↓
+BlocBuilder + switch exhaustivo → saldo y lista actualizados
+```
+
+| Evento | Operación del contrato | Secuencia de estados |
+|---|---|---|
+| `MovementsStarted` | `loadSummary()` | `Loading → Ready` o `Loading → Failure` |
+| `MovementAdded` | `addMovement(movement)` | `Ready` o `Failure` |
+| `MovementRemoved` | `removeMovement(id)` | `Ready` o `Failure` |
+| `MovementsCleared` | `clearMovements()` | `Ready` o `Failure` |
+
+El constructor fija `Initial`; aún no ha comenzado la carga. Solo
+`MovementsStarted` emite `Loading`, incluida una recarga o un reintento. Las
+mutaciones mantienen el contenido durante la espera. `Equatable` compara
+entidades, resumen y estados: eliminar un id inexistente desde `Ready` no emite
+un estado duplicado. Los mensajes de fallo son constantes del Bloc; ninguna
+excepción técnica se presenta al usuario.
+
+`RepositoryProvider<WalletRepository>` está por encima de `MultiBlocProvider`.
+El Bloc recibe el contrato mediante `context.read`, usa `lazy: false` y comienza
+con `MovementsStarted`. La pantalla no importa datos ni consulta el repositorio.
+Los providers están por encima de `MaterialApp` para conservar su estado al
+cambiar el tema.
+
+El flujo simple del tema se mantiene para contrastar Cubit y Bloc:
+
+```text
 Usuario pulsa el icono de tema
         │
         ▼
@@ -173,9 +241,8 @@ BlocBuilder<ThemeCubit, ThemeState>       (escucha el stream)
 MaterialApp(themeMode: state.mode)        (nueva interfaz)
 ```
 
-`ThemeCubit` es un **Cubit** (no un Bloc con eventos): la intención se expresa
-con un método y el estado se emite directamente. En la Sesión 2 se construirá
-un Bloc completo con eventos, para contrastar ambos enfoques.
+`ThemeCubit` expresa la intención con un método; `MovementsBloc` utiliza eventos
+explícitos para distinguir las cuatro operaciones asíncronas.
 
 ## Decisiones de diseño
 
@@ -196,17 +263,33 @@ un Bloc completo con eventos, para contrastar ambos enfoques.
    de configuración del proyecto, no claves de administración. El archivo
    `google-services.json`, `key.properties` y los almacenes de claves están en
    `.gitignore`.
+7. **Igualdad e inmutabilidad.** `Movement.props` incluye todos los campos y
+   `WalletSummary.props` incluye la lista completa. El repositorio copia la semilla
+   y devuelve snapshots con `List.unmodifiable`: una operación posterior no
+   altera un estado anterior. Los constructores de las entidades siguen siendo
+   `const`; al construir resúmenes fuera del repositorio se deben usar listas
+   constantes o inmutables.
+8. **Una sola fuente de totales.** El repositorio devuelve el resumen actualizado
+   en cada operación. El Bloc no repite una lectura y la pantalla no calcula el
+   saldo. `WalletSummary` calcula ingresos menos egresos.
+9. **Vida del manejador.** `_execute` espera la operación y comprueba
+   `emit.isDone` antes y después del `await` para evitar emitir al terminar un
+   manejador cerrado o cancelado. No guarda el `Emitter` en campos.
 
 ## Pruebas incluidas
 
 | Archivo | Qué verifica |
 |---|---|
+| `test/movements_bloc_test.dart` | 9 pruebas: inicial, carga, alta, baja, supresión, limpieza y errores de lectura, alta y baja. |
+| `test/movements_state_test.dart` | 5 pruebas de igualdad: entidad, resumen, Ready, tipos de estado y mensaje de error. |
+| `test/movements_widget_test.dart` | 3 pruebas: acciones y saldo, cancelar/confirmar limpieza y pantalla de 360 px. |
 | `test/theme_cubit_test.dart` | Persistencia del modo, ciclo del tema y paleta. |
 | `test/privacy_cubit_test.dart` y `test/privacy_widget_test.dart` | Privacidad, selección de color y conservación del resumen. |
-| `test/balance_cubit_test.dart` y `test/balance_widget_test.dart` | Carga, éxito, fallo y reintento. |
+| `test/balance_cubit_test.dart` | Referencia del Cubit de la Sesión 1: carga, éxito, fallo, reintento y cierre. |
+| `test/balance_widget_test.dart` | Pantalla migrada a MovementsBloc: carga, error inicial y reintento. |
 | `test/wallet_summary_test.dart` | Cálculo de ingresos, egresos y saldo en el dominio. |
 | `test/money_format_test.dart` | Formato `S/ 1,274.60` y fechas `dd/mm/aaaa`. |
-| `test/in_memory_wallet_repository_test.dart` | Totales de los datos de demostración. |
+| `test/in_memory_wallet_repository_test.dart` | Totales demo, copia de semilla, snapshots inmutables y aislamiento entre instancias. |
 | `test/widget_test.dart` | Saldo visible y cambio de `themeMode` al pulsar el botón. |
 
 ## Errores frecuentes
@@ -223,7 +306,55 @@ un Bloc completo con eventos, para contrastar ambos enfoques.
 > falla si la ruta del proyecto contiene acentos. Es un problema del servidor de
 > análisis, no del código. Para verificarlo, copie el proyecto a una ruta ASCII.
 
+## Evidencias para el informe D1
+
+El taller está implementado y sus comprobaciones automáticas pasan. La
+verificación manual en Android se realizará como siguiente etapa, antes de
+iniciar los retos. Conecta el dispositivo o abre el emulador y ejecuta
+`flutter run`. No marques la verificación visual como realizada hasta probarla.
+
+Guarda las siguientes capturas en este punto, antes de implementar los retos:
+
+| Evidencia | Acción y resultado esperado |
+|---|---|
+| Análisis | `flutter analyze`: `No issues found!`. |
+| Suite completa | `flutter test`: `+40: All tests passed!`. |
+| Bloc | `flutter test test/movements_bloc_test.dart`: `+9: All tests passed!`. |
+| Inicio | Saldo S/ 1,274.60, ingresos S/ 1,770.00, egresos S/ 495.40 y 7 registros. |
+| Alta de ingreso | Desde el inicio, pulsar Ingreso: saldo S/ 1,424.60 y 8 registros. |
+| Alta de egreso | A continuación, pulsar Egreso: saldo S/ 1,399.10 y 9 registros. |
+| Baja | Eliminar Sueldo de prácticas: saldo S/ 199.10 y 8 registros. |
+| Confirmación | Menú → Vaciar historial. Capturar el diálogo; Cancelar debe conservar los datos. |
+| Lista vacía | Confirmar Vaciar: 0 registros, saldo e ingresos/egresos en S/ 0.00. |
+| Error y reintento | Reiniciar con `flutter run --dart-define=SIMULAR_ERROR=true`; capturar el error y después la recuperación al pulsar Reintentar. |
+
+Para repetir la secuencia desde la semilla, detén e inicia la app; hot reload y
+deslizar para actualizar conservan los movimientos de la instancia actual.
+Al finalizar la demostración de error, reinicia sin `SIMULAR_ERROR`.
+
+Dos decisiones que se pueden explicar en el informe: devolver el resumen desde
+cada operación evita una lectura adicional; copiar la semilla y devolver listas
+inmutables protege los estados anteriores. La tabla de eventos permite explicar
+el recorrido interfaz → evento → Bloc → repositorio → estado → interfaz.
+
+El PDF se entrega como `D1_Apellido_Nombre_IF616BIN.pdf`, con capturas de análisis,
+pruebas y aplicación, explicación de dos decisiones y declaración de uso de IA.
+Antes de la entrega final deberán completarse los retos en sus ramas `reto-1`,
+`reto-2`, `reto-3` y `reto-4`, cada uno con pruebas y commit descriptivo.
+
+### Uso de IA en esta implementación
+
+Se utilizó Codex para leer la guía, generar y adaptar código, escribir pruebas,
+ejecutar comprobaciones y actualizar documentación. La revisión personal del
+estudiante y su explicación del código quedan pendientes; la asistencia incluyó
+generación de implementación, no solo consulta de documentación. La declaración
+del informe debe reflejar el trabajo realmente realizado y revisado.
+
 ## Referencias
+
+- Collantes Valer, Y. (2026). *Guía de aplicación — Sesión 2: Primer flujo BLoC y pruebas unitarias*. UNSAAC, IF616BIN.
+- Angelov, F. (2025). *bloc_test 10.0.0*. https://pub.dev/packages/bloc_test
+- Angelov, F. (2026). *equatable 3.0.0*. https://pub.dev/packages/equatable
 
 - Bloc Library. (2026). *Bloc library documentation*. https://bloclibrary.dev/
 - Google. (2026). *Flutter documentation*. https://docs.flutter.dev/

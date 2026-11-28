@@ -8,7 +8,8 @@ import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_preferences.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/cubit/balance_cubit.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 
@@ -29,7 +30,11 @@ void main() {
         providers: [
           BlocProvider(create: (_) => ThemeCubit(preferences: prefs)),
           BlocProvider(create: (_) => PrivacyCubit()),
-          BlocProvider(create: (_) => BalanceCubit(repository)..load()),
+          BlocProvider(
+            create: (_) =>
+                MovementsBloc(repository: repository)
+                  ..add(const MovementsStarted()),
+          ),
         ],
         child: const MaterialApp(
           home: WalletHomePage(firebaseStatus: FirebaseStatus.notConfigured()),
@@ -39,10 +44,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     first.completeError(Exception('sin conexión'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('No se pudo cargar el resumen de la billetera.'),
-      findsOneWidget,
-    );
+    expect(find.text('No se pudieron cargar los movimientos.'), findsOneWidget);
     await tester.tap(find.text('Reintentar'));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
