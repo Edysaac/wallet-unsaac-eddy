@@ -1,4 +1,4 @@
-# Wallet UNSAAC — Sesión 2: taller guiado y retos 1, 2 y 3 (D1)
+# Wallet UNSAAC — Sesión 2: taller guiado y cuatro retos (D1)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
@@ -14,8 +14,10 @@ Los datos viven en memoria: sobreviven a cambios de tema y recargas del resumen,
 pero se restablecen al reiniciar el proceso. Autenticación y Firestore se
 incorporan en las sesiones 3 y 5. El **reto 1 de la Sesión 2** incorpora edición
 de movimientos, el **reto 2** añade guardado visible y el **reto 3** conserva el
-contexto ante fallos con un SnackBar y reintento. El reto 4 queda pendiente para
-conservar un punto de captura y revisión al terminar cada parte.
+contexto ante fallos con un SnackBar y reintento. El **reto 4** permite filtrar
+Todos, Ingresos o Egresos sin alterar el saldo total. El taller y los cuatro retos
+están implementados; quedan las capturas finales del reto 4 y la preparación del
+informe D1.
 
 ## Estado verificado
 
@@ -23,15 +25,16 @@ conservar un punto de captura y revisión al terminar cada parte.
 |---|---|
 | `flutter --version` | Flutter 3.47.5 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | Sin observaciones |
-| `flutter test` | 66 pruebas aprobadas |
+| `flutter test` | 80 pruebas aprobadas |
 | `flutter test test/movements_bloc_test.dart` | 9 pruebas aprobadas |
 | `flutter test test/movement_edit_test.dart test/movement_edit_widget_test.dart` | 11 pruebas del reto 1 aprobadas |
 | `flutter test test/movements_saving_test.dart` | 7 pruebas del reto 2 aprobadas |
 | `flutter test test/movements_error_test.dart` | 8 pruebas del reto 3 aprobadas |
+| `flutter test test/movements_filter_test.dart test/movements_filter_widget_test.dart` | 14 pruebas del reto 4 aprobadas |
 | `flutter build apk --debug` | APK Android compilado correctamente |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
-Comprobación automática: 28/11/2026. Punto de partida: commit `28b1c44`, rama de
+Comprobación automática: 29/11/2026. Punto de partida: commit `28b1c44`, rama de
 trabajo `sesion-02`, análisis sin observaciones y **21 pruebas** aprobadas. La guía
 parte de 13; este proyecto ya tenía pruebas adicionales de los retos anteriores.
 Se agregan las 14 pruebas del taller (9 del Bloc y 5 de igualdad), 2 del
@@ -41,6 +44,7 @@ El reto 1 agrega 8 pruebas de entidad/repositorio/Bloc y 3 de interfaz:
 verificación del taller antes de comenzar este reto.
 El reto 2 agrega 5 pruebas de estado/Bloc y 2 de interfaz: **51 + 7 = 58**.
 El reto 3 agrega 5 pruebas de estado/Bloc y 3 de interfaz: **58 + 8 = 66**.
+El reto 4 agrega 11 pruebas de estado/Bloc y 3 de interfaz: **66 + 14 = 80**.
 
 > Firebase se configuró para Android con el proyecto `wallet-unsaac-a72ed` y la
 > aplicación mostró «Firebase: conectado». Esto confirma la inicialización de
@@ -262,11 +266,80 @@ flutter test test/movements_error_test.dart
 flutter test
 ```
 
-Resultados: análisis sin observaciones, **8 pruebas del reto** y **66 totales**.
+Al cierre del reto 3 (commit `84e9a2f`): análisis sin observaciones,
+**8 pruebas del reto** y **66 totales**.
 La compilación `flutter build apk --debug` también se comprueba antes del commit.
 Al terminar, ejecuta `flutter run` sin las opciones de error para volver al modo
-normal. Las capturas manuales del reto 3 quedan pendientes; el reto 4 comenzará
-después de esta pausa.
+normal. El estudiante informó haber completado las capturas del reto 3 antes
+de comenzar el reto 4.
+
+### Reto 4 de la Sesión 2 — filtro por tipo con BlocSelector
+
+Desarrollado en la rama `reto-4` desde `sesion-02`. Los tres `FilterChip`
+**Todos**, **Ingresos** y **Egresos** envían `MovementsFilterChanged`. Se muestra
+el contador completo con Todos y un contador visible/total en los otros filtros,
+por ejemplo **3 de 7 registros**. El saldo y los totales siempre incluyen todos
+los movimientos. Si el filtro no tiene coincidencias, se muestra un mensaje
+específico sin perder los totales.
+
+Decisiones de implementación:
+
+- `MovementFilter` pertenece a presentación. `MovementsReady` incluye `filter`
+  (por defecto `all`), lo conserva en `copyWith` y lo incorpora en `props`.
+  El getter `visibleMovements` devuelve una lista inmutable según el tipo.
+  `WalletSummary` y el contrato del repositorio no tienen filtros.
+- El Bloc cambia el filtro solo en `Ready`; en Initial, Loading o Failure ignora
+  el evento, según la consigna. Repetir el mismo filtro no emite otro estado.
+- Al terminar una operación se conserva la selección más reciente. Esto cubre
+  el alta, incluso cuando se agrega un tipo oculto, y el cambio de filtro durante
+  un guardado pendiente. La recarga y el reintento también conservan la selección.
+- `_MovementsList` usa `BlocSelector` para observar `Ready` o el contenido válido
+  conservado en Failure. El `buildWhen` del builder principal excluye cambios
+  que solo afectan al filtro, por lo que **BalanceCard no se reconstruye**.
+  Una prueba de widget comprueba que la instancia de BalanceCard es la misma
+  antes y después de seleccionar cada filtro.
+- Los controles permiten adaptar su distribución al ancho con `Wrap`. Las
+  pruebas anteriores de edición/eliminación desplazan la lista hasta el icono
+  cuando queda fuera de la pantalla, manteniendo sus mismas expectativas.
+- El orden de los movimientos sigue siendo el del repositorio; filtrar no
+  reordena ni modifica los datos. El filtro vuelve a Todos al reiniciar la app.
+
+| Criterio de aceptación | Evidencia automática |
+|---|---|
+| El saldo total no cambia al filtrar | Tres pruebas independientes para ingresos, egresos y todos; mismo resumen, saldo, ingresos y egresos. |
+| Se conserva el filtro al agregar | Prueba de la secuencia de guardado, caso de tipo oculto y cambio de selección durante un Future pendiente. |
+| BlocSelector evita reconstruir el saldo | La prueba de interfaz exige la misma instancia de BalanceCard tras cada selección. |
+| Tres pruebas independientes aprobadas | Cada prueba de tipo construye un Bloc nuevo con semilla fija y repositorio sin latencia. |
+
+Capturas finales: detén la ejecución anterior con `q`, ejecuta normalmente y
+parte de la semilla inicial (sin opciones de simulación de errores):
+
+```powershell
+flutter run
+```
+
+1. **Todos:** siete registros, saldo **S/ 1,274.60**, ingresos **S/ 1,770.00** y
+   egresos **S/ 495.40**.
+2. **Ingresos:** **3 de 7 registros**, solo ingresos y los mismos tres totales.
+3. **Egresos:** **4 de 7 registros**, solo egresos y los mismos tres totales.
+4. Vuelve a **Ingresos** y pulsa **Ingreso**: se conserva el filtro, aparecen
+   **4 de 8 registros** y el saldo actualizado es **S/ 1,424.60**.
+5. Opcionalmente pulsa **Egreso** sin cambiar de filtro: aparecen **4 de 9
+   registros**, el egreso no se muestra y el saldo global es **S/ 1,399.10**.
+6. Para comprobar el retorno a la lista completa, pulsa Todos: nueve registros.
+
+Si no se ven los botones, desplaza la pantalla. Para las capturas de terminal:
+
+```powershell
+flutter analyze
+flutter test test/movements_filter_test.dart test/movements_filter_widget_test.dart
+flutter test
+```
+
+Resultados: **No issues found!**, **14 pruebas del reto** y **80 totales**.
+La compilación `flutter build apk --debug` también se verifica antes del commit.
+Las capturas manuales del reto 4 quedan pendientes del estudiante; las de las
+partes anteriores ya fueron reportadas como realizadas.
 
 ### Retos conservados de la Sesión 1
 
@@ -405,6 +478,7 @@ BlocBuilder + switch exhaustivo → saldo y lista actualizados
 | `MovementUpdated` | `updateMovement(movement)` | `Ready` o `Failure` |
 | `MovementRemoved` | `removeMovement(id)` | `Ready` o `Failure` |
 | `MovementsCleared` | `clearMovements()` | `Ready` o `Failure` |
+| `MovementsFilterChanged` | Ninguna: solo estado de presentación | Copia de `Ready` con otro filtro; fuera de Ready se ignora |
 
 El constructor fija `Initial`; aún no ha comenzado la carga. Solo
 `MovementsStarted` emite `Loading`, incluida una recarga o un reintento. Las
@@ -438,7 +512,8 @@ MaterialApp(themeMode: state.mode)        (nueva interfaz)
 ```
 
 `ThemeCubit` expresa la intención con un método; `MovementsBloc` utiliza eventos
-explícitos para distinguir las cinco operaciones asíncronas, incluida la edición.
+explícitos para distinguir las cinco operaciones asíncronas y la selección del
+filtro, que se resuelve sin consultar el repositorio.
 
 ## Decisiones de diseño
 
@@ -476,6 +551,8 @@ explícitos para distinguir las cinco operaciones asíncronas, incluida la edici
 
 | Archivo | Qué verifica |
 |---|---|
+| `test/movements_filter_test.dart` | 11 pruebas del reto 4: tipos, inmutabilidad, igualdad, estados ignorados, supresión, alta, recarga y filtro durante guardado pendiente. |
+| `test/movements_filter_widget_test.dart` | 3 pruebas del reto 4: selector sin reconstruir saldo, filtro conservado con altas y ausencia de coincidencias. |
 | `test/movements_error_test.dart` | 8 pruebas del reto 3: contexto del error, fallos de mutaciones, reintento, SnackBar y lista conservada sin red. |
 | `test/movements_saving_test.dart` | 7 pruebas del reto 2: copyWith, igualdad, secuencia de alta, error, supresión y guardado en interfaz. |
 | `test/movement_edit_test.dart` | 8 pruebas del reto 1: copia e identidad, edición en el repositorio, id ausente, actualización del Bloc, supresión y fallo. |
@@ -511,8 +588,8 @@ explícitos para distinguir las cinco operaciones asíncronas, incluida la edici
 El taller quedó registrado en el commit `0345d95` con 40 pruebas. El estudiante
 informó haber realizado las capturas antes de comenzar el reto 1. La tabla
 siguiente conserva la secuencia original como referencia; la versión actual
-tiene 66 pruebas y agrega edición, guardado visible y errores con contexto. Las
-evidencias de los retos 1, 2 y 3 están en sus respectivas secciones.
+tiene 80 pruebas y los cuatro retos implementados. Las evidencias de cada reto
+están en su respectiva sección.
 
 Capturas correspondientes al punto de cierre del taller:
 
@@ -540,8 +617,9 @@ el recorrido interfaz → evento → Bloc → repositorio → estado → interfa
 
 El PDF se entrega como `D1_Apellido_Nombre_IF616BIN.pdf`, con capturas de análisis,
 pruebas y aplicación, explicación de dos decisiones y declaración de uso de IA.
-Antes de la entrega final deberán completarse los retos en sus ramas `reto-1`,
-`reto-2`, `reto-3` y `reto-4`, cada uno con pruebas y commit descriptivo.
+Los retos se desarrollaron en `reto-1`, `reto-2`, `reto-3` y `reto-4`, cada uno con
+pruebas y commit descriptivo, e integración en `sesion-02`. Después de las capturas
+finales falta preparar el PDF del informe con las evidencias y datos del estudiante.
 
 ### Uso de IA en esta implementación
 

@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:wallet_unsaac/app.dart';
+import 'package:wallet_unsaac/core/config/firebase_status.dart';
+import 'package:wallet_unsaac/core/theme/theme_preferences.dart';
+import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/widgets/balance_card.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_tile.dart';
+
+void main() {
+  testWidgets(
+    'los tres filtros cambian solo la lista y conservan la instancia de BalanceCard',
+    (tester) async {
+      await _openApp(tester);
+      final card = tester.widget<BalanceCard>(find.byType(BalanceCard));
+      for (final (label, count, type) in <(String, int, MovementType?)>[
+        ('Ingresos', 3, MovementType.income),
+        ('Egresos', 4, MovementType.expense),
+        ('Todos', 7, null),
+      ]) {
+        await tester.tap(find.widgetWithText(FilterChip, label));
+        await tester.pumpAndSettle();
+        final tiles = tester.widgetList<MovementTile>(
+          find.byType(MovementTile),
+        );
+        expect(tiles, hasLength(count));
+        if (type != null) {
+          expect(tiles.every((tile) => tile.movement.type == type), isTrue);
+        }
+        expect(
+          tester.widget<BalanceCard>(find.byType(BalanceCard)),
+          same(card),
+        );
+        expect(find.text('S/ 1,274.60'), findsOneWidget);
+        expect(find.text('S/ 1,770.00'), findsOneWidget);
+        expect(find.text('S/ 495.40'), findsOneWidget);
+        expect(
+          find.text(type == null ? '7 registros' : '$count de 7 registros'),
+          findsOneWidget,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'agregar conserva Ingresos y el saldo incluye también los egresos ocultos',
+    (tester) async {
+      await _openApp(tester);
+      await tester.tap(find.widgetWithText(FilterChip, 'Ingresos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Egreso'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 de 8 registros'), findsOneWidget);
+      expect(find.text('S/ 1,249.10'), findsOneWidget);
+      expect(find.text('Egreso de demostración'), findsNothing);
+      await tester.tap(find.text('Ingreso'));
+      await tester.pumpAndSettle();
+      expect(find.text('4 de 9 registros'), findsOneWidget);
+      expect(find.text('S/ 1,399.10'), findsOneWidget);
+      expect(find.text('Ingreso de demostración'), findsOneWidget);
+      final context = tester.element(find.byType(WalletHomePage));
+      expect(
+        (context.read<MovementsBloc>().state as MovementsReady).filter,
+        MovementFilter.income,
+      );
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Ingresos'))
+            .selected,
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'un filtro sin coincidencias muestra vacío sin perder el saldo total',
+    (tester) async {
+      await _openApp(
+        tester,
+        repository: InMemoryWalletRepository(
+          latency: Duration.zero,
+          movements: [
+            Movement(
+              id: 'a',
+              title: 'Beca',
+              category: 'Estudios',
+              amount: 100,
+              type: MovementType.income,
+              date: DateTime(2026, 11, 1),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.widgetWithText(FilterChip, 'Egresos'));
+      await tester.pumpAndSettle();
+      expect(find.text('No hay movimientos de este tipo.'), findsOneWidget);
+      expect(find.text('0 de 1 registros'), findsOneWidget);
+      expect(find.text('S/ 100.00'), findsNWidgets(2));
+      expect(find.byType(MovementTile), findsNothing);
+    },
+  );
+}
+
+Future<void> _openApp(
+  WidgetTester tester, {
+  InMemoryWalletRepository? repository,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  await tester.pumpWidget(
+    WalletApp(
+      firebaseStatus: const FirebaseStatus.notConfigured(),
+      themePreferences: ThemePreferences(await SharedPreferences.getInstance()),
+      repository:
+          repository ?? InMemoryWalletRepository(latency: Duration.zero),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

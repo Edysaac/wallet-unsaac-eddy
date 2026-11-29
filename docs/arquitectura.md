@@ -1,4 +1,4 @@
-# Arquitectura de Wallet UNSAAC — Sesión 2, taller y retos 1, 2 y 3
+# Arquitectura de Wallet UNSAAC — Sesión 2, taller y cuatro retos
 
 ## Diagrama de capas
 
@@ -120,6 +120,31 @@ envía `MovementsStarted` y recarga el resumen, sin repetir la escritura fallida
 Incluso si falla la recarga, se conserva el contexto anterior. `WalletApp` recibe
 opcionalmente `WalletRepository` para probar todo el árbol con fallos controlados
 sin Firebase ni red.
+
+## Filtro por tipo (reto 4)
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant F as FilterChip
+    participant B as MovementsBloc
+    participant L as BlocSelector de la lista
+    U->>F: selecciona Ingresos
+    F->>B: MovementsFilterChanged(income)
+    B-->>L: Ready.copyWith(filter: income)
+    L-->>U: solo ingresos; saldo global conservado
+```
+
+El filtro vive en presentación como `MovementFilter`, dentro de `MovementsReady`;
+el getter `visibleMovements` devuelve una lista inmutable y no altera
+`WalletSummary`. El Bloc conserva el filtro al terminar operaciones, tomando la
+selección más reciente incluso si cambió durante el guardado. Fuera de Ready
+ignora el evento de filtro.
+
+`_MovementsList` usa `BlocSelector`; el `buildWhen` del builder principal evita
+reconstruir el resto del contenido cuando solo cambia el filtro. Por eso la
+tarjeta de saldo mantiene su instancia, lo que se verifica en una prueba de
+widget. El saldo siempre utiliza el resumen completo.
 
 ## Flujo del tema
 

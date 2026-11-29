@@ -118,6 +118,11 @@ void main() {
     (tester) async {
       final repository = _ErrorRepository(failRemove: true);
       await _openApp(tester, repository);
+      await Scrollable.ensureVisible(
+        tester.element(find.byTooltip('Eliminar Sueldo de prácticas')),
+        alignment: 1,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Eliminar Sueldo de prácticas'));
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsOneWidget);

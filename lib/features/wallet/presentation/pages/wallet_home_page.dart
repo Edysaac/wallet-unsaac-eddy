@@ -12,6 +12,7 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_selector.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement_dialog.dart';
 
@@ -121,6 +122,12 @@ class WalletHomePage extends StatelessWidget {
           ],
         ),
         body: BlocBuilder<MovementsBloc, MovementsState>(
+          // El selector de la lista atiende los cambios exclusivos de filtro.
+          buildWhen: (previous, current) =>
+              previous is! MovementsReady ||
+              current is! MovementsReady ||
+              previous.summary != current.summary ||
+              previous.isSaving != current.isSaving,
           builder: (context, state) => switch (state) {
             MovementsInitial() || MovementsLoading() => const Center(
               child: CircularProgressIndicator(),
@@ -254,39 +261,10 @@ class _MovementsView extends StatelessWidget {
               const Text('Guardando…'),
             ],
             const SizedBox(height: 28),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Últimos movimientos',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${summary.movements.length} registros',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+            _MovementsList(
+              hideAmounts: privacy.hidden,
+              onEdit: (movement) => _editMovement(context, movement),
             ),
-            const SizedBox(height: 4),
-            if (summary.isEmpty)
-              const _EmptyMovements()
-            else
-              for (final movement in summary.movements) ...[
-                MovementTile(
-                  movement: movement,
-                  hideAmount: privacy.hidden,
-                  onEdit: () => _editMovement(context, movement),
-                  onDelete: () => context.read<MovementsBloc>().add(
-                    MovementRemoved(movement.id),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
             const SizedBox(height: 12),
             FirebaseStatusCard(status: firebaseStatus),
             const SizedBox(height: 16),
@@ -303,6 +281,94 @@ class _MovementsView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MovementsList extends StatelessWidget {
+  const _MovementsList({required this.hideAmounts, required this.onEdit});
+
+  final bool hideAmounts;
+  final ValueChanged<Movement> onEdit;
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => BlocSelector<MovementsBloc, MovementsState, MovementsReady?>(
+    selector: (state) => switch (state) {
+      MovementsReady() => state,
+      MovementsFailure(:final previousReady) => previousReady,
+      _ => null,
+    },
+    builder: (context, ready) {
+      if (ready == null) return const SizedBox.shrink();
+      final theme = Theme.of(context);
+      final visible = ready.visibleMovements;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Últimos movimientos',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Text(
+                ready.filter == MovementFilter.all
+                    ? '${ready.summary.movements.length} registros'
+                    : '${visible.length} de ${ready.summary.movements.length} registros',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final (filter, label) in const [
+                (MovementFilter.all, 'Todos'),
+                (MovementFilter.income, 'Ingresos'),
+                (MovementFilter.expense, 'Egresos'),
+              ])
+                FilterChip(
+                  label: Text(label),
+                  labelStyle: theme.textTheme.labelMedium?.copyWith(
+                    fontSize: 12,
+                  ),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: EdgeInsets.zero,
+                  showCheckmark: false,
+                  selected: ready.filter == filter,
+                  onSelected: (_) => context.read<MovementsBloc>().add(
+                    MovementsFilterChanged(filter),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (visible.isEmpty)
+            _EmptyMovements(filtered: !ready.summary.isEmpty)
+          else
+            for (final movement in visible) ...[
+              MovementTile(
+                key: ValueKey(movement.id),
+                movement: movement,
+                hideAmount: hideAmounts,
+                onEdit: () => onEdit(movement),
+                onDelete: () => context.read<MovementsBloc>().add(
+                  MovementRemoved(movement.id),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+        ],
+      );
+    },
+  );
 }
 
 class _ErrorView extends StatelessWidget {
@@ -347,7 +413,9 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _EmptyMovements extends StatelessWidget {
-  const _EmptyMovements();
+  const _EmptyMovements({this.filtered = false});
+
+  final bool filtered;
 
   @override
   Widget build(BuildContext context) {
@@ -362,7 +430,11 @@ class _EmptyMovements extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
-            const Text('Todavía no registraste movimientos.'),
+            Text(
+              filtered
+                  ? 'No hay movimientos de este tipo.'
+                  : 'Todavía no registraste movimientos.',
+            ),
           ],
         ),
       ),

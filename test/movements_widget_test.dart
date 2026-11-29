@@ -36,6 +36,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('S/ 1,399.10'), findsOneWidget);
     expect(find.text('9 registros'), findsOneWidget);
+    await Scrollable.ensureVisible(
+      tester.element(find.byTooltip('Eliminar Sueldo de prácticas')),
+      alignment: 1,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Eliminar Sueldo de prácticas'));
     await tester.pumpAndSettle();
     expect(find.text('Sueldo de prácticas'), findsNothing);

@@ -12,6 +12,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     on<MovementUpdated>(_onUpdated);
     on<MovementRemoved>(_onRemoved);
     on<MovementsCleared>(_onCleared);
+    on<MovementsFilterChanged>(_onFilterChanged);
   }
 
   final WalletRepository repository;
@@ -76,6 +77,16 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     Emitter<MovementsState> emit,
   ) => _execute(emit, clearFailureMessage, repository.clearMovements);
 
+  void _onFilterChanged(
+    MovementsFilterChanged event,
+    Emitter<MovementsState> emit,
+  ) {
+    final current = state;
+    if (current is MovementsReady) {
+      emit(current.copyWith(filter: event.filter));
+    }
+  }
+
   /// Solo el inicio emite Loading: las mutaciones mantienen visible la lista.
   Future<void> _execute(
     Emitter<MovementsState> emit,
@@ -88,10 +99,17 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     try {
       final summary = await operation();
       if (emit.isDone) return;
-      emit(MovementsReady(summary));
+      // Lee el filtro más reciente: pudo cambiar durante el await del guardado.
+      final current = _readyFrom(state) ?? retained ?? MovementsReady(summary);
+      emit(current.copyWith(summary: summary, isSaving: false));
     } on Exception {
       if (emit.isDone) return;
-      emit(MovementsFailure(failureMessage, previousReady: retained));
+      emit(
+        MovementsFailure(
+          failureMessage,
+          previousReady: _readyFrom(state) ?? retained,
+        ),
+      );
     }
   }
 

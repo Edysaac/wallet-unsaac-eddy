@@ -15,6 +15,11 @@ void main() {
       final context = tester.element(find.byType(WalletHomePage));
       final bloc = context.read<MovementsBloc>();
       final before = (bloc.state as MovementsReady).summary;
+      await Scrollable.ensureVisible(
+        tester.element(find.byTooltip('Editar Sueldo de prácticas')),
+        alignment: 1,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Editar Sueldo de prácticas'));
       await tester.pumpAndSettle();
       expect(find.text('Editar movimiento'), findsOneWidget);
@@ -51,6 +56,11 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
+    await Scrollable.ensureVisible(
+      tester.element(find.byTooltip('Editar Sueldo de prácticas')),
+      alignment: 1,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar Sueldo de prácticas'));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -70,6 +80,11 @@ void main() {
     tester,
   ) async {
     await openApp(tester);
+    await Scrollable.ensureVisible(
+      tester.element(find.byTooltip('Editar Sueldo de prácticas')),
+      alignment: 1,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Editar Sueldo de prácticas'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);

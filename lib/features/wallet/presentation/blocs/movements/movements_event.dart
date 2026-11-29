@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 
 /// Intenciones completas de la interfaz; sus subtipos viven en esta biblioteca.
 sealed class MovementsEvent extends Equatable {
@@ -42,4 +43,13 @@ final class MovementUpdated extends MovementsEvent {
 
 final class MovementsCleared extends MovementsEvent {
   const MovementsCleared();
+}
+
+final class MovementsFilterChanged extends MovementsEvent {
+  const MovementsFilterChanged(this.filter);
+
+  final MovementFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
 }
