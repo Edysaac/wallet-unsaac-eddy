@@ -27,8 +27,14 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     Emitter<MovementsState> emit,
   ) async {
     if (emit.isDone) return;
+    final previousReady = _readyFrom(state);
     emit(const MovementsLoading());
-    await _execute(emit, loadFailureMessage, repository.loadSummary);
+    await _execute(
+      emit,
+      loadFailureMessage,
+      repository.loadSummary,
+      previousReady: previousReady,
+    );
   }
 
   Future<void> _onAdded(
@@ -36,11 +42,10 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     Emitter<MovementsState> emit,
   ) async {
     if (emit.isDone) return;
-    final current = state;
-    if (current is MovementsReady) {
+    final current = _readyFrom(state);
+    if (current != null) {
       emit(current.copyWith(isSaving: true));
     }
-    // El taller usa Failure al fallar. El reto 3 conservará también la lista.
     await _execute(
       emit,
       addFailureMessage,
@@ -75,16 +80,25 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   Future<void> _execute(
     Emitter<MovementsState> emit,
     String failureMessage,
-    Future<WalletSummary> Function() operation,
-  ) async {
+    Future<WalletSummary> Function() operation, {
+    MovementsReady? previousReady,
+  }) async {
     if (emit.isDone) return;
+    final retained = previousReady ?? _readyFrom(state);
     try {
       final summary = await operation();
       if (emit.isDone) return;
       emit(MovementsReady(summary));
     } on Exception {
       if (emit.isDone) return;
-      emit(MovementsFailure(failureMessage));
+      emit(MovementsFailure(failureMessage, previousReady: retained));
     }
   }
+
+  // El contexto del error pertenece al estado, nunca a una caché de la pantalla.
+  MovementsReady? _readyFrom(MovementsState state) => switch (state) {
+    MovementsReady() => state.copyWith(isSaving: false),
+    MovementsFailure(:final previousReady) => previousReady,
+    _ => null,
+  };
 }

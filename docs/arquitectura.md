@@ -1,4 +1,4 @@
-# Arquitectura de Wallet UNSAAC — Sesión 2, taller y retos 1 y 2
+# Arquitectura de Wallet UNSAAC — Sesión 2, taller y retos 1, 2 y 3
 
 ## Diagrama de capas
 
@@ -77,8 +77,8 @@ Los totales se calculan en `WalletSummary`. `Movement` y `WalletSummary`
 comparan por valor con Equatable; eliminar un id inexistente desde `Ready`
 suprime una emisión equivalente. Solo el inicio, recarga o reintento emite
 `Loading`; alta, baja y limpieza mantienen la lista durante la espera y terminan
-en `Ready` o `Failure`. Mantener la lista también ante un fallo de mutación es
-parte del reto 3, pendiente en esta etapa.
+en `Ready` o `Failure`. Desde el reto 3 se mantiene la lista también ante un fallo
+de mutación utilizando el contenido válido conservado en el estado.
 
 `BalanceCubit` queda como referencia de la Sesión 1 y conserva sus pruebas
 unitarias; la aplicación ya utiliza exclusivamente `MovementsBloc` para los datos.
@@ -102,9 +102,24 @@ El reto 2 añade `isSaving` y `copyWith` a `MovementsReady`. Durante un alta des
 muestra progreso dentro de la misma lista. Al completar la operación se emite
 el nuevo resumen con `isSaving: false`. Equatable incluye el indicador para
 reconstruir al comenzar/terminar y suprimir estados equivalentes. Si falla,
-se emite `Failure` según el taller; conservar el contenido ante errores sigue
-pendiente para el reto 3. La latencia opcional `LATENCIA_MS` se configura en
+se emite `Failure`, conservando el contenido desde el reto 3. La latencia opcional
+`LATENCIA_MS` se configura en
 `WalletApp`, sin modificar el contrato del repositorio ni el Bloc.
+
+## Error con contexto y reintento (reto 3)
+
+`MovementsFailure` contiene un mensaje estable y un `previousReady` opcional.
+Antes de operar, el Bloc conserva el contenido válido con `isSaving: false`;
+si hay un error lo adjunta al estado. La pantalla usa ese contenido para mantener
+lista y saldo. Si no existe, muestra la vista de error inicial. No se guarda el
+resumen en un campo del widget.
+
+Un `BlocListener` escucha solo estados de fallo nuevos para mostrar el SnackBar;
+`BlocBuilder` decide la vista mediante un switch exhaustivo. La acción Reintentar
+envía `MovementsStarted` y recarga el resumen, sin repetir la escritura fallida.
+Incluso si falla la recarga, se conserva el contexto anterior. `WalletApp` recibe
+opcionalmente `WalletRepository` para probar todo el árbol con fallos controlados
+sin Firebase ni red.
 
 ## Flujo del tema
 

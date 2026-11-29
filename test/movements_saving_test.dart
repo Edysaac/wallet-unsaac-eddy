@@ -69,7 +69,10 @@ void main() {
     act: (bloc) => bloc.add(MovementAdded(movement)),
     expect: () => [
       ready.copyWith(isSaving: true),
-      const MovementsFailure(MovementsBloc.addFailureMessage),
+      const MovementsFailure(
+        MovementsBloc.addFailureMessage,
+        previousReady: ready,
+      ),
     ],
   );
 
@@ -116,7 +119,7 @@ void main() {
     },
   );
 
-  testWidgets('un fallo retira Guardando y muestra el error del taller', (
+  testWidgets('un fallo retira Guardando y conserva la lista con un SnackBar', (
     tester,
   ) async {
     final repository = _ControlledAddRepository();
@@ -130,6 +133,9 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.text(MovementsBloc.addFailureMessage), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
+    expect(find.text('Sueldo de prácticas'), findsOneWidget);
+    expect(find.text('S/ 1,274.60'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }
 

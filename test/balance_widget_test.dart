@@ -44,8 +44,11 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     first.completeError(Exception('sin conexión'));
     await tester.pumpAndSettle();
-    expect(find.text('No se pudieron cargar los movimientos.'), findsOneWidget);
-    await tester.tap(find.text('Reintentar'));
+    expect(
+      find.text('No se pudieron cargar los movimientos.'),
+      findsNWidgets(2),
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Reintentar'));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     second.complete(const WalletSummary(movements: []));

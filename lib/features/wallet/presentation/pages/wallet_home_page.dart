@@ -50,74 +50,104 @@ class WalletHomePage extends StatelessWidget {
     final theme = Theme.of(context);
     final mode = context.watch<ThemeCubit>().state.mode;
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: Row(
-          children: [
-            Icon(
-              Icons.account_balance_wallet_rounded,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            const Flexible(
-              child: Text(
-                'Wallet UNSAAC',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+    return BlocListener<MovementsBloc, MovementsState>(
+      listenWhen: (previous, current) =>
+          current is MovementsFailure && previous != current,
+      listener: (context, state) {
+        final failure = state as MovementsFailure;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(failure.message),
+              action: SnackBarAction(
+                label: 'Reintentar',
+                onPressed: () =>
+                    context.read<MovementsBloc>().add(const MovementsStarted()),
               ),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Elegir color',
-            icon: const Icon(Icons.palette_outlined),
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => const SeedColorSelector(),
-            ),
-          ),
-          IconButton(
-            tooltip: switch (mode) {
-              ThemeMode.light => 'Tema actual: claro',
-              ThemeMode.dark => 'Tema actual: oscuro',
-              ThemeMode.system => 'Tema actual: sistema',
-            },
-            icon: Icon(switch (mode) {
-              ThemeMode.light => Icons.light_mode_outlined,
-              ThemeMode.dark => Icons.dark_mode_outlined,
-              ThemeMode.system => Icons.brightness_auto_outlined,
-            }),
-            onPressed: () => context.read<ThemeCubit>().toggle(),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Opciones del historial',
-            onSelected: (_) => _confirmClear(context),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
+          );
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 20,
+          title: Row(
+            children: [
+              Icon(
+                Icons.account_balance_wallet_rounded,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              const Flexible(
+                child: Text(
+                  'Wallet UNSAAC',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
             ],
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: BlocBuilder<MovementsBloc, MovementsState>(
-        builder: (context, state) => switch (state) {
-          MovementsInitial() || MovementsLoading() => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          MovementsFailure(:final message) => _ErrorView(
-            message: message,
-            onRetry: () =>
-                context.read<MovementsBloc>().add(const MovementsStarted()),
-          ),
-          MovementsReady(:final summary, :final isSaving) => _MovementsView(
-            summary: summary,
-            firebaseStatus: firebaseStatus,
-            isSaving: isSaving,
-          ),
-        },
+          actions: [
+            IconButton(
+              tooltip: 'Elegir color',
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const SeedColorSelector(),
+              ),
+            ),
+            IconButton(
+              tooltip: switch (mode) {
+                ThemeMode.light => 'Tema actual: claro',
+                ThemeMode.dark => 'Tema actual: oscuro',
+                ThemeMode.system => 'Tema actual: sistema',
+              },
+              icon: Icon(switch (mode) {
+                ThemeMode.light => Icons.light_mode_outlined,
+                ThemeMode.dark => Icons.dark_mode_outlined,
+                ThemeMode.system => Icons.brightness_auto_outlined,
+              }),
+              onPressed: () => context.read<ThemeCubit>().toggle(),
+            ),
+            PopupMenuButton<String>(
+              tooltip: 'Opciones del historial',
+              onSelected: (_) => _confirmClear(context),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
+              ],
+            ),
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: BlocBuilder<MovementsBloc, MovementsState>(
+          builder: (context, state) => switch (state) {
+            MovementsInitial() || MovementsLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            MovementsFailure(:final message, :final previousReady) =>
+              previousReady == null
+                  ? _ErrorView(
+                      message: message,
+                      onRetry: () {
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        context.read<MovementsBloc>().add(
+                          const MovementsStarted(),
+                        );
+                      },
+                    )
+                  : _MovementsView(
+                      summary: previousReady.summary,
+                      firebaseStatus: firebaseStatus,
+                      isSaving: previousReady.isSaving,
+                    ),
+            MovementsReady(:final summary, :final isSaving) => _MovementsView(
+              summary: summary,
+              firebaseStatus: firebaseStatus,
+              isSaving: isSaving,
+            ),
+          },
+        ),
       ),
     );
   }

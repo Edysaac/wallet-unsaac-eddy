@@ -34,10 +34,13 @@ final class MovementsReady extends MovementsState {
 }
 
 final class MovementsFailure extends MovementsState {
-  const MovementsFailure(this.message);
+  const MovementsFailure(this.message, {this.previousReady});
 
   final String message;
 
+  /// Último contenido válido; null si todavía no se pudo cargar ningún resumen.
+  final MovementsReady? previousReady;
+
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, previousReady];
 }

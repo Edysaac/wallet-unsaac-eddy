@@ -16,6 +16,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 
 // Activado únicamente con --dart-define=SIMULAR_ERROR=true para la demostración.
 const _simularError = bool.fromEnvironment('SIMULAR_ERROR');
+const _simularErrorAlta = bool.fromEnvironment('SIMULAR_ERROR_ALTA');
 // Permite capturar el guardado con --dart-define=LATENCIA_MS=3000.
 const _latencia = Duration(
   milliseconds: int.fromEnvironment('LATENCIA_MS', defaultValue: 350),
@@ -29,7 +30,7 @@ class _FailOnceRepository implements WalletRepository {
 
   @override
   Future<WalletSummary> loadSummary() async {
-    if (!_failed) {
+    if (_simularError && !_failed) {
       _failed = true;
       throw Exception('Error simulado');
     }
@@ -37,8 +38,16 @@ class _FailOnceRepository implements WalletRepository {
   }
 
   @override
-  Future<WalletSummary> addMovement(Movement movement) =>
-      _delegate.addMovement(movement);
+  Future<WalletSummary> addMovement(Movement movement) async {
+    if (_simularErrorAlta && !_addFailed) {
+      _addFailed = true;
+      await Future<void>.delayed(_latencia);
+      throw Exception('Error de alta simulado');
+    }
+    return _delegate.addMovement(movement);
+  }
+
+  bool _addFailed = false;
 
   @override
   Future<WalletSummary> updateMovement(Movement movement) =>
@@ -66,20 +75,24 @@ class WalletApp extends StatelessWidget {
     required this.firebaseStatus,
     required this.themePreferences,
     this.initialMode = ThemeMode.system,
+    this.repository,
   });
 
   final FirebaseStatus firebaseStatus;
   final ThemePreferences themePreferences;
   final ThemeMode initialMode;
+  final WalletRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<WalletRepository>(
-          create: (_) => _simularError
-              ? _FailOnceRepository()
-              : InMemoryWalletRepository(latency: _latencia),
+          create: (_) =>
+              repository ??
+              ((_simularError || _simularErrorAlta)
+                  ? _FailOnceRepository()
+                  : InMemoryWalletRepository(latency: _latencia)),
         ),
       ],
       child: MultiBlocProvider(
