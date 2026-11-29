@@ -1,4 +1,4 @@
-# Arquitectura de Wallet UNSAAC — Sesión 2, taller y reto 1
+# Arquitectura de Wallet UNSAAC — Sesión 2, taller y retos 1 y 2
 
 ## Diagrama de capas
 
@@ -94,6 +94,17 @@ contiene el nuevo resumen; los totales siguen calculándose en `WalletSummary`.
 El id no es editable y una actualización de id inexistente falla sin agregar
 registros. Los controladores y la validación de entrada viven en el diálogo;
 los cálculos, almacenamiento y actualización no se realizan en la pantalla.
+
+## Guardado visible (reto 2)
+
+El reto 2 añade `isSaving` y `copyWith` a `MovementsReady`. Durante un alta desde
+`Ready`, el Bloc conserva el resumen y emite `Ready(isSaving: true)`; la interfaz
+muestra progreso dentro de la misma lista. Al completar la operación se emite
+el nuevo resumen con `isSaving: false`. Equatable incluye el indicador para
+reconstruir al comenzar/terminar y suprimir estados equivalentes. Si falla,
+se emite `Failure` según el taller; conservar el contenido ante errores sigue
+pendiente para el reto 3. La latencia opcional `LATENCIA_MS` se configura en
+`WalletApp`, sin modificar el contrato del repositorio ni el Bloc.
 
 ## Flujo del tema
 

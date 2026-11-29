@@ -31,12 +31,22 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     await _execute(emit, loadFailureMessage, repository.loadSummary);
   }
 
-  Future<void> _onAdded(MovementAdded event, Emitter<MovementsState> emit) =>
-      _execute(
-        emit,
-        addFailureMessage,
-        () => repository.addMovement(event.movement),
-      );
+  Future<void> _onAdded(
+    MovementAdded event,
+    Emitter<MovementsState> emit,
+  ) async {
+    if (emit.isDone) return;
+    final current = state;
+    if (current is MovementsReady) {
+      emit(current.copyWith(isSaving: true));
+    }
+    // El taller usa Failure al fallar. El reto 3 conservará también la lista.
+    await _execute(
+      emit,
+      addFailureMessage,
+      () => repository.addMovement(event.movement),
+    );
+  }
 
   Future<void> _onRemoved(
     MovementRemoved event,

@@ -112,9 +112,10 @@ class WalletHomePage extends StatelessWidget {
             onRetry: () =>
                 context.read<MovementsBloc>().add(const MovementsStarted()),
           ),
-          MovementsReady(:final summary) => _MovementsView(
+          MovementsReady(:final summary, :final isSaving) => _MovementsView(
             summary: summary,
             firebaseStatus: firebaseStatus,
+            isSaving: isSaving,
           ),
         },
       ),
@@ -123,10 +124,15 @@ class WalletHomePage extends StatelessWidget {
 }
 
 class _MovementsView extends StatelessWidget {
-  const _MovementsView({required this.summary, required this.firebaseStatus});
+  const _MovementsView({
+    required this.summary,
+    required this.firebaseStatus,
+    required this.isSaving,
+  });
 
   final WalletSummary summary;
   final FirebaseStatus firebaseStatus;
+  final bool isSaving;
 
   Future<void> _editMovement(BuildContext context, Movement movement) async {
     final edited = await showDialog<Movement>(
@@ -190,8 +196,9 @@ class _MovementsView extends StatelessWidget {
               children: [
                 Expanded(
                   child: FilledButton.tonalIcon(
-                    onPressed: () =>
-                        _addDemoMovement(context, MovementType.income),
+                    onPressed: isSaving
+                        ? null
+                        : () => _addDemoMovement(context, MovementType.income),
                     icon: const Icon(Icons.add_rounded),
                     label: const Text('Ingreso'),
                   ),
@@ -199,14 +206,23 @@ class _MovementsView extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () =>
-                        _addDemoMovement(context, MovementType.expense),
+                    onPressed: isSaving
+                        ? null
+                        : () => _addDemoMovement(context, MovementType.expense),
                     icon: const Icon(Icons.remove_rounded),
                     label: const Text('Egreso'),
                   ),
                 ),
               ],
             ),
+            if (isSaving) ...[
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(
+                semanticsLabel: 'Guardando movimiento',
+              ),
+              const SizedBox(height: 4),
+              const Text('Guardando…'),
+            ],
             const SizedBox(height: 28),
             Row(
               children: [

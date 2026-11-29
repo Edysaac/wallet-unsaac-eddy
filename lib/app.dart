@@ -16,9 +16,15 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 
 // Activado únicamente con --dart-define=SIMULAR_ERROR=true para la demostración.
 const _simularError = bool.fromEnvironment('SIMULAR_ERROR');
+// Permite capturar el guardado con --dart-define=LATENCIA_MS=3000.
+const _latencia = Duration(
+  milliseconds: int.fromEnvironment('LATENCIA_MS', defaultValue: 350),
+);
 
 class _FailOnceRepository implements WalletRepository {
-  final WalletRepository _delegate = InMemoryWalletRepository();
+  final WalletRepository _delegate = InMemoryWalletRepository(
+    latency: _latencia,
+  );
   bool _failed = false;
 
   @override
@@ -73,7 +79,7 @@ class WalletApp extends StatelessWidget {
         RepositoryProvider<WalletRepository>(
           create: (_) => _simularError
               ? _FailOnceRepository()
-              : InMemoryWalletRepository(),
+              : InMemoryWalletRepository(latency: _latencia),
         ),
       ],
       child: MultiBlocProvider(

@@ -1,4 +1,4 @@
-# Wallet UNSAAC — Sesión 2: taller guiado y reto 1 (D1)
+# Wallet UNSAAC — Sesión 2: taller guiado y retos 1 y 2 (D1)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
@@ -13,8 +13,9 @@ privacidad, paleta y la configuración de Firebase para Android.
 Los datos viven en memoria: sobreviven a cambios de tema y recargas del resumen,
 pero se restablecen al reiniciar el proceso. Autenticación y Firestore se
 incorporan en las sesiones 3 y 5. El **reto 1 de la Sesión 2** incorpora edición
-de movimientos. Los retos 2, 3 y 4 quedan pendientes para conservar un punto de
-captura y revisión al terminar cada parte.
+de movimientos y el **reto 2** añade guardado visible sin ocultar la lista. Los
+retos 3 y 4 quedan pendientes para conservar un punto de captura y revisión al
+terminar cada parte.
 
 ## Estado verificado
 
@@ -22,9 +23,10 @@ captura y revisión al terminar cada parte.
 |---|---|
 | `flutter --version` | Flutter 3.47.5 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | Sin observaciones |
-| `flutter test` | 51 pruebas aprobadas |
+| `flutter test` | 58 pruebas aprobadas |
 | `flutter test test/movements_bloc_test.dart` | 9 pruebas aprobadas |
 | `flutter test test/movement_edit_test.dart test/movement_edit_widget_test.dart` | 11 pruebas del reto 1 aprobadas |
+| `flutter test test/movements_saving_test.dart` | 7 pruebas del reto 2 aprobadas |
 | `flutter build apk --debug` | APK Android compilado correctamente |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
@@ -36,6 +38,7 @@ repositorio y 3 de interfaz: **21 + 14 + 2 + 3 = 40** al cerrar el taller.
 El reto 1 agrega 8 pruebas de entidad/repositorio/Bloc y 3 de interfaz:
 **40 + 11 = 51**. El estudiante informó haber realizado las capturas de la
 verificación del taller antes de comenzar este reto.
+El reto 2 agrega 5 pruebas de estado/Bloc y 2 de interfaz: **51 + 7 = 58**.
 
 > Firebase se configuró para Android con el proyecto `wallet-unsaac-a72ed` y la
 > aplicación mostró «Firebase: conectado». Esto confirma la inicialización de
@@ -120,8 +123,8 @@ flutter run -d emulator-5554
 
 Si ya hay una sesión de `flutter run`, detén esa sesión con `q` antes de volver a
 ejecutar. Si el dispositivo tiene otro id, usa el que muestre `flutter devices`.
-Guarda las salidas sin observaciones, las **11 pruebas del reto** y las **51 del
-proyecto**. En la app, toma estas capturas en orden:
+En el cierre del reto 1 se registraron las **11 pruebas del reto** y las **51 del
+proyecto** (commit `0e283de`). En la app, la secuencia de capturas fue:
 
 1. Inicio: **S/ 1,274.60**, siete registros y Sueldo de prácticas primero.
 2. Lápiz de Sueldo de prácticas: formulario precargado con título y **1200.00**.
@@ -131,8 +134,63 @@ proyecto**. En la app, toma estas capturas en orden:
 4. Reabrir, cambiar algún valor y pulsar Cancelar: se conserva el resultado anterior.
 5. Opcional: intentar guardar título vacío o monto 0 para mostrar la validación.
 
-Las capturas manuales del reto 1 quedan pendientes del estudiante. Los retos
-2, 3 y 4 se desarrollarán después de este punto de evidencia.
+El estudiante informó haber realizado las capturas manuales del reto 1 antes de
+comenzar el reto 2.
+
+### Reto 2 de la Sesión 2 — guardado visible con copyWith
+
+Desarrollado en la rama `reto-2` desde `sesion-02`, después de integrar el reto 1.
+`MovementsReady` incorpora `final bool isSaving`, inicialmente `false`, y un
+`copyWith` que conserva el resumen y el indicador cuando no se proporcionan.
+`props` incluye ambos campos: cambiar el indicador genera otro estado, mientras
+que una copia idéntica no produce una emisión repetida.
+
+Al recibir `MovementAdded` desde `Ready`, el Bloc emite una copia con
+`isSaving: true` **antes** de consultar al repositorio. La pantalla conserva el
+saldo y la lista, muestra una barra lineal con **Guardando…** y desactiva Ingreso
+y Egreso durante la espera para impedir altas repetidas desde esos botones. Al
+terminar emite un nuevo `Ready` con el resumen actualizado e `isSaving: false`.
+La interfaz no muta el estado ni calcula totales.
+
+Decisión ante un error: se utiliza `MovementsFailure`, permitido por la consigna,
+para conservar el contrato de errores y reintento del taller. El indicador deja
+de mostrarse y aparece el mensaje de registro. Mantener la lista **también ante
+el fallo** se implementará en el reto 3 junto con `BlocListener` y SnackBar.
+
+| Criterio de aceptación | Evidencia en `test/movements_saving_test.dart` |
+|---|---|
+| La lista no desaparece durante el guardado | El repositorio espera un `Completer`; se comprueban lista, saldo y contador antes de completarlo. |
+| Secuencia completa | Se exige exactamente `[Ready(isSaving: true), Ready(isSaving: false)]`, con el resumen correspondiente en cada uno. |
+| No se repiten emisiones equivalentes | Desde `Ready(isSaving: true)`, la copia equivalente se suprime y solo se espera el resultado final. |
+| Estado inmutable | `copyWith` deja intacto el original; la igualdad distingue el cambio de `isSaving`. |
+
+Las pruebas usan semilla fija, repositorios en memoria y un `Completer`, sin red
+ni esperas de duración arbitraria. También cubren el fallo y la recuperación de
+los botones al terminar el guardado.
+
+Para tus capturas de esta parte, ejecuta:
+
+```powershell
+flutter analyze
+flutter test test/movements_saving_test.dart
+flutter test
+flutter run -d emulator-5554 --dart-define=LATENCIA_MS=3000
+```
+
+`LATENCIA_MS` configura la latencia de demostración en la raíz de la app; si se
+omite, continúa en **350 ms**. Con 3000 ms también se demora la carga inicial.
+Espera a que aparezcan los datos y toma estas capturas desde un inicio limpio:
+
+1. Saldo **S/ 1,274.60** y siete registros.
+2. Pulsa **Ingreso**: captura **Guardando…**, la barra lineal, el saldo anterior
+   y los movimientos todavía visibles. Los botones de alta quedan desactivados.
+3. Tras tres segundos: desaparece el indicador, el saldo pasa a **S/ 1,424.60** y
+   hay ocho registros; los botones vuelven a estar disponibles.
+4. Captura `No issues found!`, las **7 pruebas del reto** y las **58 totales**.
+
+Detén la ejecución previa con `q` antes de iniciar con este parámetro. Para volver
+a la latencia normal, detén y ejecuta sin `LATENCIA_MS`. Las capturas manuales
+del reto 2 quedan pendientes; los retos 3 y 4 comenzarán después de esta pausa.
 
 ### Retos conservados de la Sesión 1
 
@@ -267,7 +325,7 @@ BlocBuilder + switch exhaustivo → saldo y lista actualizados
 | Evento | Operación del contrato | Secuencia de estados |
 |---|---|---|
 | `MovementsStarted` | `loadSummary()` | `Loading → Ready` o `Loading → Failure` |
-| `MovementAdded` | `addMovement(movement)` | `Ready` o `Failure` |
+| `MovementAdded` | `addMovement(movement)` | Desde Ready: `Ready(isSaving: true) → Ready(isSaving: false)` o `Failure` |
 | `MovementUpdated` | `updateMovement(movement)` | `Ready` o `Failure` |
 | `MovementRemoved` | `removeMovement(id)` | `Ready` o `Failure` |
 | `MovementsCleared` | `clearMovements()` | `Ready` o `Failure` |
@@ -342,6 +400,7 @@ explícitos para distinguir las cinco operaciones asíncronas, incluida la edici
 
 | Archivo | Qué verifica |
 |---|---|
+| `test/movements_saving_test.dart` | 7 pruebas del reto 2: copyWith, igualdad, secuencia de alta, error, supresión y guardado en interfaz. |
 | `test/movement_edit_test.dart` | 8 pruebas del reto 1: copia e identidad, edición en el repositorio, id ausente, actualización del Bloc, supresión y fallo. |
 | `test/movement_edit_widget_test.dart` | 3 pruebas del reto 1: edición desde el tile, cancelación y validación sin red. |
 | `test/movements_bloc_test.dart` | 9 pruebas: inicial, carga, alta, baja, supresión, limpieza y errores de lectura, alta y baja. |
@@ -375,7 +434,8 @@ explícitos para distinguir las cinco operaciones asíncronas, incluida la edici
 El taller quedó registrado en el commit `0345d95` con 40 pruebas. El estudiante
 informó haber realizado las capturas antes de comenzar el reto 1. La tabla
 siguiente conserva la secuencia original como referencia; la versión actual
-tiene 51 pruebas y agrega edición. Las evidencias del reto 1 están en su sección.
+tiene 58 pruebas y agrega edición y guardado visible. Las evidencias de los
+retos 1 y 2 están en sus respectivas secciones.
 
 Capturas correspondientes al punto de cierre del taller:
 
