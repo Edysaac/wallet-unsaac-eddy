@@ -35,6 +35,10 @@ class _FailOnceRepository implements WalletRepository {
       _delegate.addMovement(movement);
 
   @override
+  Future<WalletSummary> updateMovement(Movement movement) =>
+      _delegate.updateMovement(movement);
+
+  @override
   Future<WalletSummary> removeMovement(String movementId) =>
       _delegate.removeMovement(movementId);
 

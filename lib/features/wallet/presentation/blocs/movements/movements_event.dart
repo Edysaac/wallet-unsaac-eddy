@@ -31,6 +31,15 @@ final class MovementRemoved extends MovementsEvent {
   List<Object?> get props => [movementId];
 }
 
+final class MovementUpdated extends MovementsEvent {
+  const MovementUpdated(this.movement);
+
+  final Movement movement;
+
+  @override
+  List<Object?> get props => [movement];
+}
+
 final class MovementsCleared extends MovementsEvent {
   const MovementsCleared();
 }

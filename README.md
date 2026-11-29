@@ -1,4 +1,4 @@
-# Wallet UNSAAC — Sesión 2: taller guiado (D1)
+# Wallet UNSAAC — Sesión 2: taller guiado y reto 1 (D1)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
@@ -12,8 +12,9 @@ privacidad, paleta y la configuración de Firebase para Android.
 
 Los datos viven en memoria: sobreviven a cambios de tema y recargas del resumen,
 pero se restablecen al reiniciar el proceso. Autenticación y Firestore se
-incorporan en las sesiones 3 y 5. Los cuatro retos de la **Sesión 2** quedan
-pendientes hasta completar la verificación y capturar las evidencias del taller.
+incorporan en las sesiones 3 y 5. El **reto 1 de la Sesión 2** incorpora edición
+de movimientos. Los retos 2, 3 y 4 quedan pendientes para conservar un punto de
+captura y revisión al terminar cada parte.
 
 ## Estado verificado
 
@@ -21,17 +22,20 @@ pendientes hasta completar la verificación y capturar las evidencias del taller
 |---|---|
 | `flutter --version` | Flutter 3.47.5 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | Sin observaciones |
-| `flutter test` | 40 pruebas aprobadas |
+| `flutter test` | 51 pruebas aprobadas |
 | `flutter test test/movements_bloc_test.dart` | 9 pruebas aprobadas |
+| `flutter test test/movement_edit_test.dart test/movement_edit_widget_test.dart` | 11 pruebas del reto 1 aprobadas |
+| `flutter build apk --debug` | APK Android compilado correctamente |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Comprobación automática: 28/11/2026. Punto de partida: commit `28b1c44`, rama de
 trabajo `sesion-02`, análisis sin observaciones y **21 pruebas** aprobadas. La guía
 parte de 13; este proyecto ya tenía pruebas adicionales de los retos anteriores.
 Se agregan las 14 pruebas del taller (9 del Bloc y 5 de igualdad), 2 del
-repositorio y 3 de interfaz: **21 + 14 + 2 + 3 = 40**.
-La ejecución visual y compilación Android de esta versión se revisarán en la
-siguiente etapa; al implementar el taller no había un Android conectado.
+repositorio y 3 de interfaz: **21 + 14 + 2 + 3 = 40** al cerrar el taller.
+El reto 1 agrega 8 pruebas de entidad/repositorio/Bloc y 3 de interfaz:
+**40 + 11 = 51**. El estudiante informó haber realizado las capturas de la
+verificación del taller antes de comenzar este reto.
 
 > Firebase se configuró para Android con el proyecto `wallet-unsaac-a72ed` y la
 > aplicación mostró «Firebase: conectado». Esto confirma la inicialización de
@@ -72,6 +76,63 @@ La app abre con datos de demostración: saldo `S/ 1,274.60` y siete movimientos.
   semilla. Reiniciar la aplicación sí restaura los siete datos de demostración.
 - Un fallo muestra la vista de error con **Reintentar**. El aviso con SnackBar y
   la conservación de la lista ante un fallo de alta o baja pertenecen al reto 3.
+
+### Reto 1 de la Sesión 2 — edición de movimientos
+
+Desarrollado en la rama `reto-1` desde `sesion-02`. Cada movimiento tiene una
+acción de lápiz **Editar**; tocar la fila también abre el formulario. El título
+y monto se precargan, **Cancelar** descarta los cambios y **Guardar** envía un
+único `MovementUpdated` con la copia del movimiento. El monto acepta punto o coma
+decimal, debe ser positivo y tener hasta dos decimales; el título no puede quedar
+vacío. El formulario mantiene solo sus controladores y validación de entrada.
+
+Decisiones de implementación:
+
+- `Movement.copyWith` permite cambiar título, categoría, monto, tipo y fecha;
+  no recibe `id`. La copia mantiene el identificador y no modifica el original.
+- `updateMovement` busca el índice por id y reemplaza en ese mismo índice.
+  No elimina/reinserta ni agrega un duplicado. Si el id ya no existe, lanza una
+  excepción sin modificar la lista; el Bloc emite un mensaje estable de fallo.
+- El repositorio devuelve otro snapshot inmutable. El saldo se recalcula en
+  `WalletSummary`, sin cálculos en la pantalla ni una segunda carga.
+- El diálogo devuelve el movimiento editado; la pantalla comprueba
+  `context.mounted` y envía el evento. El Bloc utiliza el mismo patrón `_execute`
+  del taller, sin `Loading` durante la edición. El tratamiento de fallos con
+  lista conservada y SnackBar corresponde al reto 3.
+- El importe aparece debajo de la categoría para dejar espacio a los botones
+  de editar/eliminar en pantallas pequeñas; conserva el ocultamiento por privacidad.
+
+| Criterio de aceptación | Evidencia automática |
+|---|---|
+| El id no cambia | `copyWith` sin parámetro id; pruebas de copia y edición desde el tile. |
+| El saldo cambia en el dominio | Editar un egreso de 20 a 35 cambia el saldo de 70 a 55 en la prueba del Bloc. |
+| La prueba falla si no se actualiza | Se exige la lista completa con el nuevo título/monto y la secuencia exacta `Ready`. |
+| No hay duplicados y la posición se conserva | Se edita el movimiento central, se verifican los ids en orden y la cantidad antes/después. |
+
+Para capturar el reto 1, reinicia normalmente la app y ejecuta:
+
+```powershell
+flutter analyze
+flutter test test/movement_edit_test.dart test/movement_edit_widget_test.dart
+flutter test
+flutter run -d emulator-5554
+```
+
+Si ya hay una sesión de `flutter run`, detén esa sesión con `q` antes de volver a
+ejecutar. Si el dispositivo tiene otro id, usa el que muestre `flutter devices`.
+Guarda las salidas sin observaciones, las **11 pruebas del reto** y las **51 del
+proyecto**. En la app, toma estas capturas en orden:
+
+1. Inicio: **S/ 1,274.60**, siete registros y Sueldo de prácticas primero.
+2. Lápiz de Sueldo de prácticas: formulario precargado con título y **1200.00**.
+3. Cambiar título a **Sueldo corregido**, monto a **1300.50** (o **1300,50**) y
+   guardar: saldo **S/ 1,375.10**, ingresos **S/ 1,870.50**, siete registros y el
+   movimiento editado en la misma posición.
+4. Reabrir, cambiar algún valor y pulsar Cancelar: se conserva el resultado anterior.
+5. Opcional: intentar guardar título vacío o monto 0 para mostrar la validación.
+
+Las capturas manuales del reto 1 quedan pendientes del estudiante. Los retos
+2, 3 y 4 se desarrollarán después de este punto de evidencia.
 
 ### Retos conservados de la Sesión 1
 
@@ -207,6 +268,7 @@ BlocBuilder + switch exhaustivo → saldo y lista actualizados
 |---|---|---|
 | `MovementsStarted` | `loadSummary()` | `Loading → Ready` o `Loading → Failure` |
 | `MovementAdded` | `addMovement(movement)` | `Ready` o `Failure` |
+| `MovementUpdated` | `updateMovement(movement)` | `Ready` o `Failure` |
 | `MovementRemoved` | `removeMovement(id)` | `Ready` o `Failure` |
 | `MovementsCleared` | `clearMovements()` | `Ready` o `Failure` |
 
@@ -242,7 +304,7 @@ MaterialApp(themeMode: state.mode)        (nueva interfaz)
 ```
 
 `ThemeCubit` expresa la intención con un método; `MovementsBloc` utiliza eventos
-explícitos para distinguir las cuatro operaciones asíncronas.
+explícitos para distinguir las cinco operaciones asíncronas, incluida la edición.
 
 ## Decisiones de diseño
 
@@ -280,6 +342,8 @@ explícitos para distinguir las cuatro operaciones asíncronas.
 
 | Archivo | Qué verifica |
 |---|---|
+| `test/movement_edit_test.dart` | 8 pruebas del reto 1: copia e identidad, edición en el repositorio, id ausente, actualización del Bloc, supresión y fallo. |
+| `test/movement_edit_widget_test.dart` | 3 pruebas del reto 1: edición desde el tile, cancelación y validación sin red. |
 | `test/movements_bloc_test.dart` | 9 pruebas: inicial, carga, alta, baja, supresión, limpieza y errores de lectura, alta y baja. |
 | `test/movements_state_test.dart` | 5 pruebas de igualdad: entidad, resumen, Ready, tipos de estado y mensaje de error. |
 | `test/movements_widget_test.dart` | 3 pruebas: acciones y saldo, cancelar/confirmar limpieza y pantalla de 360 px. |
@@ -306,14 +370,14 @@ explícitos para distinguir las cuatro operaciones asíncronas.
 > falla si la ruta del proyecto contiene acentos. Es un problema del servidor de
 > análisis, no del código. Para verificarlo, copie el proyecto a una ruta ASCII.
 
-## Evidencias para el informe D1
+## Evidencias del taller para el informe D1
 
-El taller está implementado y sus comprobaciones automáticas pasan. La
-verificación manual en Android se realizará como siguiente etapa, antes de
-iniciar los retos. Conecta el dispositivo o abre el emulador y ejecuta
-`flutter run`. No marques la verificación visual como realizada hasta probarla.
+El taller quedó registrado en el commit `0345d95` con 40 pruebas. El estudiante
+informó haber realizado las capturas antes de comenzar el reto 1. La tabla
+siguiente conserva la secuencia original como referencia; la versión actual
+tiene 51 pruebas y agrega edición. Las evidencias del reto 1 están en su sección.
 
-Guarda las siguientes capturas en este punto, antes de implementar los retos:
+Capturas correspondientes al punto de cierre del taller:
 
 | Evidencia | Acción y resultado esperado |
 |---|---|

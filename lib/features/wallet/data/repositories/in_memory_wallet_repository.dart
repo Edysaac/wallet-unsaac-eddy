@@ -29,6 +29,17 @@ class InMemoryWalletRepository implements WalletRepository {
   }
 
   @override
+  Future<WalletSummary> updateMovement(Movement movement) async {
+    await _simulateNetwork();
+    final index = _movements.indexWhere((item) => item.id == movement.id);
+    if (index == -1) {
+      throw Exception('El movimiento que se intenta editar ya no existe.');
+    }
+    _movements[index] = movement;
+    return _snapshot();
+  }
+
+  @override
   Future<WalletSummary> removeMovement(String movementId) async {
     await _simulateNetwork();
     _movements.removeWhere((movement) => movement.id == movementId);

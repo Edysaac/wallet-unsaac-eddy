@@ -1,4 +1,4 @@
-# Arquitectura de Wallet UNSAAC — Sesión 2
+# Arquitectura de Wallet UNSAAC — Sesión 2, taller y reto 1
 
 ## Diagrama de capas
 
@@ -82,6 +82,18 @@ parte del reto 3, pendiente en esta etapa.
 
 `BalanceCubit` queda como referencia de la Sesión 1 y conserva sus pruebas
 unitarias; la aplicación ya utiliza exclusivamente `MovementsBloc` para los datos.
+
+## Edición de movimientos (reto 1)
+
+`MovementTile` abre `EditMovementDialog` con título y monto precargados. El
+diálogo devuelve `movement.copyWith(...)` y la pantalla envía `MovementUpdated`.
+El Bloc consulta `WalletRepository.updateMovement`, la implementación reemplaza
+por id en la misma posición y devuelve un snapshot inmutable. `MovementsReady`
+contiene el nuevo resumen; los totales siguen calculándose en `WalletSummary`.
+
+El id no es editable y una actualización de id inexistente falla sin agregar
+registros. Los controladores y la validación de entrada viven en el diálogo;
+los cálculos, almacenamiento y actualización no se realizan en la pantalla.
 
 ## Flujo del tema
 

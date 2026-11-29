@@ -9,6 +9,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   MovementsBloc({required this.repository}) : super(const MovementsInitial()) {
     on<MovementsStarted>(_onStarted);
     on<MovementAdded>(_onAdded);
+    on<MovementUpdated>(_onUpdated);
     on<MovementRemoved>(_onRemoved);
     on<MovementsCleared>(_onCleared);
   }
@@ -17,6 +18,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
 
   static const loadFailureMessage = 'No se pudieron cargar los movimientos.';
   static const addFailureMessage = 'No se pudo registrar el movimiento.';
+  static const updateFailureMessage = 'No se pudo actualizar el movimiento.';
   static const removeFailureMessage = 'No se pudo eliminar el movimiento.';
   static const clearFailureMessage = 'No se pudo vaciar el historial.';
 
@@ -43,6 +45,15 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     emit,
     removeFailureMessage,
     () => repository.removeMovement(event.movementId),
+  );
+
+  Future<void> _onUpdated(
+    MovementUpdated event,
+    Emitter<MovementsState> emit,
+  ) => _execute(
+    emit,
+    updateFailureMessage,
+    () => repository.updateMovement(event.movement),
   );
 
   Future<void> _onCleared(

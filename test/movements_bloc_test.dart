@@ -127,6 +127,9 @@ class _FailingRepository implements WalletRepository {
   Future<WalletSummary> addMovement(Movement movement) async =>
       throw Exception('Sin servicio');
   @override
+  Future<WalletSummary> updateMovement(Movement movement) async =>
+      throw Exception('Sin servicio');
+  @override
   Future<WalletSummary> removeMovement(String movementId) async =>
       throw Exception('Sin servicio');
   @override

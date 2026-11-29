@@ -11,6 +11,9 @@ abstract interface class WalletRepository {
 
   Future<WalletSummary> addMovement(Movement movement);
 
+  /// Reemplaza por id conservando la posición; falla si ya no existe.
+  Future<WalletSummary> updateMovement(Movement movement);
+
   /// Idempotente: un identificador inexistente no modifica el resumen.
   Future<WalletSummary> removeMovement(String movementId);
 

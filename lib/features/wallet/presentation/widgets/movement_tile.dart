@@ -9,11 +9,13 @@ class MovementTile extends StatelessWidget {
     required this.movement,
     required this.hideAmount,
     required this.onDelete,
+    required this.onEdit,
   });
 
   final Movement movement;
   final bool hideAmount;
   final VoidCallback onDelete;
+  final VoidCallback onEdit;
 
   static const Color _incomeLight = Color(0xFF2E7D32);
   static const Color _incomeDark = Color(0xFF81C784);
@@ -28,6 +30,8 @@ class MovementTile extends StatelessWidget {
 
     return Card(
       child: ListTile(
+        isThreeLine: true,
+        onTap: onEdit,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: accent.withValues(alpha: 0.12),
@@ -45,19 +49,32 @@ class MovementTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(
-          '${movement.category} · ${formatShortDate(movement.date)}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: Row(
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
+            Text(
+              '${movement.category} · ${formatShortDate(movement.date)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             Text(
               hideAmount
                   ? '••••••'
                   : '${movement.isIncome ? '+' : '-'} ${MoneyFormat.soles(movement.amount)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(color: accent, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              tooltip: 'Editar ${movement.title}',
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
             ),
             IconButton(
               tooltip: 'Eliminar ${movement.title}',

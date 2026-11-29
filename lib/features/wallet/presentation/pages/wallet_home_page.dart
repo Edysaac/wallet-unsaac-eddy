@@ -13,6 +13,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_selector.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement_dialog.dart';
 
 /// La pantalla traduce estados y envía eventos; los totales viven en el dominio.
 class WalletHomePage extends StatelessWidget {
@@ -127,6 +128,15 @@ class _MovementsView extends StatelessWidget {
   final WalletSummary summary;
   final FirebaseStatus firebaseStatus;
 
+  Future<void> _editMovement(BuildContext context, Movement movement) async {
+    final edited = await showDialog<Movement>(
+      context: context,
+      builder: (_) => EditMovementDialog(movement: movement),
+    );
+    if (!context.mounted || edited == null) return;
+    context.read<MovementsBloc>().add(MovementUpdated(edited));
+  }
+
   void _addDemoMovement(BuildContext context, MovementType type) {
     final now = DateTime.now();
     final isIncome = type == MovementType.income;
@@ -224,6 +234,7 @@ class _MovementsView extends StatelessWidget {
                 MovementTile(
                   movement: movement,
                   hideAmount: privacy.hidden,
+                  onEdit: () => _editMovement(context, movement),
                   onDelete: () => context.read<MovementsBloc>().add(
                     MovementRemoved(movement.id),
                   ),
