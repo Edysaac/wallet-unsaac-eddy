@@ -19,7 +19,7 @@ Desde una copia que contenga la rama de la sesión 3, configura Firebase como se
 indica abajo y ejecuta:
 
 ```powershell
-git switch sesion-03-reto-3
+git switch sesion-03
 flutter pub get
 flutter devices
 flutter run
@@ -168,7 +168,9 @@ el Bloc; no sustituye la prueba manual de persistencia del SDK en Android.
 - [x] Comprobar registro, acceso y cierre en el emulador con Firebase real.
 - [x] Comprobar sesión persistente al cerrar y abrir el proceso.
 - [x] Guardar capturas del análisis, suite de pruebas y pantallas del taller.
-- [ ] Confirmar revisión personal, commit y actualización del remoto.
+- [x] Taller y tres retos guardados en commits e integrados en `sesion-03`.
+- [ ] Completar la revisión y explicación personal del estudiante.
+- [ ] Actualizar el remoto de GitHub.
 
 Capturas del taller: rama actual; proveedor habilitado; login; validación de
 campos; registro; billetera con correo; error de acceso; confirmación de cierre y
@@ -315,21 +317,42 @@ para cambiar los valores de `--dart-define`.
 expiración, cierre voluntario, cierre fallido, evento tardío, duplicados, pérdida
 de sesión durante el cierre, nueva autenticación y cierre del diálogo de perfil.
 Son pruebas sin Firebase ni red. Suite completa: **177 pruebas aprobadas** y
-análisis sin observaciones. Las capturas manuales del reto 3 quedan pendientes.
+análisis sin observaciones. El estudiante confirmó la toma de capturas de
+expiración, regreso al login, cierre fallido y cierre voluntario. Las dos primeras
+comprobaciones se realizaron con `SIMULAR_EXPIRACION=true`; las de cierre, con
+`SIMULAR_ERROR_CIERRE=true`. Son demostraciones locales y no una revocación real
+de tokens de Firebase.
+
+### Cierre de la sesión 3
+
+| Parte | Pruebas acumuladas | Evidencias confirmadas por el estudiante |
+|---|---:|---|
+| Base de sesión 2 | 80 | Punto de partida sin errores. |
+| Taller y verificación | 124 | Formularios, validaciones, Console, usuario registrado, persistencia, acceso y cierre. |
+| Reto 1 | 139 | Recuperación y confirmación genérica. Recepción del correo aún no confirmada. |
+| Reto 2 | 158 | Edición, nombre e inicial, validación y terminal. |
+| Reto 3 | 177 | Expiración simulada, regreso al login, cierre fallido y cierre voluntario. |
+
+El análisis estático y la suite de 177 pruebas finalizaron correctamente. El
+informe debe distinguir los flujos comprobados con Firebase real de los casos
+controlados del modo local. Las capturas están en poder del estudiante y no se
+han agregado al repositorio. Quedan la revisión personal, el informe y la subida
+a GitHub. GoRouter y las pruebas de navegación completarán D2 en la sesión 4.
 
 ## Ramas de la sesión 3
 
 | Rama | Avance conservado |
 |---|---|
-| `sesion-03` | Taller guiado y verificación. |
+| `sesion-03` | Taller y tres retos integrados. |
 | `sesion-03-reto-1` | Recuperación de contraseña, encima del taller. |
 | `sesion-03-reto-2` | Perfil con nombre, encima del reto 1. |
 | `sesion-03-reto-3` | Mensajes y expiración de sesión, encima del reto 2. |
 
-Cada parte tiene su propio commit y se conserva en su rama. Después de completar
-las capturas finales se integrarán los avances en `sesion-03`. Las ramas `reto-1` a `reto-4`
-corresponden a la sesión 2 y conservan sus commits. La subida a GitHub se pospone
-hasta terminar la sesión 3, según lo acordado.
+Cada reto conserva su commit en su rama. El taller está en el commit `85a2acc`;
+los retos 1, 2 y 3, en `a24903b`, `30cb3c2` y `cd29555`, respectivamente.
+Se integraron mediante fast-forward en `sesion-03`, sin reescribir el historial.
+Las ramas `reto-1` a `reto-4` corresponden a la sesión 2 y conservan sus commits.
+La subida a GitHub queda pendiente de la indicación del estudiante.
 
 Para capturar las ramas y sus commits:
 
