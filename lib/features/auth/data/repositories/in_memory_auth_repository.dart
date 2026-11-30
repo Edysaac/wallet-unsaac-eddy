@@ -94,5 +94,18 @@ class InMemoryAuthRepository implements AuthRepository {
 
   String _normalize(String email) => email.trim().toLowerCase();
 
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await Future<void>.delayed(latency);
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_normalize(email))) {
+      throw const AuthException(
+        AuthFailureReason.invalidEmail,
+        AuthMessages.invalidEmail,
+      );
+    }
+    // Simula el envío sin consultar cuentas ni cambiar contraseñas o sesión.
+    // El modo local no envía correos reales.
+  }
+
   Future<void> dispose() => _changes.close();
 }

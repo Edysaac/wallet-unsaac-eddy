@@ -9,6 +9,17 @@ class FirebaseAuthRepository implements AuthRepository {
     : _auth = auth ?? FirebaseAuth.instance;
   final FirebaseAuth _auth;
 
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (error) {
+      // El resultado visible no debe permitir enumerar cuentas existentes.
+      if (error.code == 'user-not-found') return;
+      throw mapFirebaseAuthException(error);
+    }
+  }
+
   AuthUser? _map(User? user) => user == null
       ? null
       : AuthUser(

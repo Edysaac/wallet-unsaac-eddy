@@ -11,6 +11,10 @@ class FakeAuthRepository implements AuthRepository {
   Exception? loginError;
   Exception? registerError;
   Exception? logoutError;
+  Exception? resetError;
+  Completer<void>? pendingReset;
+  int resetCalls = 0;
+  String? resetEmail;
   Completer<void>? pendingLogin;
   int loginCalls = 0;
   int registerCalls = 0;
@@ -75,4 +79,11 @@ class FakeAuthRepository implements AuthRepository {
 
   Future<void> dispose() => changes.close();
 
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    resetCalls++;
+    resetEmail = email;
+    if (pendingReset != null) await pendingReset!.future;
+    if (resetError != null) throw resetError!;
+  }
 }

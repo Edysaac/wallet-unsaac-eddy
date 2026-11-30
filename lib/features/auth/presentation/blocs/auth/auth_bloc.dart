@@ -21,11 +21,43 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     on<AuthLogoutRequested>(_onLogout);
+    on<AuthPasswordResetRequested>(_onPasswordReset);
   }
 
   final AuthRepository repository;
   bool _observing = false;
   bool _operating = false;
+
+  Future<void> _onPasswordReset(
+    AuthPasswordResetRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (_operating || state is AuthLoading || state is AuthAuthenticated) {
+      return;
+    }
+    _operating = true;
+    emit(const AuthLoading());
+    try {
+      await repository.sendPasswordResetEmail(event.email.trim());
+      if (!emit.isDone) {
+        emit(
+          const AuthUnauthenticated(message: AuthMessages.passwordResetSent),
+        );
+      }
+    } on Exception catch (error) {
+      if (!emit.isDone) {
+        emit(
+          AuthUnauthenticated(
+            message: error is AuthException
+                ? error.message
+                : AuthMessages.unknown,
+          ),
+        );
+      }
+    } finally {
+      _operating = false;
+    }
+  }
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     if (_observing) return;

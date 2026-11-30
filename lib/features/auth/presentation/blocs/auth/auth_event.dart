@@ -34,3 +34,12 @@ final class AuthRegisterRequested extends AuthEvent {
 final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
+
+final class AuthPasswordResetRequested extends AuthEvent {
+  const AuthPasswordResetRequested(this.email);
+  final String email;
+  @override
+  List<Object?> get props => [email];
+  @override
+  String toString() => 'AuthPasswordResetRequested';
+}

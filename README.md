@@ -2,8 +2,8 @@
 
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
 UNSAAC. La rama `sesion-03` parte de la sesión 2 con sus cuatro retos y agrega
-el taller guiado de autenticación con Firebase y BLoC. Los tres retos de la guía 3
-quedan pendientes para la siguiente etapa de trabajo.
+el taller guiado de autenticación con Firebase y BLoC y el reto 1 de recuperación
+de contraseña. Los retos 2 y 3 quedan pendientes para la siguiente etapa.
 
 Los movimientos se almacenan **en memoria** y se restablecen al reiniciar el
 proceso. La autenticación usa Firebase en Android cuando se inicializa
@@ -179,6 +179,39 @@ proveedor habilitado (captura compartida), registro con usuario visible en Fireb
 reapertura de la app conservando sesión, cierre con retorno al login, rechazo de
 contraseña incorrecta y acceso posterior correcto. El estudiante confirmó la
 toma de las capturas. GoRouter y sus guardas corresponden a la sesión 4.
+
+## Reto 1: recuperación de contraseña
+
+Desde el login, **¿Olvidaste tu contraseña?** abre un diálogo con el correo
+precargado. Solo valida el correo; no exige recordar la contraseña. Cancelar no
+envía solicitudes. El formulario envía `AuthPasswordResetRequested` y el Bloc
+invoca `AuthRepository.sendPasswordResetEmail(String email)`. Mientras espera,
+bloquea nuevas solicitudes y mantiene el login.
+
+Firebase envía el enlace con su SDK; si responde `user-not-found`, el repositorio
+devuelve el mismo resultado que ante un envío correcto. La confirmación es:
+**«Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu
+contraseña.»** No se consulta previamente si existe una cuenta. Los fallos de red,
+demasiados intentos y otros problemas utilizan los mensajes estables existentes.
+La implementación local valida el formato y simula la solicitud sin enviar
+correos ni modificar cuentas, contraseñas o sesión.
+
+[auth_password_reset_test.dart](test/auth_password_reset_test.dart) añade 15 casos:
+cinco del Bloc (éxito, error de red, error inesperado, sesión autenticada y
+concurrencia), tres del repositorio local, tres del adaptador Firebase con SDK
+falso y cuatro de interfaz. Ninguno inicializa Firebase ni utiliza red.
+
+Resultado del reto 1: `flutter analyze` sin observaciones, **139 pruebas
+aprobadas** (124 anteriores y 15 nuevas), APK de depuración compilada y app
+actualizada en el emulador. La recepción del correo queda pendiente de la
+comprobación manual del estudiante.
+
+Evidencias del reto: enlace en el login, diálogo de recuperación, validación de
+correo inválido, confirmación genérica y terminal con análisis y pruebas.
+La recepción real del correo y el cambio de contraseña mediante el enlace se
+comprueban manualmente con una cuenta de prueba cuyo buzón sea accesible.
+No se deben incluir enlaces de recuperación en capturas porque permiten cambiar
+la contraseña. Los retos 2 (nombre de perfil) y 3 (expiración) siguen pendientes.
 
 ## Alcance de la guía 2
 

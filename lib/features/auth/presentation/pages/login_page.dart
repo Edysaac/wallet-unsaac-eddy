@@ -7,6 +7,7 @@ import 'package:wallet_unsaac/features/auth/presentation/pages/register_page.dar
 import 'package:wallet_unsaac/features/auth/presentation/validators/auth_validators.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_form_field.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:wallet_unsaac/features/auth/presentation/widgets/password_reset_dialog.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, this.showDemoHint = false});
@@ -34,6 +35,16 @@ class _LoginPageState extends State<LoginPage> {
     context.read<AuthBloc>().add(
       AuthLoginRequested(email: _email.text.trim(), password: _password.text),
     );
+  }
+
+  Future<void> _requestPasswordReset() async {
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => PasswordResetDialog(initialEmail: _email.text.trim()),
+    );
+    if (!mounted || email == null) return;
+    FocusScope.of(context).unfocus();
+    context.read<AuthBloc>().add(AuthPasswordResetRequested(email));
   }
 
   @override
@@ -67,7 +78,14 @@ class _LoginPageState extends State<LoginPage> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
               ),
-              const SizedBox(height: 24),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: loading ? null : _requestPasswordReset,
+                  child: const Text('¿Olvidaste tu contraseña?'),
+                ),
+              ),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: loading ? null : _submit,
                 child: loading

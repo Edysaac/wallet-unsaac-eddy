@@ -20,6 +20,8 @@ class AuthException implements Exception {
 }
 
 abstract final class AuthMessages {
+  static const passwordResetSent =
+      'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.';
   static const invalidEmail = 'El correo no tiene un formato válido.';
   static const invalidCredentials = 'Correo o contraseña incorrectos.';
   static const userDisabled =
