@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'helpers/fake_auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -200,6 +201,7 @@ Future<void> _openApp(WidgetTester tester, _ErrorRepository repository) async {
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     WalletApp(
+      authRepository: FakeAuthRepository(user: testAuthUser),
       firebaseStatus: const FirebaseStatus.notConfigured(),
       themePreferences: ThemePreferences(await SharedPreferences.getInstance()),
       repository: repository,

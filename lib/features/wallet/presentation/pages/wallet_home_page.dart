@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/balance_card.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/firebase_status_card.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_tile.dart';
@@ -18,9 +20,36 @@ import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement
 
 /// La pantalla traduce estados y envía eventos; los totales viven en el dominio.
 class WalletHomePage extends StatelessWidget {
-  const WalletHomePage({super.key, required this.firebaseStatus});
+  const WalletHomePage({
+    super.key,
+    required this.firebaseStatus,
+    this.userEmail,
+  });
 
   final FirebaseStatus firebaseStatus;
+  final String? userEmail;
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Cerrar sesión?'),
+        content: const Text('Volverás a la pantalla de acceso.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || confirmed != true) return;
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
+  }
 
   Future<void> _confirmClear(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -79,12 +108,27 @@ class WalletHomePage extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
               const SizedBox(width: 8),
-              const Flexible(
-                child: Text(
-                  'Wallet UNSAAC',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Wallet UNSAAC',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                      ),
+                    ),
+                    if (userEmail != null)
+                      Text(
+                        userEmail!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
                 ),
               ),
             ],
@@ -113,9 +157,12 @@ class WalletHomePage extends StatelessWidget {
             ),
             PopupMenuButton<String>(
               tooltip: 'Opciones del historial',
-              onSelected: (_) => _confirmClear(context),
+              onSelected: (value) => value == 'logout'
+                  ? _confirmLogout(context)
+                  : _confirmClear(context),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
+                PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
               ],
             ),
             const SizedBox(width: 8),

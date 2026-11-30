@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'helpers/fake_auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/app.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
@@ -12,6 +13,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       WalletApp(
+        authRepository: FakeAuthRepository(user: testAuthUser),
         firebaseStatus: const FirebaseStatus.notConfigured(),
         themePreferences: ThemePreferences(
           await SharedPreferences.getInstance(),
@@ -38,6 +40,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       WalletApp(
+        authRepository: FakeAuthRepository(user: testAuthUser),
         firebaseStatus: const FirebaseStatus.notConfigured(),
         themePreferences: ThemePreferences(
           await SharedPreferences.getInstance(),

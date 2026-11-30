@@ -1,23 +1,25 @@
-# Wallet UNSAAC — Sesión 2
+# Wallet UNSAAC — Sesión 3
 
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
-UNSAAC. Incluye el taller de BLoC y los cuatro retos de la guía 2, integrados
-localmente en la rama `sesion-02`.
+UNSAAC. La rama `sesion-03` parte de la sesión 2 con sus cuatro retos y agrega
+el taller guiado de autenticación con Firebase y BLoC. Los tres retos de la guía 3
+quedan pendientes para la siguiente etapa de trabajo.
 
 Los movimientos se almacenan **en memoria** y se restablecen al reiniciar el
-proceso. Firebase se inicializa en Android; esta sesión no utiliza autenticación
-ni Firestore. Se conservan el tema, la privacidad y la paleta de la sesión 1.
+proceso. La autenticación usa Firebase en Android cuando se inicializa
+correctamente; existe un modo local de demostración. No se utiliza Firestore.
+Se conservan el tema, la privacidad y la paleta de la sesión 1.
 
 ## Ejecutar
 
 Requisitos: Flutter estable con Dart compatible con `^3.12.2`, Android Studio,
 SDK Android, emulador o dispositivo con depuración USB y Git.
 
-Desde una copia que contenga la rama de la sesión 2, configura Firebase como se
+Desde una copia que contenga la rama de la sesión 3, configura Firebase como se
 indica abajo y ejecuta:
 
 ```powershell
-git switch sesion-02
+git switch sesion-03
 flutter pub get
 flutter devices
 flutter run
@@ -49,6 +51,135 @@ tarjeta **Firebase: conectado** confirma la inicialización de Firebase Core.
 No se versionan `google-services.json`, `key.properties`, `*.jks`, `*.keystore`
 ni `serviceAccountKey.json`. No agregues credenciales administrativas.
 
+## Taller guiado de la sesión 3: autenticación
+
+### Configurar Email/Password
+
+1. Abre [Firebase Console](https://console.firebase.google.com/project/wallet-unsaac-a72ed/authentication/providers)
+   y comprueba el proyecto `wallet-unsaac-a72ed`.
+2. En Authentication → Sign-in method, habilita **Email/Password** y guarda.
+   El acceso mediante enlace de correo no es necesario.
+3. Comprueba la app Android con applicationId `pe.edu.unsaac.wallet_unsaac`.
+   Este flujo no requiere SHA-1. INTERNET está en el manifiesto principal.
+4. Ejecuta `flutter pub get` y vuelve a compilar: se agregó un plugin nativo.
+5. Registra una cuenta de prueba desde la app y confirma su aparición en
+   Authentication → Users. No incluyas la contraseña en capturas ni commits.
+
+La dependencia declarada es `firebase_auth: ^7.0.1`, como indica la guía;
+el archivo de bloqueo resuelve la versión compatible **7.1.0**.
+La tarjeta **Firebase: conectado** confirma Firebase Core; no confirma que
+Email/Password esté habilitado. El proveedor y la persistencia real requieren
+comprobación manual; no se deducen de las pruebas con repositorios falsos.
+
+### Modo local
+
+Si Firebase no está disponible se utiliza `InMemoryAuthRepository`. También se
+puede elegir expresamente en un Android configurado:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=AUTH_LOCAL=true
+```
+
+Cuenta pública de demostración: **estudiante@unsaac.edu.pe / wallet123**.
+El aviso del formulario identifica este modo. Permite registro, acceso y cierre;
+normaliza el correo al quitar espacios exteriores y convertirlo a minúsculas.
+Las cuentas y sus contraseñas solo viven en memoria como ejercicio académico.
+No es autenticación de producción ni conserva la sesión al reiniciar el proceso.
+
+Con Firebase se usa `authStateChanges()` como fuente de la sesión. El SDK
+conserva y restaura la sesión; la app no copia usuarios, contraseñas ni tokens a
+SharedPreferences. Para probar persistencia, cierra completamente la app y vuelve
+a abrirla sin borrar sus datos y sin usar `AUTH_LOCAL=true`.
+
+### Arquitectura y comportamiento
+
+- [AuthUser](lib/features/auth/domain/entities/auth_user.dart),
+  [AuthException y mensajes](lib/features/auth/domain/failures/auth_failure.dart) y
+  [AuthRepository](lib/features/auth/domain/repositories/auth_repository.dart)
+  forman el dominio y no importan Firebase ni Flutter.
+- [FirebaseAuthRepository](lib/features/auth/data/repositories/firebase_auth_repository.dart)
+  traduce al usuario del SDK y sus excepciones; comprueba el usuario no nulo
+  al acceder y registrar.
+- [AuthBloc](lib/features/auth/presentation/blocs/auth/auth_bloc.dart) observa el
+  stream mediante `emit.forEach`. Procesa `AuthStarted`, `AuthLoginRequested`,
+  `AuthRegisterRequested` y `AuthLogoutRequested`. Impide operaciones simultáneas
+  y suscripciones duplicadas. Los eventos ocultan credenciales en `toString`.
+- Los estados sellados `Initial`, `Loading`, `Authenticated` y `Unauthenticated`
+  comparan por valor. No guardan contraseñas. Un cierre fallido conserva el
+  usuario y adjunta un mensaje.
+- [AuthGate](lib/features/auth/presentation/pages/auth_gate.dart) está debajo de
+  los providers y elige acceso o billetera. Ignora `Loading` al reconstruir la
+  pantalla para conservar el formulario. Un listener muestra los mensajes.
+- Acceso y registro comparten validadores, campos y marco visual. Validan correo,
+  contraseña de al menos seis caracteres y confirmación en el registro. Bloquean
+  el envío mientras esperan. Un registro correcto cierra su ruta provisional.
+- La billetera muestra el correo y solicita confirmación antes de cerrar sesión.
+  El Bloc de movimientos se crea al entrar en ella para que su listener pueda
+  recibir también los errores de la carga inicial.
+
+### Errores y mensajes
+
+| Código Firebase | Mensaje visible |
+|---|---|
+| `invalid-email` | El correo no tiene un formato válido. |
+| `user-not-found`, `wrong-password`, `invalid-credential` | Correo o contraseña incorrectos. |
+| `user-disabled` | Esta cuenta está deshabilitada. Contacta al administrador. |
+| `email-already-in-use` | Ya existe una cuenta con ese correo. |
+| `weak-password` | La contraseña es demasiado débil. Usa al menos 6 caracteres. |
+| `operation-not-allowed` | El acceso con correo y contraseña no está habilitado en Firebase. |
+| `too-many-requests` | Demasiados intentos. Espera unos minutos y vuelve a intentarlo. |
+| `network-request-failed` | No se pudo conectar. Revisa tu conexión a Internet. |
+| Otro código | Ocurrió un error inesperado. Inténtalo de nuevo. |
+
+Los códigos se comparan sin prefijo `auth/`. El error de acceso es genérico para
+no revelar si una cuenta existe. No se muestra el texto interno del SDK.
+
+### Pruebas del taller
+
+El punto de partida pasó **80 pruebas**, frente a las 27 de la guía de referencia,
+porque incluye los retos y las pruebas adicionales de la sesión 2.
+Resultado del taller registrado el **30/11/2026**: análisis sin observaciones y
+**124 pruebas aprobadas**, incluidas las 44 nuevas siguientes:
+
+`flutter build apk --debug` también finalizó correctamente. La aplicación se
+instaló y abrió en el emulador Android `emulator-5554` en modo Firebase.
+
+| Archivo | Casos | Comportamiento |
+|---|---:|---|
+| [auth_bloc_test.dart](test/auth_bloc_test.dart) | 13 | Estado inicial, igualdad, sesión restaurada, acceso, registro, errores, cierre fallido, stream, concurrencia y cancelación. |
+| [auth_widget_test.dart](test/auth_widget_test.dart) | 10 | Validación, acceso, carga conservando campos, errores, registro y confirmación/cancelación de cierre. |
+| [auth_validators_test.dart](test/auth_validators_test.dart) | 5 | Correo, mínimo de contraseña y confirmación. |
+| [auth_error_mapper_test.dart](test/auth_error_mapper_test.dart) | 11 | Traducción de códigos sin filtrar detalles internos. |
+| [in_memory_auth_repository_test.dart](test/in_memory_auth_repository_test.dart) | 5 | Stream, normalización, identidad, errores y ausencia de persistencia local. |
+
+Las pruebas nuevas no inicializan Firebase ni necesitan red. Las pruebas
+anteriores que construyen `WalletApp` inyectan una sesión autenticada falsa.
+El fake que emite un usuario al iniciar comprueba la restauración del estado en
+el Bloc; no sustituye la prueba manual de persistencia del SDK en Android.
+
+### D2 parcial y evidencias pendientes
+
+- [x] Rama `sesion-03` creada desde `main` actualizado localmente con la sesión 2.
+- [x] Dependencia instalada, entidades, repositorios, mapper y AuthBloc implementados.
+- [x] Gate, formularios y cierre con confirmación implementados.
+- [x] Análisis sin observaciones y 124 pruebas aprobadas.
+- [x] README con configuración, modo local y mensajes.
+- [x] Confirmar Email/Password habilitado en Console y guardar captura.
+- [x] Comprobar registro, acceso y cierre en el emulador con Firebase real.
+- [x] Comprobar sesión persistente al cerrar y abrir el proceso.
+- [x] Guardar capturas del análisis, suite de pruebas y pantallas del taller.
+- [ ] Confirmar revisión personal, commit y actualización del remoto.
+
+Capturas del taller: rama actual; proveedor habilitado; login; validación de
+campos; registro; billetera con correo; error de acceso; confirmación de cierre y
+regreso al login. En la etapa de verificación se registrarán también el usuario
+en Firebase, la reapertura con sesión y los resultados de los comandos.
+Verificación manual realizada por el estudiante y confirmada en la conversación:
+proveedor habilitado (captura compartida), registro con usuario visible en Firebase,
+reapertura de la app conservando sesión, cierre con retorno al login, rechazo de
+contraseña incorrecta y acceso posterior correcto. El estudiante confirmó la
+toma de las capturas. GoRouter y sus guardas corresponden a la sesión 4.
+
 ## Alcance de la guía 2
 
 | Parte | Funcionalidad |
@@ -67,8 +198,7 @@ confirmación; actualizar vuelve a leer los datos actuales sin restaurar la semi
 
 `presentation → domain ← data`. El dominio define entidades y el contrato
 `WalletRepository`; datos implementa el repositorio en memoria; presentación
-coordina eventos, estados e interfaz. El detalle está en
-[`docs/arquitectura.md`](docs/arquitectura.md).
+coordina eventos, estados e interfaz. La funcionalidad `auth` sigue la misma regla.
 
 ```text
 lib/features/wallet/
@@ -138,13 +268,19 @@ alta. `flutter run` sin opciones inicia el comportamiento normal.
 
 ## Informe y referencias
 
-El [informe editable D1](docs/Informe_D1_Sesion02_UNSAAC.docx) contiene el taller,
-los retos, sus criterios de aceptación y espacios para capturas, incluida la
-evidencia de las ramas `sesion-02` y `reto-1` a `reto-4`.
+El informe de la sesión 3 se preparará a partir de las evidencias tomadas al
+terminar cada etapa: taller, verificación y cada reto. No se marcarán como
+comprobados los pasos de Firebase que aún no se hayan ejecutado.
 
-Material principal: guía de aplicación de la sesión 2, del curso IF616BIN.
+Material principal: guías de aplicación de las sesiones 2 y 3 del curso IF616BIN.
 Referencias técnicas: [Flutter](https://docs.flutter.dev/),
 [BLoC](https://bloclibrary.dev/),
-[Firebase para Flutter](https://firebase.google.com/docs/flutter/setup).
-Se utilizó Codex para apoyar código, pruebas y documentación; el informe incluye
-la declaración de uso de IA y un campo para la revisión personal del estudiante.
+[Firebase para Flutter](https://firebase.google.com/docs/flutter/setup),
+[acceso con contraseña](https://firebase.google.com/docs/auth/flutter/password-auth)
+y [sesión con Firebase Auth](https://firebase.google.com/docs/auth/flutter/start).
+
+Declaración de uso de IA: se utilizó Codex para leer y contrastar la guía,
+implementar código, generar y ejecutar pruebas y actualizar la documentación.
+La revisión personal del estudiante y la explicación de las decisiones deben
+completarse antes de presentar el informe; esta declaración no afirma que esa
+revisión ya se haya realizado.

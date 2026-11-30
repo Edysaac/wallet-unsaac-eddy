@@ -1,0 +1,78 @@
+import 'dart:async';
+import 'package:wallet_unsaac/features/auth/domain/entities/auth_user.dart';
+import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.dart';
+
+const testAuthUser = AuthUser(uid: 'student-1', email: 'student@unsaac.edu.pe');
+
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({this.user});
+  AuthUser? user;
+  final changes = StreamController<AuthUser?>.broadcast();
+  Exception? loginError;
+  Exception? registerError;
+  Exception? logoutError;
+  Completer<void>? pendingLogin;
+  int loginCalls = 0;
+  int registerCalls = 0;
+  int logoutCalls = 0;
+  int subscriptions = 0;
+  String? lastEmail;
+  String? lastPassword;
+
+  @override
+  AuthUser? get currentUser => user;
+  @override
+  Stream<AuthUser?> authStateChanges() => Stream<AuthUser?>.multi((controller) {
+    subscriptions++;
+    final subscription = changes.stream.listen(
+      controller.add,
+      onError: controller.addError,
+      onDone: controller.close,
+    );
+    controller.add(user);
+    controller.onCancel = subscription.cancel;
+  });
+
+  void changeUser(AuthUser? newUser) {
+    user = newUser;
+    changes.add(newUser);
+  }
+
+  @override
+  Future<AuthUser> signIn({
+    required String email,
+    required String password,
+  }) async {
+    loginCalls++;
+    lastEmail = email;
+    lastPassword = password;
+    if (pendingLogin != null) await pendingLogin!.future;
+    if (loginError != null) throw loginError!;
+    changeUser(testAuthUser);
+    return testAuthUser;
+  }
+
+  @override
+  Future<AuthUser> register({
+    required String email,
+    required String password,
+  }) async {
+    registerCalls++;
+    lastEmail = email;
+    lastPassword = password;
+    if (registerError != null) throw registerError!;
+    final user = AuthUser(uid: 'registered-1', email: email);
+    changeUser(user);
+    return user;
+  }
+
+  @override
+  Future<void> signOut() async {
+    logoutCalls++;
+    if (logoutError != null) throw logoutError!;
+    changeUser(null);
+  }
+
+  Future<void> dispose() => changes.close();
+
+}
