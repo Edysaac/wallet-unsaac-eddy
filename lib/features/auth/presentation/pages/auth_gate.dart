@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
 import 'package:wallet_unsaac/features/auth/presentation/pages/login_page.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
@@ -28,7 +29,29 @@ class AuthGate extends StatelessWidget {
     listener: (context, state) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(_message(state)!)));
+        ..showSnackBar(
+          SnackBar(
+            content: Text(_message(state)!),
+            duration:
+                state is AuthUnauthenticated &&
+                    state.sessionEndReason == AuthSessionEndReason.expired
+                ? const Duration(seconds: 20)
+                : const Duration(seconds: 4),
+            action:
+                state is AuthUnauthenticated &&
+                    state.sessionEndReason == AuthSessionEndReason.expired
+                ? SnackBarAction(
+                    label: 'Volver a iniciar sesión',
+                    onPressed: () {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      context.read<AuthBloc>().add(
+                        const AuthSessionMessageDismissed(),
+                      );
+                    },
+                  )
+                : null,
+          ),
+        );
     },
     child: BlocBuilder<AuthBloc, AuthState>(
       buildWhen: (_, current) => current is! AuthLoading,

@@ -152,7 +152,13 @@ void main() {
     build: () => AuthBloc(repository: repository),
     seed: () => const AuthAuthenticated(testAuthUser),
     act: (bloc) => bloc.add(const AuthLogoutRequested()),
-    expect: () => [const AuthLoading(), const AuthUnauthenticated()],
+    expect: () => [
+      const AuthLoading(),
+      const AuthUnauthenticated(
+        message: AuthMessages.signedOut,
+        sessionEndReason: AuthSessionEndReason.signedOut,
+      ),
+    ],
     verify: (_) => expect(repository.logoutCalls, 1),
   );
 
@@ -169,7 +175,10 @@ void main() {
     act: (bloc) => bloc.add(const AuthLogoutRequested()),
     expect: () => [
       const AuthLoading(),
-      const AuthAuthenticated(testAuthUser, message: AuthMessages.network),
+      AuthAuthenticated(
+        testAuthUser,
+        message: AuthMessages.logoutFailed(AuthMessages.network),
+      ),
     ],
   );
 

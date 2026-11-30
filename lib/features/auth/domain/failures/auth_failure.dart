@@ -22,6 +22,10 @@ class AuthException implements Exception {
 }
 
 abstract final class AuthMessages {
+  static const signedOut = 'Cerraste sesión.';
+  static const sessionExpired = 'Tu sesión expiró. Vuelve a iniciar sesión.';
+  static String logoutFailed(String detail) =>
+      'No se pudo cerrar sesión. $detail';
   static const invalidDisplayName = 'Ingresa un nombre para mostrar.';
   static const unauthenticated = 'Inicia sesión para actualizar tu perfil.';
   static const profileUpdated = 'Nombre actualizado.';

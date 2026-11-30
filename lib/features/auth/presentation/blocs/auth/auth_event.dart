@@ -10,6 +10,10 @@ final class AuthStarted extends AuthEvent {
   const AuthStarted();
 }
 
+final class AuthSessionMessageDismissed extends AuthEvent {
+  const AuthSessionMessageDismissed();
+}
+
 final class AuthLoginRequested extends AuthEvent {
   const AuthLoginRequested({required this.email, required this.password});
   final String email;

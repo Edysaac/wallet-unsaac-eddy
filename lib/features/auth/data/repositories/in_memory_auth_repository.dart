@@ -6,7 +6,11 @@ import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.
 
 /// Demostración académica: cuentas y contraseñas solo en memoria, sin persistencia.
 class InMemoryAuthRepository implements AuthRepository {
-  InMemoryAuthRepository({this.latency = const Duration(milliseconds: 350)}) {
+  InMemoryAuthRepository({
+    this.latency = const Duration(milliseconds: 350),
+    this.sessionDuration,
+    this.failFirstSignOut = false,
+  }) {
     _accounts[demoEmail] = (
       user: const AuthUser(uid: 'demo-student', email: demoEmail),
       password: demoPassword,
@@ -16,6 +20,10 @@ class InMemoryAuthRepository implements AuthRepository {
   static const demoEmail = 'estudiante@unsaac.edu.pe';
   static const demoPassword = 'wallet123';
   final Duration latency;
+  final Duration? sessionDuration;
+  final bool failFirstSignOut;
+  Timer? _sessionTimer;
+  bool _signOutFailed = false;
   final _changes = StreamController<AuthUser?>.broadcast();
   final _accounts = <String, ({AuthUser user, String password})>{};
   AuthUser? _user;
@@ -50,6 +58,7 @@ class InMemoryAuthRepository implements AuthRepository {
     }
     _user = account.user;
     _changes.add(_user);
+    _startSessionTimer();
     return account.user;
   }
 
@@ -82,12 +91,21 @@ class InMemoryAuthRepository implements AuthRepository {
     _accounts[normalized] = (user: user, password: password);
     _user = user;
     _changes.add(user);
+    _startSessionTimer();
     return user;
   }
 
   @override
   Future<void> signOut() async {
     await Future<void>.delayed(latency);
+    if (failFirstSignOut && !_signOutFailed) {
+      _signOutFailed = true;
+      throw const AuthException(
+        AuthFailureReason.network,
+        AuthMessages.network,
+      );
+    }
+    _sessionTimer?.cancel();
     _user = null;
     _changes.add(null);
   }
@@ -132,5 +150,22 @@ class InMemoryAuthRepository implements AuthRepository {
     // El modo local no envía correos reales.
   }
 
-  Future<void> dispose() => _changes.close();
+  void _startSessionTimer() {
+    _sessionTimer?.cancel();
+    final duration = sessionDuration;
+    if (duration != null) _sessionTimer = Timer(duration, expireSession);
+  }
+
+  /// Solo para demostración local: pérdida de sesión sin cierre voluntario.
+  void expireSession() {
+    _sessionTimer?.cancel();
+    if (_user == null) return;
+    _user = null;
+    _changes.add(null);
+  }
+
+  Future<void> dispose() {
+    _sessionTimer?.cancel();
+    return _changes.close();
+  }
 }

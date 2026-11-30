@@ -28,9 +28,12 @@ final class AuthAuthenticated extends AuthState {
   List<Object?> get props => [user, message, isUpdatingProfile];
 }
 
+enum AuthSessionEndReason { signedOut, expired }
+
 final class AuthUnauthenticated extends AuthState {
-  const AuthUnauthenticated({this.message});
+  const AuthUnauthenticated({this.message, this.sessionEndReason});
   final String? message;
+  final AuthSessionEndReason? sessionEndReason;
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, sessionEndReason];
 }

@@ -24,6 +24,8 @@ class FakeAuthRepository implements AuthRepository {
   int loginCalls = 0;
   int registerCalls = 0;
   int logoutCalls = 0;
+  bool emitLogoutChange = true;
+  bool loseSessionBeforeLogoutError = false;
   int subscriptions = 0;
   String? lastEmail;
   String? lastPassword;
@@ -78,8 +80,16 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     logoutCalls++;
+    if (loseSessionBeforeLogoutError) {
+      changeUser(null);
+      await Future<void>.delayed(Duration.zero);
+    }
     if (logoutError != null) throw logoutError!;
-    changeUser(null);
+    if (emitLogoutChange) {
+      changeUser(null);
+    } else {
+      user = null;
+    }
   }
 
   Future<void> dispose() => changes.close();

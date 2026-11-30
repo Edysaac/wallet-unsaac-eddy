@@ -8,6 +8,9 @@ import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.d
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({required this.repository}) : super(const AuthInitial()) {
     on<AuthStarted>(_onStarted);
+    on<AuthSessionMessageDismissed>((_, emit) {
+      if (state is AuthUnauthenticated) emit(const AuthUnauthenticated());
+    });
     on<AuthLoginRequested>(
       (event, emit) => _authenticate(
         emit,
@@ -28,6 +31,52 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository repository;
   bool _observing = false;
   bool _operating = false;
+  bool _voluntaryLogout = false;
+  bool _logoutLostSession = false;
+  AuthUser? _lastUser;
+
+  AuthState _stateForUser(AuthUser? user) {
+    if (user != null) {
+      _lastUser = user;
+      final current = state;
+      if (current is AuthAuthenticated && current.user == user) return current;
+      return AuthAuthenticated(
+        user,
+        isUpdatingProfile:
+            current is AuthAuthenticated && current.isUpdatingProfile,
+      );
+    }
+    final hadSession = _lastUser != null;
+    _lastUser = null;
+    if (_voluntaryLogout) {
+      // Esperar el resultado de signOut antes de atribuir el motivo.
+      _logoutLostSession = true;
+      return const AuthLoading();
+    }
+    if (hadSession) {
+      return const AuthUnauthenticated(
+        message: AuthMessages.sessionExpired,
+        sessionEndReason: AuthSessionEndReason.expired,
+      );
+    }
+    // Algunos streams repiten null; no borrar ni volver a notificar el motivo.
+    final current = state;
+    if (current is AuthUnauthenticated && current.sessionEndReason != null) {
+      return current;
+    }
+    return const AuthUnauthenticated();
+  }
+
+  AuthState _stateForStreamError(Object error) {
+    final message = error is AuthException
+        ? error.message
+        : AuthMessages.network;
+    final user = _lastUser;
+    // Un fallo de conexión no demuestra que se haya perdido la sesión.
+    return user == null
+        ? AuthUnauthenticated(message: message)
+        : AuthAuthenticated(user, message: message);
+  }
 
   Future<void> _onDisplayNameUpdate(
     AuthDisplayNameUpdateRequested event,
@@ -49,6 +98,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final user = await repository.updateDisplayName(event.name.trim());
       if (!emit.isDone && repository.currentUser?.uid == previous.user.uid) {
+        _lastUser = user;
         emit(AuthAuthenticated(user, message: AuthMessages.profileUpdated));
       }
     } on Exception catch (error) {
@@ -101,28 +151,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     if (_observing) return;
     _observing = true;
+    _lastUser ??= repository.currentUser;
     emit(const AuthLoading());
     try {
       await emit.forEach<AuthUser?>(
         repository.authStateChanges(),
-        onData: (user) => user == null
-            ? const AuthUnauthenticated()
-            : AuthAuthenticated(user),
-        onError: (error, _) => AuthUnauthenticated(
-          message: error is AuthException
-              ? error.message
-              : AuthMessages.network,
-        ),
+        onData: _stateForUser,
+        onError: (error, _) => _stateForStreamError(error),
       );
     } on Exception catch (error) {
       if (!emit.isDone) {
-        emit(
-          AuthUnauthenticated(
-            message: error is AuthException
-                ? error.message
-                : AuthMessages.network,
-          ),
-        );
+        emit(_stateForStreamError(error));
       }
     } finally {
       _observing = false;
@@ -140,7 +179,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthLoading());
     try {
       final user = await action();
-      if (!emit.isDone) emit(AuthAuthenticated(user));
+      if (!emit.isDone && repository.currentUser?.uid == user.uid) {
+        _lastUser = user;
+        emit(AuthAuthenticated(user));
+      }
     } on Exception catch (error) {
       if (!emit.isDone) {
         emit(
@@ -163,22 +205,47 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (_operating || state is! AuthAuthenticated) return;
     final previous = state as AuthAuthenticated;
     _operating = true;
+    _voluntaryLogout = true;
+    _logoutLostSession = false;
+    _lastUser = previous.user;
     emit(const AuthLoading());
     try {
       await repository.signOut();
-      if (!emit.isDone) emit(const AuthUnauthenticated());
-    } on Exception catch (error) {
+      _lastUser = null;
       if (!emit.isDone) {
         emit(
-          AuthAuthenticated(
-            previous.user,
-            message: error is AuthException
-                ? error.message
-                : AuthMessages.unknown,
+          const AuthUnauthenticated(
+            message: AuthMessages.signedOut,
+            sessionEndReason: AuthSessionEndReason.signedOut,
           ),
         );
       }
+    } on Exception catch (error) {
+      if (!emit.isDone) {
+        if (_logoutLostSession) {
+          // Ya llegó null: no restaurar una sesión que el repositorio perdió.
+          _lastUser = null;
+          emit(
+            const AuthUnauthenticated(
+              message: AuthMessages.sessionExpired,
+              sessionEndReason: AuthSessionEndReason.expired,
+            ),
+          );
+        } else {
+          _lastUser = previous.user;
+          emit(
+            AuthAuthenticated(
+              previous.user,
+              message: AuthMessages.logoutFailed(
+                error is AuthException ? error.message : AuthMessages.unknown,
+              ),
+            ),
+          );
+        }
+      }
     } finally {
+      _voluntaryLogout = false;
+      _logoutLostSession = false;
       _operating = false;
     }
   }

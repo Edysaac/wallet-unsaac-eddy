@@ -23,6 +23,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 const _simularError = bool.fromEnvironment('SIMULAR_ERROR');
 const _simularErrorAlta = bool.fromEnvironment('SIMULAR_ERROR_ALTA');
 const _localAuth = bool.fromEnvironment('AUTH_LOCAL');
+const _simulateExpiration = bool.fromEnvironment('SIMULAR_EXPIRACION');
+const _simulateLogoutError = bool.fromEnvironment('SIMULAR_ERROR_CIERRE');
 // Permite capturar el guardado con --dart-define=LATENCIA_MS=3000.
 const _latencia = Duration(
   milliseconds: int.fromEnvironment('LATENCIA_MS', defaultValue: 350),
@@ -98,9 +100,17 @@ class WalletApp extends StatelessWidget {
         RepositoryProvider<AuthRepository>(
           create: (_) =>
               authRepository ??
-              (firebaseStatus.isReady && !_localAuth
+              (firebaseStatus.isReady &&
+                      !_localAuth &&
+                      !_simulateExpiration &&
+                      !_simulateLogoutError
                   ? FirebaseAuthRepository()
-                  : InMemoryAuthRepository()),
+                  : InMemoryAuthRepository(
+                      sessionDuration: _simulateExpiration
+                          ? const Duration(seconds: 15)
+                          : null,
+                      failFirstSignOut: _simulateLogoutError,
+                    )),
           dispose: (repository) {
             if (authRepository == null &&
                 repository is InMemoryAuthRepository) {

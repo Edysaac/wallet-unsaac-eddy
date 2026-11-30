@@ -3,7 +3,7 @@
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
 UNSAAC. La sesión 3 parte de la sesión 2 con sus cuatro retos y agrega
 el taller guiado de autenticación con Firebase y BLoC, recuperación de contraseña
-y edición del nombre de perfil. El reto 3 queda pendiente para la siguiente etapa.
+y edición del nombre de perfil, además de mensajes de cierre y expiración de sesión.
 
 Los movimientos se almacenan **en memoria** y se restablecen al reiniciar el
 proceso. La autenticación usa Firebase en Android cuando se inicializa
@@ -19,7 +19,7 @@ Desde una copia que contenga la rama de la sesión 3, configura Firebase como se
 indica abajo y ejecuta:
 
 ```powershell
-git switch sesion-03-reto-2
+git switch sesion-03-reto-3
 flutter pub get
 flutter devices
 flutter run
@@ -243,9 +243,79 @@ por valor, UID y correo conservados, validación, guardado, errores, cancelació
 reintento, concurrencia y nombre precargado.
 
 Resultado: análisis sin observaciones y **158 pruebas aprobadas** (139 anteriores
-y 19 nuevas). Las evidencias manuales de Firebase para este reto siguen pendientes:
-diálogo, nombre e inicial en la barra, validación de nombre vacío y permanencia
-del nombre al reabrir. El UID se compara con el de la cuenta registrada en Console.
+y 19 nuevas). El estudiante confirmó que terminó las capturas de este reto:
+diálogo, nombre e inicial en la barra, validación de nombre vacío y terminal.
+El UID se compara con el de la cuenta registrada en Console.
+
+## Reto 3: mensajes de sesión y expiración
+
+Los dos estados de sesión conservan su mensaje opcional. Además,
+`AuthUnauthenticated.sessionEndReason` distingue `signedOut` de `expired` y forma
+parte de la igualdad por valor. El Bloc conserva la identidad observada y marca
+cuándo se solicitó un cierre voluntario antes de llamar al repositorio:
+
+| Situación | Resultado visible |
+|---|---|
+| Sin sesión al arrancar | Login sin mensaje de expiración. |
+| Cierre solicitado que finaliza correctamente | Login y «Cerraste sesión.». |
+| El stream pasa de usuario a `null` sin cierre solicitado | Login y «Tu sesión expiró. Vuelve a iniciar sesión.». |
+| Falla el cierre y la sesión sigue disponible | Billetera y «No se pudo cerrar sesión.» seguido del motivo. |
+| Falla el cierre después de que el stream perdió al usuario | Login con aviso de expiración; no se restaura una identidad inválida. |
+| Error de conexión del stream sin pérdida del usuario | Se conserva la billetera y se informa del error. |
+
+El SnackBar de expiración ofrece **Volver a iniciar sesión** y permanece 20
+segundos para poder leerlo. La acción deja visible el login y limpia el aviso;
+no inicia sesión automáticamente. Eventos `null` repetidos no duplican el aviso.
+Si había un diálogo de perfil abierto, se cierra al perder la sesión.
+
+### Por qué la app no guarda el token
+
+Firebase administra los tokens, su renovación y la persistencia de la sesión.
+Copiarlos a SharedPreferences, estados de BLoC o archivos crearía una segunda
+fuente de verdad, con riesgo de usar credenciales vencidas o exponerlas. La app
+conserva únicamente `AuthUser` (UID, correo y nombre); SharedPreferences se usa
+para las preferencias visuales. No se inspecciona ni se registra el token.
+
+El vencimiento de un ID token no implica por sí solo cerrar la sesión, porque el
+SDK puede renovarlo. Este reto interpreta como expiración la pérdida inesperada
+de la sesión notificada por el repositorio. Deshabilitar o eliminar una cuenta
+desde Console no garantiza un evento inmediato: Firebase documenta que hace
+falta una recarga explícita para detectar esas acciones administrativas. No se
+implementa sondeo periódico ni revocación remota en esta guía.
+Referencia: [estado y persistencia de Firebase Auth](https://firebase.google.com/docs/auth/flutter/start).
+
+### Demostración para las capturas
+
+Para reproducir expiración de forma controlada, ejecuta:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=SIMULAR_EXPIRACION=true
+```
+
+Esta opción selecciona expresamente el repositorio **local** y finaliza cada
+sesión a los **15 segundos** de acceder o registrarse. Entra con la cuenta
+`estudiante@unsaac.edu.pe / wallet123`, espera y captura el login con el aviso y
+su acción. La contraseña y el nombre de la cuenta real de Firebase no se cambian.
+El temporizador es solo una demostración; la ejecución normal no tiene ese límite.
+
+Para observar el cierre fallido, en otra ejecución:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=SIMULAR_ERROR_CIERRE=true
+```
+
+También utiliza el repositorio local. El primer intento de cerrar sesión falla y
+mantiene la billetera; el segundo funciona y muestra «Cerraste sesión.». Ambas
+opciones se pueden combinar. Para volver a Firebase real, detén la ejecución e
+inicia `flutter run -d emulator-5554` sin estas opciones. No basta con hot reload
+para cambiar los valores de `--dart-define`.
+
+[auth_session_test.dart](test/auth_session_test.dart) incorpora **19 pruebas**:
+11 del motivo y flujo del Bloc, cinco de widgets y tres del modo local. Incluyen
+expiración, cierre voluntario, cierre fallido, evento tardío, duplicados, pérdida
+de sesión durante el cierre, nueva autenticación y cierre del diálogo de perfil.
+Son pruebas sin Firebase ni red. Suite completa: **177 pruebas aprobadas** y
+análisis sin observaciones. Las capturas manuales del reto 3 quedan pendientes.
 
 ## Ramas de la sesión 3
 
@@ -254,10 +324,10 @@ del nombre al reabrir. El UID se compara con el de la cuenta registrada en Conso
 | `sesion-03` | Taller guiado y verificación. |
 | `sesion-03-reto-1` | Recuperación de contraseña, encima del taller. |
 | `sesion-03-reto-2` | Perfil con nombre, encima del reto 1. |
+| `sesion-03-reto-3` | Mensajes y expiración de sesión, encima del reto 2. |
 
-Cada parte tiene su propio commit y se conserva en su rama. La rama
-`sesion-03-reto-3` se creará al comenzar la expiración de sesión; al finalizar
-se integrarán los avances en `sesion-03`. Las ramas `reto-1` a `reto-4`
+Cada parte tiene su propio commit y se conserva en su rama. Después de completar
+las capturas finales se integrarán los avances en `sesion-03`. Las ramas `reto-1` a `reto-4`
 corresponden a la sesión 2 y conservan sus commits. La subida a GitHub se pospone
 hasta terminar la sesión 3, según lo acordado.
 
@@ -265,7 +335,7 @@ Para capturar las ramas y sus commits:
 
 ```powershell
 git branch --list "sesion-03*"
-git log --oneline --decorate -4
+git log --oneline --decorate -5
 ```
 
 ## Alcance de la guía 2

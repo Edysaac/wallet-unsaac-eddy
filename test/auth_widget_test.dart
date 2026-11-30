@@ -214,7 +214,10 @@ void main() {
       find.widgetWithText(FilledButton, 'Cerrar sesión'),
     );
     expect(find.byType(WalletHomePage), findsOneWidget);
-    expect(find.text(AuthMessages.network), findsOneWidget);
+    expect(
+      find.text(AuthMessages.logoutFailed(AuthMessages.network)),
+      findsOneWidget,
+    );
     expect(repository.currentUser, testAuthUser);
   });
 }
