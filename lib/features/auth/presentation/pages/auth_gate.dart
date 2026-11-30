@@ -38,7 +38,7 @@ class AuthGate extends StatelessWidget {
         ),
         AuthAuthenticated(:final user) => WalletHomePage(
           firebaseStatus: firebaseStatus,
-          userEmail: user.email,
+          user: user,
         ),
         AuthUnauthenticated() => LoginPage(showDemoHint: showDemoHint),
       },

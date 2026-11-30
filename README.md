@@ -1,9 +1,9 @@
 # Wallet UNSAAC — Sesión 3
 
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
-UNSAAC. La rama `sesion-03` parte de la sesión 2 con sus cuatro retos y agrega
-el taller guiado de autenticación con Firebase y BLoC y el reto 1 de recuperación
-de contraseña. Los retos 2 y 3 quedan pendientes para la siguiente etapa.
+UNSAAC. La sesión 3 parte de la sesión 2 con sus cuatro retos y agrega
+el taller guiado de autenticación con Firebase y BLoC, recuperación de contraseña
+y edición del nombre de perfil. El reto 3 queda pendiente para la siguiente etapa.
 
 Los movimientos se almacenan **en memoria** y se restablecen al reiniciar el
 proceso. La autenticación usa Firebase en Android cuando se inicializa
@@ -19,7 +19,7 @@ Desde una copia que contenga la rama de la sesión 3, configura Firebase como se
 indica abajo y ejecuta:
 
 ```powershell
-git switch sesion-03
+git switch sesion-03-reto-2
 flutter pub get
 flutter devices
 flutter run
@@ -211,7 +211,62 @@ correo inválido, confirmación genérica y terminal con análisis y pruebas.
 La recepción real del correo y el cambio de contraseña mediante el enlace se
 comprueban manualmente con una cuenta de prueba cuyo buzón sea accesible.
 No se deben incluir enlaces de recuperación en capturas porque permiten cambiar
-la contraseña. Los retos 2 (nombre de perfil) y 3 (expiración) siguen pendientes.
+la contraseña. El estudiante confirmó que terminó las capturas del reto 1;
+no confirmó todavía la recepción del correo.
+
+## Reto 2: perfil con nombre para mostrar
+
+En la billetera, abre el menú de tres puntos y elige **Editar perfil**. El diálogo
+precarga el nombre actual y envía `AuthDisplayNameUpdateRequested`. El Bloc llama
+a `AuthRepository.updateDisplayName(String name)`; las implementaciones devuelven
+un `AuthUser` nuevo con el mismo UID y correo. `copyWith` no permite editar la
+identidad. El nombre y su inicial aparecen en la barra de la billetera; antes de
+definir un nombre se muestran el correo y su inicial.
+
+Un nombre vacío o compuesto solo por espacios **se rechaza**, tanto en el
+formulario como en los repositorios. Se muestra «Ingresa un nombre para mostrar.»
+y se conserva el perfil anterior. Los espacios exteriores se eliminan. Cancelar
+no envía cambios. Durante la escritura se muestra progreso y se bloquean los
+botones; si falla, se conserva la sesión y el diálogo permite reintentar.
+
+`AuthAuthenticated.isUpdatingProfile` forma parte de la igualdad por valor.
+El Bloc publica explícitamente el usuario devuelto por Firebase porque un cambio
+de nombre no garantiza un evento de `authStateChanges()`. La implementación local
+actualiza el registro de la cuenta y emite el nuevo usuario por su stream. El nombre
+se conserva al salir y acceder de nuevo mientras viva ese repositorio en memoria.
+Con Firebase queda guardado en el perfil remoto y se recupera al reiniciar la app.
+
+[auth_profile_test.dart](test/auth_profile_test.dart) añade **19 pruebas sin red**:
+una de igualdad e inmutabilidad, siete del Bloc, tres del repositorio local,
+tres del adaptador Firebase con SDK falso y cinco de widgets. Comprueban cambio
+por valor, UID y correo conservados, validación, guardado, errores, cancelación,
+reintento, concurrencia y nombre precargado.
+
+Resultado: análisis sin observaciones y **158 pruebas aprobadas** (139 anteriores
+y 19 nuevas). Las evidencias manuales de Firebase para este reto siguen pendientes:
+diálogo, nombre e inicial en la barra, validación de nombre vacío y permanencia
+del nombre al reabrir. El UID se compara con el de la cuenta registrada en Console.
+
+## Ramas de la sesión 3
+
+| Rama | Avance conservado |
+|---|---|
+| `sesion-03` | Taller guiado y verificación. |
+| `sesion-03-reto-1` | Recuperación de contraseña, encima del taller. |
+| `sesion-03-reto-2` | Perfil con nombre, encima del reto 1. |
+
+Cada parte tiene su propio commit y se conserva en su rama. La rama
+`sesion-03-reto-3` se creará al comenzar la expiración de sesión; al finalizar
+se integrarán los avances en `sesion-03`. Las ramas `reto-1` a `reto-4`
+corresponden a la sesión 2 y conservan sus commits. La subida a GitHub se pospone
+hasta terminar la sesión 3, según lo acordado.
+
+Para capturar las ramas y sus commits:
+
+```powershell
+git branch --list "sesion-03*"
+git log --oneline --decorate -4
+```
 
 ## Alcance de la guía 2
 

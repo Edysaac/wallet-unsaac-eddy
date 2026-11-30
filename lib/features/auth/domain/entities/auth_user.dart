@@ -7,6 +7,12 @@ class AuthUser extends Equatable {
   final String email;
   final String? displayName;
 
+  AuthUser copyWith({String? displayName}) => AuthUser(
+    uid: uid,
+    email: email,
+    displayName: displayName ?? this.displayName,
+  );
+
   @override
   List<Object?> get props => [uid, email, displayName];
 }

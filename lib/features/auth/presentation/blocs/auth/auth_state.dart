@@ -16,11 +16,16 @@ final class AuthLoading extends AuthState {
 }
 
 final class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated(this.user, {this.message});
+  const AuthAuthenticated(
+    this.user, {
+    this.message,
+    this.isUpdatingProfile = false,
+  });
   final AuthUser user;
   final String? message;
+  final bool isUpdatingProfile;
   @override
-  List<Object?> get props => [user, message];
+  List<Object?> get props => [user, message, isUpdatingProfile];
 }
 
 final class AuthUnauthenticated extends AuthState {

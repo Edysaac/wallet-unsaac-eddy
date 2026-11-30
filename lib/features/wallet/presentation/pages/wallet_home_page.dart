@@ -4,6 +4,8 @@ import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
+import 'package:wallet_unsaac/features/auth/domain/entities/auth_user.dart';
+import 'package:wallet_unsaac/features/auth/presentation/widgets/edit_profile_dialog.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/balance_card.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/firebase_status_card.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_tile.dart';
@@ -20,14 +22,16 @@ import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement
 
 /// La pantalla traduce estados y envía eventos; los totales viven en el dominio.
 class WalletHomePage extends StatelessWidget {
-  const WalletHomePage({
-    super.key,
-    required this.firebaseStatus,
-    this.userEmail,
-  });
+  const WalletHomePage({super.key, required this.firebaseStatus, this.user});
 
   final FirebaseStatus firebaseStatus;
-  final String? userEmail;
+  final AuthUser? user;
+
+  Future<void> _editProfile(BuildContext context) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => EditProfileDialog(initialName: user?.displayName),
+  );
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -79,6 +83,10 @@ class WalletHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final mode = context.watch<ThemeCubit>().state.mode;
+    final name = user?.displayName?.trim();
+    final userLabel = name != null && name.isNotEmpty
+        ? name
+        : user?.email ?? '';
 
     return BlocListener<MovementsBloc, MovementsState>(
       listenWhen: (previous, current) =>
@@ -103,10 +111,20 @@ class WalletHomePage extends StatelessWidget {
           titleSpacing: 20,
           title: Row(
             children: [
-              Icon(
-                Icons.account_balance_wallet_rounded,
-                color: theme.colorScheme.primary,
-              ),
+              if (user != null)
+                CircleAvatar(
+                  radius: 18,
+                  child: Text(
+                    userLabel.isEmpty
+                        ? '?'
+                        : userLabel.characters.first.toUpperCase(),
+                  ),
+                )
+              else
+                Icon(
+                  Icons.account_balance_wallet_rounded,
+                  color: theme.colorScheme.primary,
+                ),
               const SizedBox(width: 8),
               Flexible(
                 child: Column(
@@ -121,9 +139,9 @@ class WalletHomePage extends StatelessWidget {
                         fontSize: 20,
                       ),
                     ),
-                    if (userEmail != null)
+                    if (user != null)
                       Text(
-                        userEmail!,
+                        userLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
@@ -157,11 +175,14 @@ class WalletHomePage extends StatelessWidget {
             ),
             PopupMenuButton<String>(
               tooltip: 'Opciones del historial',
-              onSelected: (value) => value == 'logout'
-                  ? _confirmLogout(context)
-                  : _confirmClear(context),
+              onSelected: (value) => switch (value) {
+                'logout' => _confirmLogout(context),
+                'profile' => _editProfile(context),
+                _ => _confirmClear(context),
+              },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
+                PopupMenuItem(value: 'profile', child: Text('Editar perfil')),
                 PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
               ],
             ),

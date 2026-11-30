@@ -95,6 +95,31 @@ class InMemoryAuthRepository implements AuthRepository {
   String _normalize(String email) => email.trim().toLowerCase();
 
   @override
+  Future<AuthUser> updateDisplayName(String name) async {
+    await Future<void>.delayed(latency);
+    final normalized = name.trim();
+    if (normalized.isEmpty) {
+      throw const AuthException(
+        AuthFailureReason.invalidDisplayName,
+        AuthMessages.invalidDisplayName,
+      );
+    }
+    final user = _user;
+    if (user == null) {
+      throw const AuthException(
+        AuthFailureReason.unauthenticated,
+        AuthMessages.unauthenticated,
+      );
+    }
+    final account = _accounts[user.email]!;
+    final updated = user.copyWith(displayName: normalized);
+    _accounts[user.email] = (user: updated, password: account.password);
+    _user = updated;
+    _changes.add(updated);
+    return updated;
+  }
+
+  @override
   Future<void> sendPasswordResetEmail(String email) async {
     await Future<void>.delayed(latency);
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_normalize(email))) {

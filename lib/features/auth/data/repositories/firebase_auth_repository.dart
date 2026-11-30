@@ -10,6 +10,32 @@ class FirebaseAuthRepository implements AuthRepository {
   final FirebaseAuth _auth;
 
   @override
+  Future<AuthUser> updateDisplayName(String name) async {
+    final normalized = name.trim();
+    if (normalized.isEmpty) {
+      throw const AuthException(
+        AuthFailureReason.invalidDisplayName,
+        AuthMessages.invalidDisplayName,
+      );
+    }
+    final user = _auth.currentUser;
+    if (user == null) {
+      throw const AuthException(
+        AuthFailureReason.unauthenticated,
+        AuthMessages.unauthenticated,
+      );
+    }
+    try {
+      await user.updateDisplayName(normalized);
+      // authStateChanges no garantiza eventos cuando solo cambia el perfil.
+      // Se devuelve un snapshot para que el Bloc lo publique explícitamente.
+      return _requireUser(user).copyWith(displayName: normalized);
+    } on FirebaseAuthException catch (error) {
+      throw mapFirebaseAuthException(error);
+    }
+  }
+
+  @override
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());

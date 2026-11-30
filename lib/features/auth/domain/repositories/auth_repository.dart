@@ -7,4 +7,5 @@ abstract interface class AuthRepository {
   Future<AuthUser> register({required String email, required String password});
   Future<void> signOut();
   Future<void> sendPasswordResetEmail(String email);
+  Future<AuthUser> updateDisplayName(String name);
 }

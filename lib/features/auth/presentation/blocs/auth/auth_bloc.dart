@@ -22,11 +22,50 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     );
     on<AuthLogoutRequested>(_onLogout);
     on<AuthPasswordResetRequested>(_onPasswordReset);
+    on<AuthDisplayNameUpdateRequested>(_onDisplayNameUpdate);
   }
 
   final AuthRepository repository;
   bool _observing = false;
   bool _operating = false;
+
+  Future<void> _onDisplayNameUpdate(
+    AuthDisplayNameUpdateRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (_operating || state is! AuthAuthenticated) return;
+    final previous = state as AuthAuthenticated;
+    if (event.name.trim().isEmpty) {
+      emit(
+        AuthAuthenticated(
+          previous.user,
+          message: AuthMessages.invalidDisplayName,
+        ),
+      );
+      return;
+    }
+    _operating = true;
+    emit(AuthAuthenticated(previous.user, isUpdatingProfile: true));
+    try {
+      final user = await repository.updateDisplayName(event.name.trim());
+      if (!emit.isDone && repository.currentUser?.uid == previous.user.uid) {
+        emit(AuthAuthenticated(user, message: AuthMessages.profileUpdated));
+      }
+    } on Exception catch (error) {
+      if (!emit.isDone && repository.currentUser?.uid == previous.user.uid) {
+        emit(
+          AuthAuthenticated(
+            previous.user,
+            message: error is AuthException
+                ? error.message
+                : AuthMessages.unknown,
+          ),
+        );
+      }
+    } finally {
+      _operating = false;
+    }
+  }
 
   Future<void> _onPasswordReset(
     AuthPasswordResetRequested event,

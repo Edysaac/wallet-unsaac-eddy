@@ -8,6 +8,8 @@ enum AuthFailureReason {
   tooManyRequests,
   network,
   unknown,
+  invalidDisplayName,
+  unauthenticated,
 }
 
 class AuthException implements Exception {
@@ -20,6 +22,9 @@ class AuthException implements Exception {
 }
 
 abstract final class AuthMessages {
+  static const invalidDisplayName = 'Ingresa un nombre para mostrar.';
+  static const unauthenticated = 'Inicia sesión para actualizar tu perfil.';
+  static const profileUpdated = 'Nombre actualizado.';
   static const passwordResetSent =
       'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.';
   static const invalidEmail = 'El correo no tiene un formato válido.';
@@ -46,5 +51,7 @@ abstract final class AuthMessages {
     AuthFailureReason.tooManyRequests => tooManyRequests,
     AuthFailureReason.network => network,
     AuthFailureReason.unknown => unknown,
+    AuthFailureReason.invalidDisplayName => invalidDisplayName,
+    AuthFailureReason.unauthenticated => unauthenticated,
   };
 }
