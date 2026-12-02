@@ -115,11 +115,53 @@ arranque frío, cerrar el proceso sin borrar sus datos antes de reenviar el enla
 
 Evidencias a capturar: comando externo y detalle con `tx-001`; mismo comando
 sin sesión y pantalla de login. Pruebas automatizadas en verde no sustituyen
-esas capturas manuales. Estado: pendiente de confirmar ambas capturas por el
+esas capturas manuales. Estado: capturas del reto 1 confirmadas por el
 estudiante. La verificación manual del taller (persistencia, pestañas, detalle,
 cierre y retorno al registro) fue confirmada por el estudiante antes del reto 1.
 
 Referencia: [Deep linking en Flutter](https://docs.flutter.dev/ui/navigation/deep-linking).
+
+## S4 — Reto 2: expiración de sesión desde Perfil
+
+Rama: `sesion-04-reto-2`, creada sobre el reto 1. Se reutilizan el motivo de
+cierre modelado en S3, el listener global y el guardián de S4. No hace falta
+duplicar lógica de autenticación ni añadir navegación manual al perfil.
+
+`FakeAuthRepository.changeUser(null)` simula la emisión del stream mientras
+el usuario está en `/profile`. AuthBloc emite `AuthUnauthenticated` con motivo
+`expired`; `refreshListenable` activa el guardián, que redirige a `/login`.
+El listener muestra «Tu sesión expiró. Vuelve a iniciar sesión.». Un logout
+solicitado muestra «Cerraste sesión.», con motivo `signedOut`. No se confunden
+ambos casos. Si está abierto el diálogo de edición, se cierra al perder acceso.
+
+Pruebas nuevas: `flutter test test/session_navigation_test.dart` (3): expiración
+desde perfil con bloqueo de regreso y aviso único, cierre voluntario desde
+perfil y expiración durante la edición. Suite completa: 190 pruebas.
+
+Para reproducirlo manualmente, detener la ejecución anterior y ejecutar:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=SIMULAR_EXPIRACION=true
+```
+
+Este modo usa el repositorio **local**, no Firebase: acceder con
+`estudiante@unsaac.edu.pe` / `wallet123`, abrir Perfil y esperar 15 segundos
+desde el login. El temporizador emite null sin invocar signOut. Capturar Perfil
+antes de la pérdida y luego el login con el mensaje de expiración. Volver a
+acceder y pulsar Cerrar sesión desde Perfil antes de 15 segundos para capturar
+el mensaje de cierre voluntario. Capturas de este reto pendientes del estudiante.
+
+Los tokens de Firebase no se guardan en estados BLoC, SharedPreferences ni
+archivos de la app: el SDK administra su persistencia y renovación. Así se
+evitan copias adicionales de credenciales y lógica paralela de refresco.
+La simulación representa pérdida de sesión observada en el stream; la caducidad
+de un ID token por sí sola no implica logout, pues el SDK puede renovarlo.
+El repositorio local académico no emite tokens de Firebase.
+
+Referencia: [estado y persistencia de Firebase Auth para Flutter](https://firebase.google.com/docs/auth/flutter/start).
+
+Para volver a Firebase, detener el proceso y ejecutar `flutter run -d emulator-5554`
+sin el flag. Hot reload no cambia los valores de `--dart-define`.
 
 ## Base conservada: sesión 3
 
