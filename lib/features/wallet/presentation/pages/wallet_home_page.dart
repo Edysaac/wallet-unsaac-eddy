@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
@@ -425,6 +427,10 @@ class _MovementsList extends StatelessWidget {
               MovementTile(
                 key: ValueKey(movement.id),
                 movement: movement,
+                onTap: () => context.pushNamed(
+                  AppRoutes.movementName,
+                  pathParameters: {'id': movement.id},
+                ),
                 hideAmount: hideAmounts,
                 onEdit: () => onEdit(movement),
                 onDelete: () => context.read<MovementsBloc>().add(

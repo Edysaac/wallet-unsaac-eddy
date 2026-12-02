@@ -33,12 +33,11 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   @override
   Widget build(BuildContext context) => BlocConsumer<AuthBloc, AuthState>(
     listenWhen: (previous, current) =>
-        current is AuthUnauthenticated ||
         (previous is AuthAuthenticated &&
-            previous.isUpdatingProfile &&
-            current is AuthAuthenticated &&
-            !current.isUpdatingProfile &&
-            current.message == AuthMessages.profileUpdated),
+        previous.isUpdatingProfile &&
+        current is AuthAuthenticated &&
+        !current.isUpdatingProfile &&
+        current.message == AuthMessages.profileUpdated),
     listener: (context, _) => Navigator.pop(context),
     builder: (context, state) {
       final saving = state is AuthAuthenticated && state.isUpdatingProfile;

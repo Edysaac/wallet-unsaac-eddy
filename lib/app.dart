@@ -10,7 +10,9 @@ import 'package:wallet_unsaac/features/auth/data/repositories/in_memory_auth_rep
 import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
-import 'package:wallet_unsaac/features/auth/presentation/pages/auth_gate.dart';
+import 'package:wallet_unsaac/core/router/app_router.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
@@ -148,23 +150,95 @@ class WalletApp extends StatelessWidget {
                   ..add(const MovementsStarted()),
           ),
         ],
-        child: BlocBuilder<ThemeCubit, ThemeState>(
-          builder: (context, themeState) {
-            return MaterialApp(
-              title: 'Wallet UNSAAC',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light(themeState.seedColor),
-              darkTheme: AppTheme.dark(themeState.seedColor),
-              themeMode: themeState.mode,
-              home: AuthGate(
-                firebaseStatus: firebaseStatus,
-                showDemoHint:
-                    context.read<AuthRepository>() is InMemoryAuthRepository,
-              ),
-            );
-          },
-        ),
+        child: _RouterApp(firebaseStatus: firebaseStatus),
       ),
     );
   }
+}
+
+/// Su State conserva el router incluso si ThemeCubit reconstruye MaterialApp.
+class _RouterApp extends StatefulWidget {
+  const _RouterApp({required this.firebaseStatus});
+  final FirebaseStatus firebaseStatus;
+  @override
+  State<_RouterApp> createState() => _RouterAppState();
+}
+
+class _RouterAppState extends State<_RouterApp> {
+  late final AppRouter _appRouter;
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _appRouter = AppRouter(
+      authBloc: context.read<AuthBloc>(),
+      firebaseStatus: widget.firebaseStatus,
+      showDemoHint: context.read<AuthRepository>() is InMemoryAuthRepository,
+    );
+  }
+
+  static String? _message(AuthState state) => switch (state) {
+    AuthAuthenticated(:final message) => message,
+    AuthUnauthenticated(:final message) => message,
+    _ => null,
+  };
+
+  @override
+  void dispose() {
+    _appRouter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocListener<AuthBloc, AuthState>(
+    listenWhen: (previous, current) =>
+        current is AuthUnauthenticated ||
+        (_message(current) != null && _message(current) != _message(previous)),
+    listener: (context, state) {
+      if (state is AuthUnauthenticated) {
+        _appRouter.navigatorKey.currentState?.popUntil(
+          (route) => route is! PopupRoute,
+        );
+      }
+      if (_message(state) == null) return;
+      // Mostrar mensajes cuando el router haya montado la nueva pantalla.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final expired =
+            state is AuthUnauthenticated &&
+            state.sessionEndReason == AuthSessionEndReason.expired;
+        _messenger.currentState
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(_message(state)!),
+              duration: Duration(seconds: expired ? 20 : 4),
+              action: expired
+                  ? SnackBarAction(
+                      label: 'Volver a iniciar sesión',
+                      onPressed: () {
+                        _appRouter.router.goNamed(AppRoutes.loginName);
+                        context.read<AuthBloc>().add(
+                          const AuthSessionMessageDismissed(),
+                        );
+                      },
+                    )
+                  : null,
+            ),
+          );
+      });
+    },
+    child: BlocBuilder<ThemeCubit, ThemeState>(
+      builder: (context, themeState) => MaterialApp.router(
+        title: 'Wallet UNSAAC',
+        debugShowCheckedModeBanner: false,
+        scaffoldMessengerKey: _messenger,
+        theme: AppTheme.light(themeState.seedColor),
+        darkTheme: AppTheme.dark(themeState.seedColor),
+        themeMode: themeState.mode,
+        routerConfig: _appRouter.router,
+      ),
+    ),
+  );
 }

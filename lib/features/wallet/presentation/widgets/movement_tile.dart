@@ -10,12 +10,14 @@ class MovementTile extends StatelessWidget {
     required this.hideAmount,
     required this.onDelete,
     required this.onEdit,
+    this.onTap,
   });
 
   final Movement movement;
   final bool hideAmount;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final VoidCallback? onTap;
 
   static const Color _incomeLight = Color(0xFF2E7D32);
   static const Color _incomeDark = Color(0xFF81C784);
@@ -31,7 +33,7 @@ class MovementTile extends StatelessWidget {
     return Card(
       child: ListTile(
         isThreeLine: true,
-        onTap: onEdit,
+        onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: accent.withValues(alpha: 0.12),

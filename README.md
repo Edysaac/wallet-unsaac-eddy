@@ -1,4 +1,84 @@
-# Wallet UNSAAC — Sesión 3
+# Wallet UNSAAC — Sesión 4
+
+## Taller S4: navegación protegida y D2
+
+La rama `sesion-04` incorpora `go_router: ^18.1.3` (resuelto 18.1.3).
+Entorno comprobado: Flutter 3.47.5 y Dart 3.13.4; se conserva el SDK instalado,
+compatible con la dependencia del curso. Base S3: 177 pruebas. Taller S4: 182
+pruebas, incluidas las cinco de `test/navigation_test.dart`.
+
+| Ruta | Nombre | Propósito |
+| --- | --- | --- |
+| `/splash` | `splash` | Esperar la resolución inicial de la sesión. |
+| `/login` | `login` | Acceso y recuperación de contraseña. |
+| `/register` | `register` | Registro. |
+| `/home` | `home` | Billetera; primera rama del shell. |
+| `/profile` | `profile` | Identidad, edición y logout; segunda rama. |
+| `/movement/:id` | `movement` | Detalle buscado por id en MovementsBloc. |
+| Cualquier ruta desconocida | — | Página de error con salida segura. |
+
+Las rutas y nombres se centralizan en `lib/core/router/app_routes.dart`.
+`AppRouter` sustituye a `AuthGate`: `redirect` consulta AuthBloc, sin llamadas
+Firebase ni mensajes dentro del guardián. `AuthInitial` espera en splash;
+`AuthLoading` conserva la ubicación para no desmontar formularios. La tabla
+describe estados resueltos:
+
+| Estado | Login | Registro | Home | Perfil | Detalle | Ruta inválida |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sin sesión | Permitido | Permitido | Login | Login | Login | Error |
+| Con sesión | Home | Home | Permitido | Permitido | Permitido | Error |
+| Pérdida de sesión | Login desde ruta privada | Permitido después de resolver la pérdida | Login | Login | Login | Error |
+
+La pérdida de sesión saca al usuario de las páginas privadas; posteriormente
+puede acceder al registro como cualquier usuario sin sesión. Los mensajes de
+expiración y cierre voluntario de S3 se conservan en un listener separado.
+Los diálogos privados se cierran al perder la sesión. Las restricciones de rutas
+son de interfaz: la autorización de datos debe aplicarse también en el backend.
+
+`GoRouterRefreshStream` adapta el stream de AuthBloc a `ChangeNotifier` y cancela
+su suscripción en `dispose`. El router se crea una vez en el State de la raíz,
+debajo de los providers, y se libera junto con el adaptador. Cambiar el tema no
+recrea el router. `StatefulShellRoute.indexedStack` y `goBranch` conservan el
+estado de las dos ramas. El detalle respeta la privacidad del monto y diferencia
+entre carga, fallo y movimiento inexistente.
+
+- `go` / `goNamed`: establece la ubicación declarativa; se usa para cambiar destino.
+- `pushNamed`: apila el registro o detalle para volver a la pantalla anterior.
+- `pop`: vuelve en la pila; si no existe, registro y detalle ofrecen una ruta de salida.
+
+Las cinco pruebas verifican: guardián sin sesión (tres rutas privadas), guardián
+con sesión (login y registro, cambio de pestañas y tema sin recrear router),
+logout desde perfil sin retorno al shell, parámetro de detalle con salida y
+id inexistente, y página de error con/sin sesión.
+
+```powershell
+git switch sesion-04
+flutter analyze
+flutter test test/navigation_test.dart
+flutter test
+flutter run -d emulator-5554
+```
+
+Lista D2 del taller:
+
+- [x] Autenticación S3 integrada y rutas nombradas protegidas.
+- [x] `refreshListenable`, router estable y shell con dos ramas.
+- [x] Detalle parametrizado, estado inexistente y página de error.
+- [x] Cinco pruebas de navegación y regresiones S3 conservadas.
+- [x] Tabla de rutas, matriz y decisiones documentadas.
+- [ ] Verificación manual S4 y capturas del estudiante.
+- [ ] Revisión entre pares y defensa personal del código.
+
+Las capturas pendientes: billetera con barra inferior, perfil, detalle de
+`tx-001`, página de error y salidas de analyze/pruebas. Los enlaces externos,
+la prueba de expiración desde perfil y la tercera rama de ajustes pertenecen
+a los retos; se implementarán por separado en sus respectivas ramas.
+
+Referencias S4: guía de aplicación de la sesión 4 IF616BIN;
+[GoRouter](https://pub.dev/documentation/go_router/18.1.3/go_router/GoRouter-class.html)
+y [StatefulShellRoute](https://pub.dev/documentation/go_router/18.1.3/go_router/StatefulShellRoute-class.html).
+
+## Base conservada: sesión 3
 
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
 UNSAAC. La sesión 3 parte de la sesión 2 con sus cuatro retos y agrega
@@ -107,9 +187,10 @@ a abrirla sin borrar sus datos y sin usar `AUTH_LOCAL=true`.
 - Los estados sellados `Initial`, `Loading`, `Authenticated` y `Unauthenticated`
   comparan por valor. No guardan contraseñas. Un cierre fallido conserva el
   usuario y adjunta un mensaje.
-- [AuthGate](lib/features/auth/presentation/pages/auth_gate.dart) está debajo de
-  los providers y elige acceso o billetera. Ignora `Loading` al reconstruir la
-  pantalla para conservar el formulario. Un listener muestra los mensajes.
+- En S3, `AuthGate` elegía acceso o billetera. En S4 fue reemplazado por
+  [AppRouter](lib/core/router/app_router.dart), debajo de los providers.
+  El guardián conserva la ruta durante `Loading`; el listener de la raíz
+  muestra los mensajes sin tomar decisiones de acceso.
 - Acceso y registro comparten validadores, campos y marco visual. Validan correo,
   contraseña de al menos seis caracteres y confirmación en el registro. Bloquean
   el envío mientras esperan. Un registro correcto cierra su ruta provisional.

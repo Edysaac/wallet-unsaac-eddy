@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
@@ -41,10 +43,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<AuthBloc, AuthState>(
-    listenWhen: (_, current) => current is AuthAuthenticated,
-    listener: (context, _) =>
-        Navigator.of(context).popUntil((route) => route.isFirst),
+  Widget build(BuildContext context) => BlocBuilder<AuthBloc, AuthState>(
     builder: (context, state) {
       final loading = state is AuthLoading;
       return PopScope(
@@ -98,7 +97,15 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 12),
                 TextButton(
-                  onPressed: loading ? null : () => Navigator.pop(context),
+                  onPressed: loading
+                      ? null
+                      : () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.goNamed(AppRoutes.loginName);
+                          }
+                        },
                   child: const Text('Ya tengo una cuenta'),
                 ),
               ],

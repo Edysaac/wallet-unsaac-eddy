@@ -113,6 +113,8 @@ Future<void> _openApp(
   WidgetTester tester, {
   InMemoryWalletRepository? repository,
 }) async {
+  await tester.binding.setSurfaceSize(const Size(800, 1000));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     WalletApp(

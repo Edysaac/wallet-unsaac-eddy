@@ -3,7 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
-import 'package:wallet_unsaac/features/auth/presentation/pages/register_page.dart';
+import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/features/auth/presentation/validators/auth_validators.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_form_field.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -99,12 +100,7 @@ class _LoginPageState extends State<LoginPage> {
               TextButton(
                 onPressed: loading
                     ? null
-                    : () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              RegisterPage(showDemoHint: widget.showDemoHint),
-                        ),
-                      ),
+                    : () => context.pushNamed(AppRoutes.registerName),
                 child: const Text('Crear cuenta'),
               ),
             ],
