@@ -11,7 +11,12 @@ pruebas, incluidas las cinco de `test/navigation_test.dart`.
 Validación final: analyze sin observaciones, 192 pruebas aprobadas y APK debug
 compilado e instalado. El estudiante confirmó las capturas del taller, de la
 verificación manual y de los tres retos. La app quedó en modo Firebase normal,
-sin el temporizador local de expiración. La sesión 4 aún no se ha subido a GitHub.
+sin el temporizador local de expiración. La sesión 4 y sus tres ramas de retos
+se publicaron en GitHub el 2 de diciembre de 2026.
+
+Informe editable: [Informe_Sesion04_UNSAAC.docx](docs/Informe_Sesion04_UNSAAC.docx),
+con la estructura del modelo de S2 y 22 espacios para capturas. Completar datos
+personales e insertar las imágenes antes de exportar a PDF.
 
 | Ruta | Nombre | Propósito |
 | --- | --- | --- |
