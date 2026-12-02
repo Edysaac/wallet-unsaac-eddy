@@ -7,6 +7,12 @@ Entorno comprobado: Flutter 3.47.5 y Dart 3.13.4; se conserva el SDK instalado,
 compatible con la dependencia del curso. Base S3: 177 pruebas. Taller S4: 182
 pruebas, incluidas las cinco de `test/navigation_test.dart`.
 
+**Cierre S4:** taller y tres retos integrados localmente en `sesion-04`.
+Validación final: analyze sin observaciones, 192 pruebas aprobadas y APK debug
+compilado e instalado. El estudiante confirmó las capturas del taller, de la
+verificación manual y de los tres retos. La app quedó en modo Firebase normal,
+sin el temporizador local de expiración. La sesión 4 aún no se ha subido a GitHub.
+
 | Ruta | Nombre | Propósito |
 | --- | --- | --- |
 | `/splash` | `splash` | Esperar la resolución inicial de la sesión. |
@@ -15,6 +21,8 @@ pruebas, incluidas las cinco de `test/navigation_test.dart`.
 | `/home` | `home` | Billetera; primera rama del shell. |
 | `/profile` | `profile` | Identidad, edición y logout; segunda rama. |
 | `/movement/:id` | `movement` | Detalle buscado por id en MovementsBloc. |
+| `/settings` | `settings` | Ajustes; tercera rama del shell (reto 3). |
+| `/settings/:section` | `settingsSection` | Apariencia o privacidad (reto 3). |
 | Cualquier ruta desconocida | — | Página de error con salida segura. |
 
 Las rutas y nombres se centralizan en `lib/core/router/app_routes.dart`.
@@ -23,11 +31,11 @@ Firebase ni mensajes dentro del guardián. `AuthInitial` espera en splash;
 `AuthLoading` conserva la ubicación para no desmontar formularios. La tabla
 describe estados resueltos:
 
-| Estado | Login | Registro | Home | Perfil | Detalle | Ruta inválida |
-| --- | --- | --- | --- | --- | --- | --- |
-| Sin sesión | Permitido | Permitido | Login | Login | Login | Error |
-| Con sesión | Home | Home | Permitido | Permitido | Permitido | Error |
-| Pérdida de sesión | Login desde ruta privada | Permitido después de resolver la pérdida | Login | Login | Login | Error |
+| Estado | Login | Registro | Home | Perfil | Detalle | Ajustes y sección | Ruta inválida |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sin sesión | Permitido | Permitido | Login | Login | Login | Login | Error |
+| Con sesión | Home | Home | Permitido | Permitido | Permitido | Permitido | Error |
+| Pérdida de sesión | Login desde ruta privada | Permitido después de resolver la pérdida | Login | Login | Login | Login | Error |
 
 La pérdida de sesión saca al usuario de las páginas privadas; posteriormente
 puede acceder al registro como cualquier usuario sin sesión. Los mensajes de
@@ -39,7 +47,7 @@ son de interfaz: la autorización de datos debe aplicarse también en el backend
 su suscripción en `dispose`. El router se crea una vez en el State de la raíz,
 debajo de los providers, y se libera junto con el adaptador. Cambiar el tema no
 recrea el router. `StatefulShellRoute.indexedStack` y `goBranch` conservan el
-estado de las dos ramas. El detalle respeta la privacidad del monto y diferencia
+estado de las ramas (dos en el taller, tres después del reto 3). El detalle respeta la privacidad del monto y diferencia
 entre carga, fallo y movimiento inexistente.
 
 - `go` / `goNamed`: establece la ubicación declarativa; se usa para cambiar destino.
@@ -66,13 +74,28 @@ Lista D2 del taller:
 - [x] Detalle parametrizado, estado inexistente y página de error.
 - [x] Cinco pruebas de navegación y regresiones S3 conservadas.
 - [x] Tabla de rutas, matriz y decisiones documentadas.
-- [ ] Verificación manual S4 y capturas del estudiante.
+- [x] Verificación manual S4 y capturas confirmadas por el estudiante.
+- [x] Tres retos integrados, conservando sus ramas independientes.
+- [x] Suite completa de 192 pruebas y analyze sin observaciones.
 - [ ] Revisión entre pares y defensa personal del código.
 
-Las capturas pendientes: billetera con barra inferior, perfil, detalle de
-`tx-001`, página de error y salidas de analyze/pruebas. Los enlaces externos,
-la prueba de expiración desde perfil y la tercera rama de ajustes pertenecen
-a los retos; se implementarán por separado en sus respectivas ramas.
+Capturas confirmadas: billetera con barra inferior, perfil, detalle de `tx-001`,
+salidas de analyze/pruebas, reapertura con sesión, cierre, enlace externo con y
+sin sesión, expiración local, cierre voluntario y ajustes. Los casos de ruta
+inexistente y sección inválida están comprobados por tests; sus capturas
+manuales opcionales no se dan por realizadas. Las imágenes las conserva el
+estudiante y no se han añadido al repositorio.
+
+| Rama S4 | Contenido | Commit de la etapa |
+| --- | --- | --- |
+| `sesion-04` | Taller y tres retos integrados, más documentación de cierre. | Ver HEAD. |
+| `sesion-04-reto-1` | Enlaces externos y protección en arranque frío. | `9952852` |
+| `sesion-04-reto-2` | Expiración desde perfil y cierre voluntario. | `1d9b6e1` |
+| `sesion-04-reto-3` | Ajustes parametrizados y tres ramas. | `430b432` |
+
+El taller está en `53d8e82`, con restricción de dependencia alineada en `6bef746`.
+La integración se hizo por fast-forward, sin reescribir historial ni borrar ramas.
+Pruebas por etapa: base 177 → taller 182 → reto 1 187 → reto 2 190 → reto 3 192.
 
 Referencias S4: guía de aplicación de la sesión 4 IF616BIN;
 [GoRouter](https://pub.dev/documentation/go_router/18.1.3/go_router/GoRouter-class.html)
@@ -192,7 +215,7 @@ identidad de las páginas de las tres ramas, regreso a la subruta de ajustes,
 conservación del interruptor y parámetro inválido con salida y protección de sesión.
 Suite completa: 192 pruebas (177 base + 5 taller + 5 reto 1 + 3 reto 2 + 2 reto 3).
 
-Verificación y capturas pendientes del estudiante:
+Verificación y capturas confirmadas por el estudiante:
 
 1. Barra inferior con Billetera, Perfil y Ajustes.
 2. Ajustes → Apariencia; seleccionar Oscuro y cambiar entre las tres pestañas.
@@ -210,8 +233,8 @@ público del reto 1 sigue limitado a movimientos):
 
 El caso inválido está validado automáticamente; su captura manual es opcional.
 El reto se ejecuta normalmente sin `SIMULAR_EXPIRACION`, para poder comprobar
-las pestañas sin temporizador. La entrega final de D2 y la revisión personal
-quedan pendientes hasta confirmar las evidencias del último reto.
+las pestañas sin temporizador. Las evidencias del último reto están confirmadas;
+la revisión entre pares y la defensa personal del código siguen pendientes.
 
 ## Base conservada: sesión 3
 

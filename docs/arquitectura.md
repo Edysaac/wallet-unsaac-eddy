@@ -1,4 +1,54 @@
-# Arquitectura de Wallet UNSAAC — Sesión 2, taller y cuatro retos
+# Arquitectura de Wallet UNSAAC — Sesiones 2, 3 y 4
+
+## Autenticación y navegación actuales (S3 y S4)
+
+`WalletApp` inyecta los contratos de autenticación y billetera por encima de
+los Blocs y del router. `AuthRepository` se implementa mediante Firebase Auth
+en Android configurado, o mediante el repositorio local para demostraciones.
+`AuthUser`, fallos y contratos pertenecen al dominio. AuthBloc mantiene una
+única suscripción al stream de sesión, sin guardar tokens ni contraseñas en estados.
+
+```mermaid
+flowchart TD
+    SDK[Firebase Auth SDK] --> Adapter[FirebaseAuthRepository]
+    Local[InMemoryAuthRepository] --> Contract[AuthRepository]
+    Adapter --> Contract
+    Contract --> Auth[AuthBloc]
+    Auth --> Refresh[GoRouterRefreshStream]
+    Refresh --> Router[AppRouter / redirect]
+    Auth --> Messages[Listener de mensajes en la raíz]
+    Router --> Public[Splash / Login / Registro]
+    Router --> Detail[MovementDetailPage /movement/:id]
+    Router --> Shell[StatefulShellRoute.indexedStack]
+    Shell --> Wallet[Billetera /home]
+    Shell --> Profile[Perfil /profile]
+    Shell --> Settings[Ajustes /settings y /settings/:section]
+    Wallet --> Movements[MovementsBloc]
+    Detail --> Movements
+    Settings --> Cubits[ThemeCubit / PrivacyCubit]
+```
+
+El guardián decide rutas; los mensajes se muestran en un listener separado.
+Al arrancar, splash espera la sesión y retiene el destino privado de un enlace.
+Con sesión restaurada continúa al destino; sin sesión lo descarta y exige login.
+Después de resolver el arranque, Loading conserva la ubicación para mantener los
+formularios. La pérdida de sesión redirige al acceso y cierra diálogos privados.
+AuthBloc diferencia cierre solicitado y pérdida inesperada; el SDK gestiona la
+persistencia y renovación de credenciales, sin copias de tokens en la app.
+
+El router vive en un State estable bajo los providers, se conserva al cambiar
+el tema y se libera junto con el adaptador del stream. Las tres ramas conservan
+sus páginas y pilas con `goBranch`. Las secciones válidas de ajustes son
+`appearance` y `privacy`; los parámetros desconocidos muestran una salida segura.
+Los enlaces externos Android admitidos son `wallet://unsaac/movement/...`.
+El detalle obtiene el id de la ruta y busca el movimiento en el Bloc, incluyendo
+carga, fallo con reintento y estado no encontrado; respeta la privacidad del monto.
+
+Pruebas finales: 192, incluidas cinco de navegación del taller, cinco de enlaces,
+tres de sesión desde perfil y dos de ajustes. La protección del router controla
+la interfaz; los servicios de datos deben aplicar su propia autorización.
+
+Las siguientes secciones conservan el diseño de movimientos de S2, aún vigente.
 
 ## Diagrama de capas
 
@@ -174,6 +224,7 @@ features/
     └── presentation/  # blocs/movements, cubits, páginas y widgets
 ```
 
-Cuando la unidad avance, se agregarán `features/auth/` y
-`features/transactions/` con la misma forma. La estructura no cambia: cambia el
-contenido de cada capa.
+S3 añadió `features/auth/` con dominio, datos y presentación. S4 añadió
+`features/settings/presentation/` para reutilizar las preferencias existentes
+y `core/router/` para centralizar rutas, guardián y shell. No se ha implementado
+una capa de transacciones remotas: los movimientos siguen en memoria.
