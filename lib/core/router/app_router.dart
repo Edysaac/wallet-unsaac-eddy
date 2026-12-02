@@ -86,23 +86,36 @@ class AppRouter {
   late final GoRouterRefreshStream _refresh;
   late final GoRouter router;
   final navigatorKey = GlobalKey<NavigatorState>();
+  bool _sessionResolved = false;
+  String? _initialPrivateLocation;
 
   String? _redirect(BuildContext context, GoRouterState route) {
     final state = _authBloc.state;
     final path = route.uri.path;
     final access = path == AppRoutes.login || path == AppRoutes.register;
     final splash = path == AppRoutes.splash || path == '/';
-    // No convertir una ruta desconocida en login: errorBuilder ofrece salida.
-    if (route.error != null) return null;
-    if (state is AuthInitial) return splash ? null : AppRoutes.splash;
-    if (state is AuthLoading) return null;
-    if (state is AuthAuthenticated) {
-      return access || splash ? AppRoutes.home : null;
-    }
     final private =
         path == AppRoutes.home ||
         path == AppRoutes.profile ||
         path.startsWith('/movement/');
+    // No convertir una ruta desconocida en login: errorBuilder ofrece salida.
+    if (route.error != null) return null;
+    if (state is AuthInitial || (state is AuthLoading && !_sessionResolved)) {
+      // Retener solo rutas internas privadas mientras se restaura la sesión.
+      // Así un enlace en arranque frío no se pierde ni muestra datos antes de auth.
+      if (private) _initialPrivateLocation = route.uri.path;
+      return splash ? null : AppRoutes.splash;
+    }
+    if (state is AuthLoading) return null;
+    _sessionResolved = true;
+    if (state is AuthAuthenticated) {
+      final initial = _initialPrivateLocation;
+      _initialPrivateLocation = null;
+      if (splash && initial != null) return initial;
+      return access || splash ? AppRoutes.home : null;
+    }
+    // Sin sesión se exige login; no se reproduce el enlace tras autenticarse.
+    _initialPrivateLocation = null;
     return private || splash ? AppRoutes.login : null;
   }
 

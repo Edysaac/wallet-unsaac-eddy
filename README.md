@@ -78,6 +78,49 @@ Referencias S4: guía de aplicación de la sesión 4 IF616BIN;
 [GoRouter](https://pub.dev/documentation/go_router/18.1.3/go_router/GoRouter-class.html)
 y [StatefulShellRoute](https://pub.dev/documentation/go_router/18.1.3/go_router/StatefulShellRoute-class.html).
 
+## S4 — Reto 1: enlace externo a un movimiento
+
+Rama: `sesion-04-reto-1`. Android registra el esquema `wallet`, host `unsaac`
+y prefijo `/movement/` en el manifiesto. Flutter entrega el enlace a GoRouter
+sin añadir plugins. URL de prueba: `wallet://unsaac/movement/tx-001`.
+Este esquema cumple la alternativa de la guía; no requiere dominio HTTPS ni
+`assetlinks.json`. La configuración nativa de este reto se limita a Android.
+
+- Con sesión, el enlace abre el detalle de `tx-001`.
+- Sin sesión, el guardián redirige al login y no muestra información privada.
+- En arranque frío, splash espera al stream de autenticación y conserva solo
+  la ruta interna solicitada. Con sesión restaurada continúa al detalle;
+  sin sesión descarta ese destino. Después de acceder se abre la billetera:
+  se puede volver a enviar el enlace para abrir el detalle.
+- Las operaciones de formulario posteriores mantienen la regla de conservar
+  la pantalla durante `AuthLoading`.
+
+Pruebas: `flutter test test/deep_link_test.dart` (5): envío con/sin sesión,
+arranque frío con/sin sesión y restauración demorada sin construir el detalle.
+El taller mantiene sus cinco pruebas de navegación; suite total: 187 pruebas.
+
+Para la comprobación externa en el emulador, después de instalar esta versión,
+ejecutar en PowerShell (sin necesidad de que `adb` esté en PATH):
+
+```powershell
+& "$env:LOCALAPPDATA/Android/sdk/platform-tools/adb.exe" -s emulator-5554 shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "wallet://unsaac/movement/tx-001"
+```
+
+Repetir con sesión iniciada y después de cerrar sesión. Para verificar también
+arranque frío, cerrar el proceso sin borrar sus datos antes de reenviar el enlace:
+
+```powershell
+& "$env:LOCALAPPDATA/Android/sdk/platform-tools/adb.exe" -s emulator-5554 shell am force-stop pe.edu.unsaac.wallet_unsaac
+```
+
+Evidencias a capturar: comando externo y detalle con `tx-001`; mismo comando
+sin sesión y pantalla de login. Pruebas automatizadas en verde no sustituyen
+esas capturas manuales. Estado: pendiente de confirmar ambas capturas por el
+estudiante. La verificación manual del taller (persistencia, pestañas, detalle,
+cierre y retorno al registro) fue confirmada por el estudiante antes del reto 1.
+
+Referencia: [Deep linking en Flutter](https://docs.flutter.dev/ui/navigation/deep-linking).
+
 ## Base conservada: sesión 3
 
 Aplicación de finanzas personales de **Desarrollo de Software II (IF616BIN)**,
