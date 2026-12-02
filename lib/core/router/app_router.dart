@@ -14,6 +14,7 @@ import 'go_router_refresh_stream.dart';
 import 'splash_page.dart';
 import 'shell_scaffold.dart';
 import 'route_error_page.dart';
+import 'package:wallet_unsaac/features/settings/presentation/pages/settings_page.dart';
 
 class AppRouter {
   AppRouter({
@@ -77,6 +78,24 @@ class AppRouter {
                 ),
               ],
             ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppRoutes.settings,
+                  name: AppRoutes.settingsName,
+                  builder: (_, _) => const SettingsPage(),
+                  routes: [
+                    GoRoute(
+                      path: AppRoutes.settingsSection,
+                      name: AppRoutes.settingsSectionName,
+                      builder: (_, state) => SettingsSectionPage(
+                        section: state.pathParameters['section']!,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ],
         ),
       ],
@@ -97,6 +116,8 @@ class AppRouter {
     final private =
         path == AppRoutes.home ||
         path == AppRoutes.profile ||
+        path == AppRoutes.settings ||
+        path.startsWith('${AppRoutes.settings}/') ||
         path.startsWith('/movement/');
     // No convertir una ruta desconocida en login: errorBuilder ofrece salida.
     if (route.error != null) return null;

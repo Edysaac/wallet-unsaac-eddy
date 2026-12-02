@@ -149,7 +149,7 @@ Este modo usa el repositorio **local**, no Firebase: acceder con
 desde el login. El temporizador emite null sin invocar signOut. Capturar Perfil
 antes de la pérdida y luego el login con el mensaje de expiración. Volver a
 acceder y pulsar Cerrar sesión desde Perfil antes de 15 segundos para capturar
-el mensaje de cierre voluntario. Capturas de este reto pendientes del estudiante.
+el mensaje de cierre voluntario. Capturas de este reto confirmadas por el estudiante.
 
 Los tokens de Firebase no se guardan en estados BLoC, SharedPreferences ni
 archivos de la app: el SDK administra su persistencia y renovación. Así se
@@ -162,6 +162,56 @@ Referencia: [estado y persistencia de Firebase Auth para Flutter](https://fireba
 
 Para volver a Firebase, detener el proceso y ejecutar `flutter run -d emulator-5554`
 sin el flag. Hot reload no cambia los valores de `--dart-define`.
+
+## S4 — Reto 3: ajustes con parámetro y tres ramas
+
+Rama: `sesion-04-reto-3`, sobre el reto 2. Se agrega la tercera rama privada
+de `StatefulShellRoute.indexedStack` y un destino Ajustes en la barra inferior.
+
+| Ruta | Nombre | Parámetro |
+| --- | --- | --- |
+| `/settings` | `settings` | Índice de ajustes. |
+| `/settings/:section` | `settingsSection` | `appearance` o `privacy`. |
+
+El índice navega con `goNamed` y `pathParameters`. La subruta lee `section`
+desde `GoRouterState`. `SettingsSection.parse` valida una lista cerrada de
+secciones. Una sección desconocida muestra «Sección no válida», conserva la
+barra inferior y ofrece «Volver a ajustes», sin mostrar controles de otra sección.
+El guardián protege tanto `/settings` como sus subrutas: sin sesión redirigen
+al login, también cuando el parámetro es inválido. Con sesión muestran el
+contenido o el estado de sección inválida según corresponda.
+
+Apariencia permite elegir Claro, Oscuro o Sistema mediante ThemeCubit;
+la preferencia de tema se conserva como antes. Privacidad permite ocultar
+montos mediante PrivacyCubit; su estado es de la ejecución actual, no persistente.
+La pantalla de detalle y la billetera respetan esa preferencia.
+
+Las dos pruebas de `test/settings_navigation_test.dart` comprueban navegación,
+lectura del parámetro, cambio de tema sin recrear router, filtro de billetera,
+identidad de las páginas de las tres ramas, regreso a la subruta de ajustes,
+conservación del interruptor y parámetro inválido con salida y protección de sesión.
+Suite completa: 192 pruebas (177 base + 5 taller + 5 reto 1 + 3 reto 2 + 2 reto 3).
+
+Verificación y capturas pendientes del estudiante:
+
+1. Barra inferior con Billetera, Perfil y Ajustes.
+2. Ajustes → Apariencia; seleccionar Oscuro y cambiar entre las tres pestañas.
+   Al regresar a Ajustes debe seguir en Apariencia con Oscuro seleccionado.
+3. Volver al índice → Privacidad; activar Ocultar montos y comprobar Billetera.
+4. Resultado de `flutter test test/settings_navigation_test.dart` y suite completa.
+
+Si se desea visualizar el parámetro inválido en Android con sesión, el siguiente
+comando diagnóstico dirige explícitamente el intent a la actividad (el filtro
+público del reto 1 sigue limitado a movimientos):
+
+```powershell
+& "$env:LOCALAPPDATA/Android/sdk/platform-tools/adb.exe" -s emulator-5554 shell am start -W -a android.intent.action.VIEW -n pe.edu.unsaac.wallet_unsaac/.MainActivity -d "wallet://unsaac/settings/no-existe"
+```
+
+El caso inválido está validado automáticamente; su captura manual es opcional.
+El reto se ejecuta normalmente sin `SIMULAR_EXPIRACION`, para poder comprobar
+las pestañas sin temporizador. La entrega final de D2 y la revisión personal
+quedan pendientes hasta confirmar las evidencias del último reto.
 
 ## Base conservada: sesión 3
 

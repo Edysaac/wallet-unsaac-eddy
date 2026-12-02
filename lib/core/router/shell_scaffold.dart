@@ -19,6 +19,10 @@ class ShellScaffold extends StatelessWidget {
           icon: Icon(Icons.person_outline),
           label: 'Perfil',
         ),
+        NavigationDestination(
+          icon: Icon(Icons.settings_outlined),
+          label: 'Ajustes',
+        ),
       ],
     ),
   );
