@@ -33,8 +33,9 @@ que una escritura haya sido aceptada por el servidor.
 
 **Estado D3:** modelo, repositorio, reglas locales, índice, lectura reactiva y
 pruebas implementados. Resultado local: 197 pruebas (192 anteriores + 5).
-Pendientes de evidencia: reglas e índice publicados en el proyecto,
-documento escrito desde Android y matriz comprobada con dos usuarios.
+El 6 de diciembre de 2026, Firebase confirmó el despliegue de las reglas y del
+índice en la base Standard `(default)` de `wallet-unsaac-a72ed` (ubicación
+`nam5`). Evidencia del taller: movimiento de S/ 150 registrado desde Android; el simulador permitió al dueño leerlo y rechazó la lectura autenticada de otro usuario.
 No confundir una billetera vacía de B con una denegación de lectura sobre A.
 
 Para publicar en la base predeterminada del proyecto del curso, con acceso
