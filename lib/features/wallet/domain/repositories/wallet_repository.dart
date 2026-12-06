@@ -7,6 +7,7 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 /// implementación concreta. En la Sesión 1 se usa una implementación en
 /// memoria; en la Sesión 5 se sustituirá por Firestore sin tocar la interfaz.
 abstract interface class WalletRepository {
+  Stream<WalletSummary> watchSummary();
   Future<WalletSummary> loadSummary();
 
   Future<WalletSummary> addMovement(Movement movement);

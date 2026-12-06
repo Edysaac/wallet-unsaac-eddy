@@ -1,4 +1,48 @@
-# Wallet UNSAAC — Sesión 4
+# Wallet UNSAAC — Sesión 5
+
+## Taller: movimientos en Cloud Firestore
+
+Con Firebase Auth, cada sesión utiliza su propia colección
+`users/{uid}/transactions/{txId}`. El identificador proviene del documento;
+la ruta delimita la consulta y permite comparar el propietario con el UID
+autenticado en el servidor. La colección real empieza vacía. El modo local
+conserva los datos de demostración. Las secciones de S4 que siguen describen
+el proyecto antes de agregar persistencia.
+
+| Campo | Tipo y validación |
+|---|---|
+| title | string de 1 a 120 caracteres |
+| category | string de hasta 60 caracteres |
+| amount | número positivo |
+| type | income o expense |
+| date | Timestamp; el dominio utiliza DateTime |
+
+Solo se aceptan estos cinco campos. El mapeador transforma los tipos sin que
+el dominio importe Firebase. El Bloc escucha snapshots ordenados por fecha
+descendente y conserva los filtros de presentación. El índice compuesto
+en [firestore.indexes.json](firestore.indexes.json) prepara consultas por tipo
+ascendente y fecha descendente. La caché local del SDK permite consultar
+documentos ya descargados sin conexión; una lectura desde caché no confirma
+que una escritura haya sido aceptada por el servidor.
+
+| Operación | Dueño A o B | Otro usuario | Sin sesión |
+|---|---|---|---|
+| Leer o eliminar | Permitido | Denegado | Denegado |
+| Crear o editar con datos válidos | Permitido | Denegado | Denegado |
+| Escribir datos inválidos | Denegado | Denegado | Denegado |
+
+**Estado D3:** modelo, repositorio, reglas locales, índice, lectura reactiva y
+pruebas implementados. Resultado local: 197 pruebas (192 anteriores + 5).
+Pendientes de evidencia: reglas e índice publicados en el proyecto,
+documento escrito desde Android y matriz comprobada con dos usuarios.
+No confundir una billetera vacía de B con una denegación de lectura sobre A.
+
+Para publicar en la base predeterminada del proyecto del curso, con acceso
+autorizado y la base creada: `firebase deploy --only "firestore:rules,firestore:indexes" --project wallet-unsaac-a72ed`.
+En el simulador de reglas, realizar un get sobre el mismo documento de A
+primero con el UID de A y luego con el UID de B; conservar ambas decisiones.
+Repetir intercambiando los usuarios. Para reproducir la suite local:
+`flutter test test/movement_firestore_mapper_test.dart` y `flutter test`.
 
 ## Taller S4: navegación protegida y D2
 

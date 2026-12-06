@@ -1,0 +1,56 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../domain/entities/movement.dart';
+import '../../domain/entities/wallet_summary.dart';
+import '../../domain/repositories/wallet_repository.dart';
+import '../mappers/movement_firestore_mapper.dart';
+
+/// Una instancia por sesión: ninguna operación puede cambiar de colección al salir.
+class FirestoreWalletRepository implements WalletRepository {
+  FirestoreWalletRepository(FirebaseFirestore db, String uid)
+    : _collection = db.collection('users').doc(uid).collection('transactions');
+  final CollectionReference<Map<String, dynamic>> _collection;
+  Query<Map<String, dynamic>> get _ordered =>
+      _collection.orderBy('date', descending: true);
+  WalletSummary _summary(QuerySnapshot<Map<String, dynamic>> snapshot) =>
+      WalletSummary(
+        movements: List.unmodifiable(
+          snapshot.docs.map(
+            (d) => MovementFirestoreMapper.fromMap(d.id, d.data()),
+          ),
+        ),
+      );
+  @override
+  Stream<WalletSummary> watchSummary() => _ordered.snapshots().map(_summary);
+  @override
+  Future<WalletSummary> loadSummary() async => _summary(await _ordered.get());
+  @override
+  Future<WalletSummary> addMovement(Movement m) async {
+    await _collection.doc(m.id).set(MovementFirestoreMapper.toMap(m));
+    return loadSummary();
+  }
+
+  @override
+  Future<WalletSummary> updateMovement(Movement m) async {
+    await _collection.doc(m.id).update(MovementFirestoreMapper.toMap(m));
+    return loadSummary();
+  }
+
+  @override
+  Future<WalletSummary> removeMovement(String id) async {
+    await _collection.doc(id).delete();
+    return loadSummary();
+  }
+
+  @override
+  Future<WalletSummary> clearMovements() async {
+    final docs = (await _collection.get()).docs;
+    for (var start = 0; start < docs.length; start += 450) {
+      final batch = _collection.firestore.batch();
+      for (final doc in docs.skip(start).take(450)) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+    }
+    return loadSummary();
+  }
+}

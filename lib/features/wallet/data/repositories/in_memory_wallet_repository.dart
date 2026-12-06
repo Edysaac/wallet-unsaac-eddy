@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
@@ -12,6 +13,23 @@ class InMemoryWalletRepository implements WalletRepository {
     List<Movement>? movements,
   }) : _movements = List<Movement>.of(movements ?? _demoMovements);
 
+  final _changes = StreamController<WalletSummary>.broadcast();
+  @override
+  Stream<WalletSummary> watchSummary() => Stream.multi((listener) {
+    final subscription = _changes.stream.listen(
+      listener.add,
+      onDone: listener.close,
+    );
+    listener.add(_snapshot());
+    listener.onCancel = subscription.cancel;
+  });
+  Future<void> dispose() => _changes.close();
+  WalletSummary _publish() {
+    final summary = _snapshot();
+    if (!_changes.isClosed) _changes.add(summary);
+    return summary;
+  }
+
   final Duration latency;
   final List<Movement> _movements;
 
@@ -25,7 +43,7 @@ class InMemoryWalletRepository implements WalletRepository {
   Future<WalletSummary> addMovement(Movement movement) async {
     await _simulateNetwork();
     _movements.add(movement);
-    return _snapshot();
+    return _publish();
   }
 
   @override
@@ -36,21 +54,21 @@ class InMemoryWalletRepository implements WalletRepository {
       throw Exception('El movimiento que se intenta editar ya no existe.');
     }
     _movements[index] = movement;
-    return _snapshot();
+    return _publish();
   }
 
   @override
   Future<WalletSummary> removeMovement(String movementId) async {
     await _simulateNetwork();
     _movements.removeWhere((movement) => movement.id == movementId);
-    return _snapshot();
+    return _publish();
   }
 
   @override
   Future<WalletSummary> clearMovements() async {
     await _simulateNetwork();
     _movements.clear();
-    return _snapshot();
+    return _publish();
   }
 
   Future<void> _simulateNetwork() async {

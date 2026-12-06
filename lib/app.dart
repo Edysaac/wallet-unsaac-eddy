@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:wallet_unsaac/features/wallet/data/repositories/firestore_wallet_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
@@ -33,6 +35,8 @@ const _latencia = Duration(
 );
 
 class _FailOnceRepository implements WalletRepository {
+  @override
+  Stream<WalletSummary> watchSummary() => _delegate.watchSummary();
   final WalletRepository _delegate = InMemoryWalletRepository(
     latency: _latencia,
   );
@@ -238,6 +242,34 @@ class _RouterAppState extends State<_RouterApp> {
         darkTheme: AppTheme.dark(themeState.seedColor),
         themeMode: themeState.mode,
         routerConfig: _appRouter.router,
+        builder: (context, child) {
+          if (context.read<AuthRepository>() is! FirebaseAuthRepository ||
+              _simularError ||
+              _simularErrorAlta ||
+              context.findAncestorWidgetOfExactType<WalletApp>()?.repository !=
+                  null) {
+            return child!;
+          }
+          return BlocBuilder<AuthBloc, AuthState>(
+            buildWhen: (_, next) => next is! AuthLoading,
+            builder: (context, state) {
+              if (state is! AuthAuthenticated) return child!;
+              final uid = state.user.uid;
+              return RepositoryProvider<WalletRepository>(
+                key: ValueKey(uid),
+                create: (_) =>
+                    FirestoreWalletRepository(FirebaseFirestore.instance, uid),
+                child: BlocProvider(
+                  create: (context) => MovementsBloc(
+                    repository: context.read<WalletRepository>(),
+                    reactive: true,
+                  )..add(const MovementsStarted()),
+                  child: child!,
+                ),
+              );
+            },
+          );
+        },
       ),
     ),
   );

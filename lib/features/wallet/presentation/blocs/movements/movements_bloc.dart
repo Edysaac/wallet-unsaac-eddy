@@ -6,7 +6,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 
 /// Recibe intenciones, consulta el contrato y emite estados sin conocer widgets.
 class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
-  MovementsBloc({required this.repository}) : super(const MovementsInitial()) {
+  MovementsBloc({required this.repository, this.reactive = false})
+    : super(const MovementsInitial()) {
     on<MovementsStarted>(_onStarted);
     on<MovementAdded>(_onAdded);
     on<MovementUpdated>(_onUpdated);
@@ -16,6 +17,8 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   }
 
   final WalletRepository repository;
+  final bool reactive;
+  bool _watching = false;
 
   static const loadFailureMessage = 'No se pudieron cargar los movimientos.';
   static const addFailureMessage = 'No se pudo registrar el movimiento.';
@@ -30,6 +33,28 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     if (emit.isDone) return;
     final previousReady = _readyFrom(state);
     emit(const MovementsLoading());
+    if (reactive && !_watching) {
+      _watching = true;
+      try {
+        await emit.forEach<WalletSummary>(
+          repository.watchSummary(),
+          onData: (summary) {
+            final current = state;
+            return (current is MovementsReady
+                    ? current
+                    : previousReady ?? MovementsReady(summary))
+                .copyWith(summary: summary);
+          },
+          onError: (_, _) => MovementsFailure(
+            loadFailureMessage,
+            previousReady: _readyFrom(state) ?? previousReady,
+          ),
+        );
+      } finally {
+        _watching = false;
+      }
+      return;
+    }
     await _execute(
       emit,
       loadFailureMessage,

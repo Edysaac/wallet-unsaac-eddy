@@ -289,7 +289,7 @@ class _MovementsView extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Este es el resumen de tus finanzas en noviembre de 2026.',
+              'Este es el resumen de tus movimientos registrados.',
               style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
@@ -340,7 +340,7 @@ class _MovementsView extends StatelessWidget {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                'Datos de demostración · Wallet UNSAAC 1.0.0',
+                'Wallet UNSAAC',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
