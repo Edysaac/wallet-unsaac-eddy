@@ -2,6 +2,22 @@
 
 ## Taller S6: CRUD reactivo y estados de interfaz
 
+### Reto 2: búsqueda y filtro
+
+Rama `sesion-06-reto-2`. El TextField busca fragmentos del título o categoría
+sin distinguir mayúsculas y omite espacios en los extremos. Los ChoiceChip
+Todos/Ingresos/Egresos combinan el tipo con la búsqueda. Solo cambia la lista:
+los totales incluyen todos los movimientos activos, no solo las coincidencias.
+La consulta se conserva al guardar, recargar y reconstruir el campo al desplazar
+la lista. Sin coincidencias se muestra un mensaje; una billetera sin movimientos
+conserva su estado vacío y la acción Crear movimiento.
+
+El filtrado se realiza en memoria sobre el resumen recibido por watchSummary.
+No se agregan consultas Firestore ni índices compuestos para este reto.
+Tres pruebas nuevas cubren categoría/tipo/saldo, búsqueda de título y combinación
+en la interfaz, y búsqueda sobre una billetera vacía. Validación: 216 pruebas Flutter
+aprobadas y flutter analyze sin observaciones. Capturas del reto 2 pendientes.
+
 ### Reto 1: edición optimista y rollback
 
 Rama `sesion-06-reto-1`. La edición modifica la lista y el saldo inmediatamente,
@@ -31,7 +47,7 @@ Acceder con `estudiante@unsaac.edu.pe` / `wallet123`. Editar un movimiento:
 la primera actualización espera tres segundos y falla; la siguiente funciona.
 Capturar antes, edición temporal con Guardando y valor anterior restaurado con
 aviso de error. Para volver al modo normal detener y ejecutar sin el flag;
-hot reload no cambia los dart-defines. Capturas del reto pendientes.
+hot reload no cambia los dart-defines. Capturas del reto 1 confirmadas por el estudiante.
 
 La rama `sesion-06` parte del cierre de S5. Se conserva la auditoría de servidor,
 el aislamiento por UID y el borrado lógico. Los apartados de S5 que siguen

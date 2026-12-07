@@ -17,6 +17,8 @@ import 'balance_cubit_test.dart' show TestRepository;
 
 void main() {
   testWidgets('muestra carga, error y éxito al reintentar', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
     final prefs = ThemePreferences(await SharedPreferences.getInstance());
     final first = Completer<WalletSummary>();

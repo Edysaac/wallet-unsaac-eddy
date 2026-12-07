@@ -22,6 +22,10 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       (event, emit) => _serialize(() => _onCleared(event, emit)),
     );
     on<MovementsFilterChanged>(_onFilterChanged);
+    on<MovementsSearchChanged>((event, emit) {
+      final current = _readyFrom(state);
+      if (current != null) emit(current.copyWith(query: event.query));
+    });
   }
 
   final WalletRepository repository;

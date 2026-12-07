@@ -62,6 +62,22 @@ void main() {
     ),
   );
 
+  blocTest<MovementsBloc, MovementsState>(
+    'busca por categoría sin distinguir mayúsculas, combina tipo y conserva saldo',
+    build: buildBloc,
+    seed: () => ready.copyWith(filter: MovementFilter.income),
+    act: (bloc) => bloc.add(const MovementsSearchChanged('  eXtRa  ')),
+    expect: () => [
+      ready.copyWith(filter: MovementFilter.income, query: '  eXtRa  '),
+    ],
+    verify: (bloc) {
+      final state = bloc.state as MovementsReady;
+      expect(state.visibleMovements, [otherIncome]);
+      expect(state.summary.balance, 130);
+      expect(state.copyWith(isSaving: true).query, '  eXtRa  ');
+    },
+  );
+
   for (final (filter, visible) in [
     (MovementFilter.income, [income, otherIncome]),
     (MovementFilter.expense, [expense]),

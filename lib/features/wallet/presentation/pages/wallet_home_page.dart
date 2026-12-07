@@ -433,7 +433,7 @@ class _MovementsList extends StatelessWidget {
                 ),
               ),
               Text(
-                ready.filter == MovementFilter.all
+                ready.filter == MovementFilter.all && ready.query.trim().isEmpty
                     ? '${ready.summary.movements.length} registros'
                     : '${visible.length} de ${ready.summary.movements.length} registros',
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -443,6 +443,8 @@ class _MovementsList extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
+          _MovementSearch(query: ready.query),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             children: [
@@ -451,7 +453,7 @@ class _MovementsList extends StatelessWidget {
                 (MovementFilter.income, 'Ingresos'),
                 (MovementFilter.expense, 'Egresos'),
               ])
-                FilterChip(
+                ChoiceChip(
                   label: Text(label),
                   labelStyle: theme.textTheme.labelMedium?.copyWith(
                     fontSize: 12,
@@ -483,6 +485,7 @@ class _MovementsList extends StatelessWidget {
           if (visible.isEmpty) {
             return _EmptyMovements(
               filtered: !ready.summary.isEmpty,
+              searching: ready.query.trim().isNotEmpty,
               onCreate: onCreate,
             );
           }
@@ -578,10 +581,15 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _EmptyMovements extends StatelessWidget {
-  const _EmptyMovements({this.filtered = false, required this.onCreate});
+  const _EmptyMovements({
+    this.filtered = false,
+    this.searching = false,
+    required this.onCreate,
+  });
   final VoidCallback onCreate;
 
   final bool filtered;
+  final bool searching;
 
   @override
   Widget build(BuildContext context) {
@@ -598,7 +606,9 @@ class _EmptyMovements extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               filtered
-                  ? 'No hay movimientos de este tipo.'
+                  ? (searching
+                        ? 'No se encontraron movimientos.'
+                        : 'No hay movimientos de este tipo.')
                   : 'Todavía no registraste movimientos.',
             ),
             if (!filtered)
@@ -611,4 +621,34 @@ class _EmptyMovements extends StatelessWidget {
       ),
     );
   }
+}
+
+class _MovementSearch extends StatefulWidget {
+  const _MovementSearch({required this.query});
+  final String query;
+
+  @override
+  State<_MovementSearch> createState() => _MovementSearchState();
+}
+
+class _MovementSearchState extends State<_MovementSearch> {
+  late final _controller = TextEditingController(text: widget.query);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    key: const ValueKey('movement-search'),
+    controller: _controller,
+    decoration: const InputDecoration(
+      labelText: 'Buscar por título o categoría',
+      prefixIcon: Icon(Icons.search),
+    ),
+    onChanged: (query) =>
+        context.read<MovementsBloc>().add(MovementsSearchChanged(query)),
+  );
 }

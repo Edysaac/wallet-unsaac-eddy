@@ -27,6 +27,8 @@ class CountingRepository extends InMemoryWalletRepository {
 
 void main() {
   testWidgets('oculta y recupera importes sin recargar datos', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
     final prefs = ThemePreferences(await SharedPreferences.getInstance());
     final repository = CountingRepository();
