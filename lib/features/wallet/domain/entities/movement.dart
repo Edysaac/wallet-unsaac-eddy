@@ -16,6 +16,9 @@ class Movement extends Equatable {
     required this.type,
     required this.date,
     this.deletedAt,
+    this.createdAt,
+    this.updatedAt,
+    this.createdBy,
   });
 
   final String id;
@@ -25,6 +28,9 @@ class Movement extends Equatable {
   final MovementType type;
   final DateTime date;
   final DateTime? deletedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String? createdBy;
 
   bool get isIncome => type == MovementType.income;
 
@@ -46,6 +52,9 @@ class Movement extends Equatable {
     type: type ?? this.type,
     date: date ?? this.date,
     deletedAt: deletedAt ?? this.deletedAt,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    createdBy: createdBy,
   );
 
   @override
@@ -57,5 +66,8 @@ class Movement extends Equatable {
     type,
     date,
     deletedAt,
+    createdAt,
+    updatedAt,
+    createdBy,
   ];
 }

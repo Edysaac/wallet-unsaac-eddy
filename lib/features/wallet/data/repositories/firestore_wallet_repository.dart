@@ -6,8 +6,9 @@ import '../mappers/movement_firestore_mapper.dart';
 
 /// Una instancia por sesión: ninguna operación puede cambiar de colección al salir.
 class FirestoreWalletRepository implements WalletRepository {
-  FirestoreWalletRepository(FirebaseFirestore db, String uid)
+  FirestoreWalletRepository(FirebaseFirestore db, this.uid)
     : _collection = db.collection('users').doc(uid).collection('transactions');
+  final String uid;
   final CollectionReference<Map<String, dynamic>> _collection;
   Query<Map<String, dynamic>> get _ordered =>
       _collection.orderBy('date', descending: true);
@@ -33,7 +34,10 @@ class FirestoreWalletRepository implements WalletRepository {
     await _collection.firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(reference);
       if (snapshot.exists && snapshot.data()?['deletedAt'] == null) {
-        transaction.update(reference, {'deletedAt': Timestamp.now()});
+        transaction.update(
+          reference,
+          _auditedUpdate(snapshot.data()!, {'deletedAt': Timestamp.now()}),
+        );
       }
     });
     return loadSummary();
@@ -59,13 +63,34 @@ class FirestoreWalletRepository implements WalletRepository {
   Future<WalletSummary> loadSummary() async => _summary(await _ordered.get());
   @override
   Future<WalletSummary> addMovement(Movement m) async {
-    await _collection.doc(m.id).set(MovementFirestoreMapper.toMap(m));
+    final reference = _collection.doc(m.id);
+    await _collection.firestore.runTransaction((transaction) async {
+      if ((await transaction.get(reference)).exists) {
+        throw StateError('El identificador ya existe.');
+      }
+      transaction.set(reference, {
+        ...MovementFirestoreMapper.toMap(m),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'createdBy': uid,
+      });
+    });
     return loadSummary();
   }
 
   @override
   Future<WalletSummary> updateMovement(Movement m) async {
-    await _collection.doc(m.id).update(MovementFirestoreMapper.toMap(m));
+    final reference = _collection.doc(m.id);
+    await _collection.firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
+      if (!snapshot.exists) throw StateError('El movimiento no existe.');
+      final values = MovementFirestoreMapper.toMap(m)
+        ..remove('createdAt')
+        ..remove('updatedAt')
+        ..remove('createdBy')
+        ..remove('deletedAt');
+      transaction.update(reference, _auditedUpdate(snapshot.data()!, values));
+    });
     return loadSummary();
   }
 
@@ -74,17 +99,24 @@ class FirestoreWalletRepository implements WalletRepository {
     return softDelete(id);
   }
 
+  Map<String, dynamic> _auditedUpdate(
+    Map<String, dynamic> previous,
+    Map<String, dynamic> values,
+  ) => {
+    ...values,
+    'updatedAt': FieldValue.serverTimestamp(),
+    if (!previous.containsKey('createdAt'))
+      'createdAt': FieldValue.serverTimestamp(),
+    if (!previous.containsKey('createdBy')) 'createdBy': uid,
+  };
+
   @override
   Future<WalletSummary> clearMovements() async {
     final docs = (await _collection.get()).docs
         .where((d) => d.data()['deletedAt'] == null)
         .toList();
-    for (var start = 0; start < docs.length; start += 450) {
-      final batch = _collection.firestore.batch();
-      for (final doc in docs.skip(start).take(450)) {
-        batch.update(doc.reference, {'deletedAt': Timestamp.now()});
-      }
-      await batch.commit();
+    for (final doc in docs) {
+      await softDelete(doc.id);
     }
     return loadSummary();
   }

@@ -3,6 +3,9 @@ import '../../domain/entities/movement.dart';
 
 abstract final class MovementFirestoreMapper {
   static Map<String, dynamic> toMap(Movement m) => {
+    if (m.createdAt != null) 'createdAt': Timestamp.fromDate(m.createdAt!),
+    if (m.updatedAt != null) 'updatedAt': Timestamp.fromDate(m.updatedAt!),
+    if (m.createdBy != null) 'createdBy': m.createdBy,
     'title': m.title,
     'category': m.category,
     'amount': m.amount,
@@ -15,6 +18,13 @@ abstract final class MovementFirestoreMapper {
     final amount = data['amount'];
     return Movement(
       id: id,
+      createdAt: data['createdAt'] is Timestamp
+          ? (data['createdAt'] as Timestamp).toDate()
+          : null,
+      updatedAt: data['updatedAt'] is Timestamp
+          ? (data['updatedAt'] as Timestamp).toDate()
+          : null,
+      createdBy: data['createdBy'] is String ? data['createdBy'] : null,
       deletedAt: data['deletedAt'] is Timestamp
           ? (data['deletedAt'] as Timestamp).toDate()
           : null,

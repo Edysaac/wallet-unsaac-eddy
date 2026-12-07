@@ -2,6 +2,37 @@
 
 ## Taller: movimientos en Cloud Firestore
 
+### Reto 3: auditoría de escrituras
+
+Rama `sesion-05-reto-3`. Los documentos nuevos contienen `createdAt`,
+`updatedAt` (Timestamp del servidor) y `createdBy` (UID de la sesión).
+Al editar o aplicar borrado lógico, la transacción conserva creación y autor
+y actualiza `updatedAt`. La creación comprueba que el ID no exista antes de
+escribir, para evitar sobrescribir un documento anterior. El mapper conserva
+los campos de auditoría al convertir entidad y documento, incluyendo instantes
+UTC leídos en la zona local del dispositivo.
+
+Las reglas exigen `createdBy == request.auth.uid`, creación con
+`createdAt == request.time` y `updatedAt == request.time`. En actualizaciones,
+`createdAt` y `createdBy` deben conservar sus valores anteriores. Esto impide
+atribuir operaciones a otra cuenta o reescribir la fecha de creación desde
+un cliente, aunque se modifique la interfaz o se use directamente el SDK.
+Las reglas fueron compiladas y publicadas en el proyecto del curso.
+
+Compatibilidad: los registros de los retos anteriores se siguen leyendo sin
+inventar metadatos. En su primera modificación el dueño añade autor y marcas
+del servidor; esa creación marca el inicio de auditoría, no la fecha histórica
+original del documento. Desde entonces son inmutables. El modo local conserva
+los metadatos que reciba, pero no simula un servidor autenticado de Firebase.
+
+`test/movement_audit_test.dart`: tres pruebas de tipos y round-trip de los
+metadatos, conservación al copiar/editar y lectura de datos anteriores o
+timestamps pendientes. Suite final: 206 pruebas aprobadas. Capturas pendientes:
+documento nuevo con los tres campos y documento editado con el mismo createdAt
+y createdBy, pero updatedAt posterior. La comparación de reglas mediante el
+simulador queda pendiente; editar desde la consola de Datos usa privilegios
+administrativos y no sirve como prueba de rechazo de un cliente.
+
 ### Reto 2: borrado lógico
 
 Nota del entorno Android: se detectó inspección HTTPS de Avast. El emulador
