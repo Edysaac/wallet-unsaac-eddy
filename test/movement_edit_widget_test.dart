@@ -67,7 +67,7 @@ void main() {
       find.byType(TextFormField).first,
       'Cambio descartado',
     );
-    await tester.enterText(find.byType(TextFormField).last, '5');
+    await tester.enterText(find.byType(TextFormField).at(1), '5');
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(find.text('Cambio descartado'), findsNothing);
@@ -89,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.first, '   ');
-    await tester.enterText(fields.last, '-5');
+    await tester.enterText(fields.at(1), '-5');
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Ingresa un título.'), findsOneWidget);
@@ -99,7 +99,7 @@ void main() {
     );
     await tester.enterText(fields.first, 'Sueldo');
     for (final amount in ['', '0', 'NaN', 'Infinity', '10.999', '1e3']) {
-      await tester.enterText(fields.last, amount);
+      await tester.enterText(fields.at(1), amount);
       await tester.tap(find.text('Guardar'));
       await tester.pumpAndSettle();
       expect(find.text('Editar movimiento'), findsOneWidget);

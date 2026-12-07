@@ -1,3 +1,4 @@
+import 'helpers/movement_form_actions.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'helpers/fake_auth_repository.dart';
@@ -89,6 +90,7 @@ void main() {
       final repository = _ErrorRepository(failAdd: true);
       await _openApp(tester, repository);
       await tester.tap(find.text('Ingreso'));
+      await completeMovementForm(tester);
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text(MovementsBloc.addFailureMessage), findsOneWidget);
@@ -107,6 +109,7 @@ void main() {
       expect(bloc.state, isA<MovementsReady>());
       expect(find.text('7 registros'), findsOneWidget);
       await tester.tap(find.text('Ingreso'));
+      await completeMovementForm(tester);
       await tester.pumpAndSettle();
       expect(find.text('S/ 1,424.60'), findsOneWidget);
       expect(find.text('8 registros'), findsOneWidget);
@@ -125,6 +128,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Eliminar Sueldo de prácticas'));
+      await confirmMovementDelete(tester);
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text(MovementsBloc.removeFailureMessage), findsOneWidget);
@@ -198,6 +202,8 @@ class _FailingMutationsRepository extends InMemoryWalletRepository {
 }
 
 Future<void> _openApp(WidgetTester tester, _ErrorRepository repository) async {
+  await tester.binding.setSurfaceSize(const Size(800, 2400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(
     WalletApp(

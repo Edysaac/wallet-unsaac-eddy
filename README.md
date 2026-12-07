@@ -1,4 +1,43 @@
-# Wallet UNSAAC — Sesión 5
+# Wallet UNSAAC — Sesión 6
+
+## Taller S6: CRUD reactivo y estados de interfaz
+
+La rama `sesion-06` parte del cierre de S5. Se conserva la auditoría de servidor,
+el aislamiento por UID y el borrado lógico. Los apartados de S5 que siguen
+documentan las etapas anteriores. Base: 206 pruebas Flutter y 8 de reglas.
+
+- Ingreso/Egreso abren `MovementFormSheet` con `showModalBottomSheet`, sin crear
+  automáticamente movimientos de demostración. La misma hoja edita título,
+  monto, categoría, tipo y fecha, preservando ID y metadatos de auditoría.
+- El formulario devuelve Movement y no conoce Firebase ni el Bloc. Rechaza
+  título vacío, montos cero/negativos/no finitos y más de dos decimales; admite
+  coma decimal. Título y categoría respetan los límites de las reglas.
+- La pantalla despacha MovementAdded o MovementUpdated al guardar. Cancelar
+  no envía escrituras. Al eliminar se muestra título y confirmación: la acción
+  mueve a la papelera, no destruye físicamente el documento conservado desde S5.
+- BlocConsumer separa presentación y SnackBars; BlocSelector limita los cambios
+  del saldo y filtros. `ListView.builder` construye filas bajo demanda con claves
+  ValueKey por ID. Carga, vacío con Crear movimiento, datos y error/reintento
+  siguen siendo estados distinguibles. Se conserva el router al cambiar tema.
+- Firestore sigue consumiéndose mediante watchSummary y emit.forEach. Las
+  escrituras mantienen su validación de reglas y auditoría; no se reemplazan
+  por un set que sobrescriba createdAt o createdBy.
+
+Validación del taller: 210 pruebas Flutter (206 previas + tres de formulario
+y confirmación + una del ciclo CRUD reactivo) y 10 pruebas de reglas separadas
+(ocho previas más rechazo de monto negativo y de tipo desconocido).
+Las pruebas anteriores se adaptaron a la apertura del formulario y a la
+confirmación; los datos esperados se introducen explícitamente por los campos.
+
+```powershell
+flutter analyze --no-pub
+flutter test test/movement_form_test.dart test/movements_reactive_crud_test.dart --no-pub
+flutter test --no-pub
+```
+
+Pendiente de capturas S6: hoja vacía/validación, alta y lista, edición, confirmación
+de baja, cancelación y resultados de análisis/pruebas. Los tres retos S6
+(optimismo, búsqueda y restauración) se realizarán después de verificar el taller.
 
 ## Cierre de implementación S5
 

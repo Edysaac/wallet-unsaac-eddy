@@ -27,6 +27,12 @@ async function main() {
     await check('edición válida conserva creación y autor', () => assertSucceeds(updateDoc(reference, {
       title: 'Beca editada', updatedAt: serverTimestamp(),
     })));
+    await check('rechaza monto negativo sin alterar auditoría', () => assertFails(updateDoc(reference, {
+      amount: -1, updatedAt: serverTimestamp(),
+    })));
+    await check('rechaza tipo desconocido sin alterar auditoría', () => assertFails(updateDoc(reference, {
+      type: 'unknown', updatedAt: serverTimestamp(),
+    })));
     await check('rechaza falsificar createdBy con los demás campos válidos', () => assertFails(updateDoc(reference, {
       createdBy: 'other', updatedAt: serverTimestamp(),
     })));
@@ -52,7 +58,7 @@ async function main() {
     await check('migra auditoría de documento antiguo mediante su dueño', () => assertSucceeds(updateDoc(legacy, {
       createdBy: 'owner', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     })));
-    console.log(`RESULTADO: ${passed}/8 pruebas de reglas aprobadas (emulador local).`);
+    console.log(`RESULTADO: ${passed}/10 pruebas de reglas aprobadas (emulador local).`);
   } finally {
     await environment.cleanup();
   }

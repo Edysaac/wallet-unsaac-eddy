@@ -1,3 +1,4 @@
+import 'helpers/movement_form_actions.dart';
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -94,7 +95,8 @@ void main() {
     (tester) async {
       final repository = _ControlledAddRepository();
       await _openApp(tester, repository);
-      await tester.tap(find.text('Ingreso'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Ingreso'));
+      await completeMovementForm(tester);
       await tester.pump();
       expect(find.text('Guardando…'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -106,7 +108,7 @@ void main() {
       final expense = find.widgetWithText(OutlinedButton, 'Egreso');
       expect(tester.widget<FilledButton>(income).onPressed, isNull);
       expect(tester.widget<OutlinedButton>(expense).onPressed, isNull);
-      await tester.tap(find.text('Ingreso'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Ingreso'));
       await tester.pump();
       expect(repository.calls, 1);
       repository.completion.complete();
@@ -124,7 +126,8 @@ void main() {
   ) async {
     final repository = _ControlledAddRepository();
     await _openApp(tester, repository);
-    await tester.tap(find.text('Ingreso'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Ingreso'));
+    await completeMovementForm(tester);
     await tester.pump();
     expect(find.text('Guardando…'), findsOneWidget);
     repository.completion.completeError(Exception('No disponible'));
@@ -162,6 +165,8 @@ Future<void> _openApp(
   WidgetTester tester,
   _ControlledAddRepository repository,
 ) async {
+  await tester.binding.setSurfaceSize(const Size(800, 2400));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
   final prefs = ThemePreferences(await SharedPreferences.getInstance());
   await tester.pumpWidget(

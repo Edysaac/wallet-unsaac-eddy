@@ -1,3 +1,4 @@
+import 'helpers/movement_form_actions.dart';
 import 'package:flutter/material.dart';
 import 'helpers/fake_auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,11 +58,13 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Ingresos'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Egreso'));
+      await completeMovementForm(tester, expense: true);
       await tester.pumpAndSettle();
       expect(find.text('3 de 8 registros'), findsOneWidget);
       expect(find.text('S/ 1,249.10'), findsOneWidget);
       expect(find.text('Egreso de demostración'), findsNothing);
       await tester.tap(find.text('Ingreso'));
+      await completeMovementForm(tester);
       await tester.pumpAndSettle();
       expect(find.text('4 de 9 registros'), findsOneWidget);
       expect(find.text('S/ 1,399.10'), findsOneWidget);
@@ -114,6 +117,8 @@ Future<void> _openApp(
   InMemoryWalletRepository? repository,
 }) async {
   await tester.binding.setSurfaceSize(const Size(800, 1000));
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.binding.setSurfaceSize(const Size(800, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(

@@ -4,6 +4,7 @@ import '../widgets/month_summary_dialog.dart';
 import '../widgets/trash_dialog.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
@@ -23,7 +24,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_selector.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement_dialog.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_form_sheet.dart';
 
 /// La pantalla traduce estados y envía eventos; los totales viven en el dominio.
 class WalletHomePage extends StatelessWidget {
@@ -114,7 +115,12 @@ class WalletHomePage extends StatelessWidget {
         ? name
         : user?.email ?? '';
 
-    return BlocListener<MovementsBloc, MovementsState>(
+    return BlocConsumer<MovementsBloc, MovementsState>(
+      buildWhen: (previous, current) =>
+          previous is! MovementsReady ||
+          current is! MovementsReady ||
+          previous.summary != current.summary ||
+          previous.isSaving != current.isSaving,
       listenWhen: (previous, current) =>
           current is MovementsFailure && previous != current,
       listener: (context, state) {
@@ -132,7 +138,7 @@ class WalletHomePage extends StatelessWidget {
             ),
           );
       },
-      child: Scaffold(
+      builder: (context, _) => Scaffold(
         appBar: AppBar(
           titleSpacing: 20,
           title: Row(
@@ -275,26 +281,26 @@ class _MovementsView extends StatelessWidget {
   final bool isSaving;
 
   Future<void> _editMovement(BuildContext context, Movement movement) async {
-    final edited = await showDialog<Movement>(
+    final edited = await showModalBottomSheet<Movement>(
       context: context,
-      builder: (_) => EditMovementDialog(movement: movement),
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (_) => MovementFormSheet(movement: movement),
     );
     if (!context.mounted || edited == null) return;
     context.read<MovementsBloc>().add(MovementUpdated(edited));
   }
 
-  void _addDemoMovement(BuildContext context, MovementType type) {
-    final now = DateTime.now();
-    final isIncome = type == MovementType.income;
-    final movement = Movement(
-      id: 'tx-${now.microsecondsSinceEpoch}',
-      title: isIncome ? 'Ingreso de demostración' : 'Egreso de demostración',
-      category: isIncome ? 'Ingreso extra' : 'Alimentación',
-      amount: isIncome ? 150 : 25.50,
-      type: type,
-      date: now,
+  Future<void> _addMovement(BuildContext context, MovementType type) async {
+    final movement = await showModalBottomSheet<Movement>(
+      context: context,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (_) => MovementFormSheet(initialType: type),
     );
-    context.read<MovementsBloc>().add(MovementAdded(movement));
+    if (context.mounted && movement != null) {
+      context.read<MovementsBloc>().add(MovementAdded(movement));
+    }
   }
 
   @override
@@ -310,76 +316,74 @@ class _MovementsView extends StatelessWidget {
           bloc.add(const MovementsStarted());
           await completed;
         },
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
-            Text(
-              'Hola, estudiante UNSAAC',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Este es el resumen de tus movimientos registrados.',
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
-            BalanceCard(
-              summary: summary,
-              hideBalance: privacy.hidden,
-              onTogglePrivacy: context.read<PrivacyCubit>().toggle,
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    onPressed: isSaving
-                        ? null
-                        : () => _addDemoMovement(context, MovementType.income),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Ingreso'),
-                  ),
+        child: _MovementsList(
+          hideAmounts: privacy.hidden,
+          onCreate: () => _addMovement(context, MovementType.income),
+          onEdit: (movement) => _editMovement(context, movement),
+          footer: FirebaseStatusCard(status: firebaseStatus),
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Hola, estudiante UNSAAC',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: isSaving
-                        ? null
-                        : () => _addDemoMovement(context, MovementType.expense),
-                    icon: const Icon(Icons.remove_rounded),
-                    label: const Text('Egreso'),
-                  ),
-                ),
-              ],
-            ),
-            if (isSaving) ...[
-              const SizedBox(height: 12),
-              const LinearProgressIndicator(
-                semanticsLabel: 'Guardando movimiento',
               ),
               const SizedBox(height: 4),
-              const Text('Guardando…'),
-            ],
-            const SizedBox(height: 28),
-            _MovementsList(
-              hideAmounts: privacy.hidden,
-              onEdit: (movement) => _editMovement(context, movement),
-            ),
-            const SizedBox(height: 12),
-            FirebaseStatusCard(status: firebaseStatus),
-            const SizedBox(height: 16),
-            Center(
-              child: Text(
-                'Wallet UNSAAC',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              Text(
+                'Este es el resumen de tus movimientos registrados.',
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 20),
+              BlocSelector<MovementsBloc, MovementsState, WalletSummary>(
+                selector: (state) => switch (state) {
+                  MovementsReady(:final summary) => summary,
+                  MovementsFailure(:final previousReady) =>
+                    previousReady?.summary ?? summary,
+                  _ => summary,
+                },
+                builder: (context, selected) => BalanceCard(
+                  summary: selected,
+                  hideBalance: privacy.hidden,
+                  onTogglePrivacy: context.read<PrivacyCubit>().toggle,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: isSaving
+                          ? null
+                          : () => _addMovement(context, MovementType.income),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Ingreso'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: isSaving
+                          ? null
+                          : () => _addMovement(context, MovementType.expense),
+                      icon: const Icon(Icons.remove_rounded),
+                      label: const Text('Egreso'),
+                    ),
+                  ),
+                ],
+              ),
+              if (isSaving) ...[
+                const SizedBox(height: 12),
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Guardando movimiento',
+                ),
+                const SizedBox(height: 4),
+                const Text('Guardando…'),
+              ],
+              const SizedBox(height: 28),
+            ],
+          ),
         ),
       ),
     );
@@ -387,7 +391,17 @@ class _MovementsView extends StatelessWidget {
 }
 
 class _MovementsList extends StatelessWidget {
-  const _MovementsList({required this.hideAmounts, required this.onEdit});
+  const _MovementsList({
+    required this.hideAmounts,
+    required this.onEdit,
+    required this.header,
+    required this.footer,
+    required this.onCreate,
+  });
+
+  final Widget header;
+  final Widget footer;
+  final VoidCallback onCreate;
 
   final bool hideAmounts;
   final ValueChanged<Movement> onEdit;
@@ -405,7 +419,7 @@ class _MovementsList extends StatelessWidget {
       if (ready == null) return const SizedBox.shrink();
       final theme = Theme.of(context);
       final visible = ready.visibleMovements;
-      return Column(
+      final controls = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -453,26 +467,66 @@ class _MovementsList extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          if (visible.isEmpty)
-            _EmptyMovements(filtered: !ready.summary.isEmpty)
-          else
-            for (final movement in visible) ...[
-              MovementTile(
-                key: ValueKey(movement.id),
-                movement: movement,
-                onTap: () => context.pushNamed(
-                  AppRoutes.movementName,
-                  pathParameters: {'id': movement.id},
-                ),
-                hideAmount: hideAmounts,
-                onEdit: () => onEdit(movement),
-                onDelete: () => context.read<MovementsBloc>().add(
-                  MovementRemoved(movement.id),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
         ],
+      );
+      return ListView.builder(
+        scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        itemCount: 3 + (visible.isEmpty ? 1 : visible.length),
+        itemBuilder: (context, index) {
+          if (index == 0) return header;
+          if (index == 1) return controls;
+          if (index == 2 + (visible.isEmpty ? 1 : visible.length)) {
+            return footer;
+          }
+          if (visible.isEmpty) {
+            return _EmptyMovements(
+              filtered: !ready.summary.isEmpty,
+              onCreate: onCreate,
+            );
+          }
+          final movement = visible[index - 2];
+          return Padding(
+            key: ValueKey(movement.id),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: MovementTile(
+              movement: movement,
+              hideAmount: hideAmounts,
+              onTap: () => context.pushNamed(
+                AppRoutes.movementName,
+                pathParameters: {'id': movement.id},
+              ),
+              onEdit: () => onEdit(movement),
+              onDelete: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('¿Eliminar movimiento?'),
+                    content: Text(
+                      'Se moverá “${movement.title}” a la papelera.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Eliminar'),
+                      ),
+                    ],
+                  ),
+                );
+                if (context.mounted && confirmed == true) {
+                  context.read<MovementsBloc>().add(
+                    MovementRemoved(movement.id),
+                  );
+                }
+              },
+            ),
+          );
+        },
       );
     },
   );
@@ -520,7 +574,8 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _EmptyMovements extends StatelessWidget {
-  const _EmptyMovements({this.filtered = false});
+  const _EmptyMovements({this.filtered = false, required this.onCreate});
+  final VoidCallback onCreate;
 
   final bool filtered;
 
@@ -542,6 +597,11 @@ class _EmptyMovements extends StatelessWidget {
                   ? 'No hay movimientos de este tipo.'
                   : 'Todavía no registraste movimientos.',
             ),
+            if (!filtered)
+              TextButton(
+                onPressed: onCreate,
+                child: const Text('Crear movimiento'),
+              ),
           ],
         ),
       ),
