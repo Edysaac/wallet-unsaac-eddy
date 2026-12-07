@@ -2,6 +2,37 @@
 
 ## Taller S6: CRUD reactivo y estados de interfaz
 
+### Reto 1: edición optimista y rollback
+
+Rama `sesion-06-reto-1`. La edición modifica la lista y el saldo inmediatamente,
+antes de completar la escritura. `isSaving` mantiene el indicador Guardando y
+bloquea nuevas acciones de fila desde la interfaz. Las escrituras se procesan
+en orden. Al confirmar el repositorio, se retira el indicador; ante un fallo,
+se emite Failure con el último resumen confirmado, sin dejar el valor ficticio.
+Los cambios de otros movimientos recibidos por el stream se conservan durante
+el rollback, y los filtros seleccionados se mantienen. Una edición sin cambios
+no produce escrituras ni estados redundantes.
+
+Firestore escucha cambios de metadatos y excluye snapshots con escrituras
+pendientes: un cambio del caché local no se toma por una confirmación del servidor.
+El optimismo se aplica a la edición; el alta conserva su flujo de guardado del
+taller. Tres pruebas específicas cubren rollback, confirmación y cambio externo
+durante una edición fallida. Suite completa: 213 pruebas Flutter aprobadas.
+Las capturas del taller y su verificación fueron confirmadas por el estudiante.
+
+Demostración reproducible para capturas:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=SIMULAR_ERROR_EDICION=true
+```
+
+Este flag fuerza autenticación y repositorio **locales**, sin escribir en Firebase.
+Acceder con `estudiante@unsaac.edu.pe` / `wallet123`. Editar un movimiento:
+la primera actualización espera tres segundos y falla; la siguiente funciona.
+Capturar antes, edición temporal con Guardando y valor anterior restaurado con
+aviso de error. Para volver al modo normal detener y ejecutar sin el flag;
+hot reload no cambia los dart-defines. Capturas del reto pendientes.
+
 La rama `sesion-06` parte del cierre de S5. Se conserva la auditoría de servidor,
 el aislamiento por UID y el borrado lógico. Los apartados de S5 que siguen
 documentan las etapas anteriores. Base: 206 pruebas Flutter y 8 de reglas.

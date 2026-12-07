@@ -123,8 +123,8 @@ void main() {
         expense.copyWith(title: 'Pasajes corregidos', amount: 35),
       ),
     ),
-    expect: () => [
-      MovementsReady(
+    expect: () {
+      final edited = MovementsReady(
         WalletSummary(
           movements: [
             income,
@@ -132,8 +132,9 @@ void main() {
             last,
           ],
         ),
-      ),
-    ],
+      );
+      return [edited.copyWith(isSaving: true), edited];
+    },
     verify: (bloc) {
       final summary = (bloc.state as MovementsReady).summary;
       expect(summary.balance, 55);

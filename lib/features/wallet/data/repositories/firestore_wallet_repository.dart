@@ -23,8 +23,10 @@ class FirestoreWalletRepository implements WalletRepository {
     ),
   );
   @override
-  Stream<WalletSummary> watchSummary() =>
-      _ordered.snapshots().map((snapshot) => _summary(snapshot));
+  Stream<WalletSummary> watchSummary() => _ordered
+      .snapshots(includeMetadataChanges: true)
+      .where((snapshot) => !snapshot.metadata.hasPendingWrites)
+      .map((snapshot) => _summary(snapshot));
   @override
   Stream<WalletSummary> watchDeleted() =>
       _ordered.snapshots().map((snapshot) => _summary(snapshot, deleted: true));

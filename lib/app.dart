@@ -26,6 +26,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 // Activado únicamente con --dart-define=SIMULAR_ERROR=true para la demostración.
 const _simularError = bool.fromEnvironment('SIMULAR_ERROR');
 const _simularErrorAlta = bool.fromEnvironment('SIMULAR_ERROR_ALTA');
+const _simulateUpdateError = bool.fromEnvironment('SIMULAR_ERROR_EDICION');
 const _localAuth = bool.fromEnvironment('AUTH_LOCAL');
 const _simulateExpiration = bool.fromEnvironment('SIMULAR_EXPIRACION');
 const _simulateLogoutError = bool.fromEnvironment('SIMULAR_ERROR_CIERRE');
@@ -71,8 +72,16 @@ class _FailOnceRepository implements WalletRepository {
   bool _addFailed = false;
 
   @override
-  Future<WalletSummary> updateMovement(Movement movement) =>
-      _delegate.updateMovement(movement);
+  Future<WalletSummary> updateMovement(Movement movement) async {
+    if (_simulateUpdateError && !_updateFailed) {
+      _updateFailed = true;
+      await Future<void>.delayed(const Duration(seconds: 3));
+      throw Exception('Fallo de edición simulado');
+    }
+    return _delegate.updateMovement(movement);
+  }
+
+  bool _updateFailed = false;
 
   @override
   Future<WalletSummary> removeMovement(String movementId) =>
@@ -116,7 +125,8 @@ class WalletApp extends StatelessWidget {
               (firebaseStatus.isReady &&
                       !_localAuth &&
                       !_simulateExpiration &&
-                      !_simulateLogoutError
+                      !_simulateLogoutError &&
+                      !_simulateUpdateError
                   ? FirebaseAuthRepository()
                   : InMemoryAuthRepository(
                       sessionDuration: _simulateExpiration
@@ -134,7 +144,7 @@ class WalletApp extends StatelessWidget {
         RepositoryProvider<WalletRepository>(
           create: (_) =>
               repository ??
-              ((_simularError || _simularErrorAlta)
+              ((_simularError || _simularErrorAlta || _simulateUpdateError)
                   ? _FailOnceRepository()
                   : InMemoryWalletRepository(latency: _latencia)),
         ),
@@ -253,6 +263,7 @@ class _RouterAppState extends State<_RouterApp> {
           if (context.read<AuthRepository>() is! FirebaseAuthRepository ||
               _simularError ||
               _simularErrorAlta ||
+              _simulateUpdateError ||
               context.findAncestorWidgetOfExactType<WalletApp>()?.repository !=
                   null) {
             return child!;

@@ -15,8 +15,8 @@ class MovementTile extends StatelessWidget {
 
   final Movement movement;
   final bool hideAmount;
-  final VoidCallback onDelete;
-  final VoidCallback onEdit;
+  final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
   final VoidCallback? onTap;
 
   static const Color _incomeLight = Color(0xFF2E7D32);

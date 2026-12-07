@@ -497,33 +497,37 @@ class _MovementsList extends StatelessWidget {
                 AppRoutes.movementName,
                 pathParameters: {'id': movement.id},
               ),
-              onEdit: () => onEdit(movement),
-              onDelete: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: const Text('¿Eliminar movimiento?'),
-                    content: Text(
-                      'Se moverá “${movement.title}” a la papelera.',
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext, false),
-                        child: const Text('Cancelar'),
-                      ),
-                      FilledButton(
-                        onPressed: () => Navigator.pop(dialogContext, true),
-                        child: const Text('Eliminar'),
-                      ),
-                    ],
-                  ),
-                );
-                if (context.mounted && confirmed == true) {
-                  context.read<MovementsBloc>().add(
-                    MovementRemoved(movement.id),
-                  );
-                }
-              },
+              onEdit: ready.isSaving ? null : () => onEdit(movement),
+              onDelete: ready.isSaving
+                  ? null
+                  : () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (dialogContext) => AlertDialog(
+                          title: const Text('¿Eliminar movimiento?'),
+                          content: Text(
+                            'Se moverá “${movement.title}” a la papelera.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
+                              child: const Text('Cancelar'),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, true),
+                              child: const Text('Eliminar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (context.mounted && confirmed == true) {
+                        context.read<MovementsBloc>().add(
+                          MovementRemoved(movement.id),
+                        );
+                      }
+                    },
             ),
           );
         },

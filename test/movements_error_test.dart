@@ -50,7 +50,14 @@ void main() {
       build: () => MovementsBloc(repository: _FailingMutationsRepository()),
       seed: () => ready,
       act: (bloc) => bloc.add(event),
-      expect: () => [MovementsFailure(message, previousReady: ready)],
+      expect: () => [
+        if (event is MovementUpdated)
+          ready.copyWith(
+            summary: WalletSummary(movements: [event.movement]),
+            isSaving: true,
+          ),
+        MovementsFailure(message, previousReady: ready),
+      ],
     );
   }
 
