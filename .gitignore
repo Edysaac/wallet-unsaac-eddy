@@ -57,6 +57,7 @@ android/key.properties
 
 # Workstation-specific debug trust anchors and manifest (not release).
 android/app/src/localDebug/
+test/firestore_rules/node_modules/
 
 # Nota: lib/firebase_options.dart NO se ignora porque el curso parte de una
 # plantilla con marcadores de posición. En un proyecto real, evalúa si tus

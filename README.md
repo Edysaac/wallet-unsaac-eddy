@@ -1,5 +1,39 @@
 # Wallet UNSAAC — Sesión 5
 
+## Cierre de implementación S5
+
+Taller y tres retos integrados en `sesion-05`. Resultado: **206 pruebas Flutter**
+y **8 pruebas de reglas** en Firestore Emulator, por separado; analyze sin
+observaciones y APK debug compilado e instalado. El estudiante confirmó las
+capturas de cada etapa. Las reglas de auditoría se publicaron en la base del
+curso; la suite de seguridad corre en `demo-wallet-audit`, sin tocar datos reales.
+
+| Rama / etapa | Commit de implementación |
+|---|---|
+| Taller Firestore | `c1ce10b` |
+| Verificación del taller | `03b2739` |
+| `sesion-05-reto-1`: consulta mensual | `02dafef` |
+| `sesion-05-reto-2`: papelera | `57056a6` |
+| Corrección TLS debug local | `328cb33` |
+| `sesion-05-reto-3`: auditoría | `fe31715` |
+
+Las ramas se conservan. Las pruebas de reglas y este cierre están en commits
+posteriores. La sesión 5 todavía no se ha publicado en GitHub.
+
+Para repetir la prueba de seguridad, con Node, Firebase CLI y Java 21 o superior:
+
+```powershell
+npm install --prefix test/firestore_rules
+firebase emulators:exec --only firestore --project demo-wallet-audit "npm --prefix test/firestore_rules test"
+```
+
+El runner carga el archivo local `firestore.rules`. Comprueba creación y edición
+válidas, rechazo de falsificación de createdBy, inmutabilidad de createdAt,
+updatedAt del servidor, aislamiento, borrado lógico y migración de documento
+anterior. Los mensajes PERMISSION_DENIED de los casos negativos son esperados;
+el resultado final debe indicar **8/8 pruebas de reglas aprobadas**. Las ocho
+pruebas no forman parte de las 206 que informa `flutter test`.
+
 ## Taller: movimientos en Cloud Firestore
 
 ### Reto 3: auditoría de escrituras
@@ -29,8 +63,9 @@ los metadatos que reciba, pero no simula un servidor autenticado de Firebase.
 metadatos, conservación al copiar/editar y lectura de datos anteriores o
 timestamps pendientes. Suite final: 206 pruebas aprobadas. Capturas pendientes:
 documento nuevo con los tres campos y documento editado con el mismo createdAt
-y createdBy, pero updatedAt posterior. La comparación de reglas mediante el
-simulador queda pendiente; editar desde la consola de Datos usa privilegios
+y createdBy, pero updatedAt posterior: capturas confirmadas por el estudiante.
+La comparación de reglas fue completada mediante ocho pruebas automatizadas
+en Firestore Emulator; editar desde la consola de Datos usa privilegios
 administrativos y no sirve como prueba de rechazo de un cliente.
 
 ### Reto 2: borrado lógico
