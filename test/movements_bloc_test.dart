@@ -122,6 +122,10 @@ void main() {
 
 class _FailingRepository implements WalletRepository {
   @override
+  Future<WalletSummary> restoreMovement(String id) async =>
+      throw Exception('error');
+
+  @override
   Stream<WalletSummary> watchSummary() => Stream.error(Exception());
   @override
   Stream<WalletSummary> watchDeleted() => Stream.error(Exception());

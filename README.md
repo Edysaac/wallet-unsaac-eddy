@@ -2,6 +2,32 @@
 
 ## Taller S6: CRUD reactivo y estados de interfaz
 
+### Reto 3: papelera y restauración
+
+Rama `sesion-06-reto-3`. Opciones del historial > Papelera abre una pantalla
+independiente con stream, carga, vacío y error con reintento. Cada fila muestra
+su ID y permite Restaurar. Durante la escritura se bloquean acciones repetidas;
+un fallo conserva el registro y muestra un mensaje sin confirmar una restauración falsa.
+
+restoreMovement está en el contrato y en los repositorios. En memoria elimina
+la marca deletedAt mediante copia inmutable; en Firestore una transacción cambia
+deletedAt a null y updatedAt al tiempo del servidor. No crea otro documento:
+conserva ID, datos, createdBy y createdAt. Repetir una restauración es idempotente;
+un ID inexistente falla. Los streams reconstruyen papelera y activos y se
+actualiza el saldo. El modo local también recarga el Bloc al confirmar.
+
+Verificación: flutter analyze sin observaciones, 219 pruebas Flutter aprobadas
+y 12/12 pruebas de reglas en emulador local. Tres pruebas nuevas cubren el ciclo
+eliminar/restaurar, saldo e ID, reconstrucción y reapertura de la pantalla, y
+fallo sin perder el registro. Las reglas prueban restauración del propietario
+con auditoría preservada y rechazo de otro usuario. No se modificaron las reglas
+publicadas ni se requieren nuevos índices. Capturas del reto 3 pendientes.
+
+Evidencias sugeridas: movimiento activo con su ID, eliminación confirmada,
+papelera con ese mismo ID, Restaurar, papelera vacía (si era el único eliminado),
+movimiento de nuevo en activos con saldo recuperado y documento Firestore
+con deletedAt null e ID sin cambios.
+
 ### Reto 2: búsqueda y filtro
 
 Rama `sesion-06-reto-2`. El TextField busca fragmentos del título o categoría
@@ -16,7 +42,7 @@ El filtrado se realiza en memoria sobre el resumen recibido por watchSummary.
 No se agregan consultas Firestore ni índices compuestos para este reto.
 Tres pruebas nuevas cubren categoría/tipo/saldo, búsqueda de título y combinación
 en la interfaz, y búsqueda sobre una billetera vacía. Validación: 216 pruebas Flutter
-aprobadas y flutter analyze sin observaciones. Capturas del reto 2 pendientes.
+aprobadas y flutter analyze sin observaciones. Capturas del reto 2 confirmadas por el estudiante.
 
 ### Reto 1: edición optimista y rollback
 

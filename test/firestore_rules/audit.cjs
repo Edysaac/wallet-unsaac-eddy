@@ -51,6 +51,17 @@ async function main() {
         throw new Error('La auditoría cambió o el documento se perdió');
       }
     });
+    await check('rechaza restaurar el movimiento de otro usuario', () => assertFails(updateDoc(doc(otherDb, reference.path), {
+      deletedAt: null, updatedAt: serverTimestamp(),
+    })));
+    await check('restaurar conserva ID, creacion y autor', async () => {
+      const before = (await getDoc(reference)).data();
+      await assertSucceeds(updateDoc(reference, { deletedAt: null, updatedAt: serverTimestamp() }));
+      const after = (await getDoc(reference)).data();
+      if (after.deletedAt !== null || after.createdBy !== before.createdBy || !after.createdAt.isEqual(before.createdAt)) {
+        throw new Error('La restauracion no preserva la auditoria');
+      }
+    });
     const legacy = doc(ownerDb, 'users/owner/transactions/legacy');
     await environment.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), legacy.path), base);
@@ -58,7 +69,7 @@ async function main() {
     await check('migra auditoría de documento antiguo mediante su dueño', () => assertSucceeds(updateDoc(legacy, {
       createdBy: 'owner', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     })));
-    console.log(`RESULTADO: ${passed}/10 pruebas de reglas aprobadas (emulador local).`);
+    console.log(`RESULTADO: ${passed}/12 pruebas de reglas aprobadas (emulador local).`);
   } finally {
     await environment.cleanup();
   }

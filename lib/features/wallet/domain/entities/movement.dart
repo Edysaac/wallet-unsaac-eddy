@@ -44,6 +44,7 @@ class Movement extends Equatable {
     MovementType? type,
     DateTime? date,
     DateTime? deletedAt,
+    bool restore = false,
   }) => Movement(
     id: id,
     title: title ?? this.title,
@@ -51,7 +52,7 @@ class Movement extends Equatable {
     amount: amount ?? this.amount,
     type: type ?? this.type,
     date: date ?? this.date,
-    deletedAt: deletedAt ?? this.deletedAt,
+    deletedAt: restore ? null : deletedAt ?? this.deletedAt,
     createdAt: createdAt,
     updatedAt: updatedAt,
     createdBy: createdBy,

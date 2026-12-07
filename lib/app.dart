@@ -41,6 +41,9 @@ class _FailOnceRepository implements WalletRepository {
   @override
   Stream<WalletSummary> watchDeleted() => _delegate.watchDeleted();
   @override
+  Future<WalletSummary> restoreMovement(String id) =>
+      _delegate.restoreMovement(id);
+  @override
   Future<WalletSummary> softDelete(String id) => _delegate.softDelete(id);
   @override
   Stream<WalletSummary> watchMonth(DateTime month) =>

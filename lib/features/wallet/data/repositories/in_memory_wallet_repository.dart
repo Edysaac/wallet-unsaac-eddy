@@ -47,6 +47,15 @@ class InMemoryWalletRepository implements WalletRepository {
     return _publish();
   }
 
+  @override
+  Future<WalletSummary> restoreMovement(String id) async {
+    await _simulateNetwork();
+    final index = _movements.indexWhere((movement) => movement.id == id);
+    if (index == -1) throw StateError('El movimiento no existe.');
+    _movements[index] = _movements[index].copyWith(restore: true);
+    return _publish();
+  }
+
   Future<void> dispose() => _changes.close();
   @override
   Stream<WalletSummary> watchMonth(DateTime month) {

@@ -46,6 +46,22 @@ class FirestoreWalletRepository implements WalletRepository {
   }
 
   @override
+  Future<WalletSummary> restoreMovement(String id) async {
+    final reference = _collection.doc(id);
+    await _collection.firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
+      if (!snapshot.exists) throw StateError('El movimiento no existe.');
+      if (snapshot.data()?['deletedAt'] != null) {
+        transaction.update(
+          reference,
+          _auditedUpdate(snapshot.data()!, {'deletedAt': null}),
+        );
+      }
+    });
+    return loadSummary();
+  }
+
+  @override
   Stream<WalletSummary> watchMonth(DateTime month) {
     final start = month.isUtc
         ? DateTime.utc(month.year, month.month)

@@ -9,6 +9,7 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 abstract interface class WalletRepository {
   Stream<WalletSummary> watchSummary();
   Stream<WalletSummary> watchDeleted();
+  Future<WalletSummary> restoreMovement(String movementId);
   Future<WalletSummary> softDelete(String movementId);
 
   /// Inicio del mes incluido; inicio del siguiente mes excluido.

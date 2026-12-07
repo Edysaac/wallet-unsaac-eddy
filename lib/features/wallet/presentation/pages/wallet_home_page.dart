@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../widgets/month_summary_dialog.dart';
-import '../widgets/trash_dialog.dart';
+import 'trash_page.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
@@ -208,10 +208,14 @@ class WalletHomePage extends StatelessWidget {
             PopupMenuButton<String>(
               tooltip: 'Opciones del historial',
               onSelected: (value) => switch (value) {
-                'trash' => showDialog<void>(
-                  context: context,
-                  builder: (_) => TrashDialog(
-                    summaries: context.read<WalletRepository>().watchDeleted(),
+                'trash' => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => TrashPage(
+                      repository: context.read<WalletRepository>(),
+                      onRestored: () => context.read<MovementsBloc>().add(
+                        const MovementsStarted(),
+                      ),
+                    ),
                   ),
                 ),
                 'month' => _showMonth(context),
