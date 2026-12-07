@@ -21,7 +21,7 @@ y 12/12 pruebas de reglas en emulador local. Tres pruebas nuevas cubren el ciclo
 eliminar/restaurar, saldo e ID, reconstrucción y reapertura de la pantalla, y
 fallo sin perder el registro. Las reglas prueban restauración del propietario
 con auditoría preservada y rechazo de otro usuario. No se modificaron las reglas
-publicadas ni se requieren nuevos índices. Capturas del reto 3 pendientes.
+publicadas ni se requieren nuevos índices. Capturas del reto 3 confirmadas por el estudiante.
 
 Evidencias sugeridas: movimiento activo con su ID, eliminación confirmada,
 papelera con ese mismo ID, Restaurar, papelera vacía (si era el único eliminado),
@@ -108,9 +108,12 @@ flutter test test/movement_form_test.dart test/movements_reactive_crud_test.dart
 flutter test --no-pub
 ```
 
-Pendiente de capturas S6: hoja vacía/validación, alta y lista, edición, confirmación
-de baja, cancelación y resultados de análisis/pruebas. Los tres retos S6
-(optimismo, búsqueda y restauración) se realizarán después de verificar el taller.
+Cierre S6: capturas del taller, verificación y tres retos confirmadas por el
+estudiante. Taller y retos integrados en `sesion-06`, conservando por separado
+`sesion-06-reto-1`, `sesion-06-reto-2` y `sesion-06-reto-3`.
+Resultado final: 219 pruebas Flutter y 12 pruebas de reglas aprobadas;
+flutter analyze sin observaciones. Las capturas permanecen en poder del
+estudiante para completar el informe; no se incorporan automáticamente al repositorio.
 
 ## Cierre de implementación S5
 
