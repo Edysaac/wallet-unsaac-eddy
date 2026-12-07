@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import '../../domain/repositories/wallet_repository.dart';
+import '../widgets/month_summary_dialog.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,6 +30,27 @@ class WalletHomePage extends StatelessWidget {
 
   final FirebaseStatus firebaseStatus;
   final AuthUser? user;
+
+  Future<void> _showMonth(BuildContext context) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2200),
+      helpText: 'Selecciona una fecha del mes a consultar',
+    );
+    if (!context.mounted || date == null) return;
+    final summaries = context.read<WalletRepository>().watchMonth(date);
+    final hidden = context.read<PrivacyCubit>().state.hidden;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => MonthSummaryDialog(
+        month: date,
+        summaries: summaries,
+        hideAmounts: hidden,
+      ),
+    );
+  }
 
   Future<void> _editProfile(BuildContext context) => showDialog<void>(
     context: context,
@@ -178,11 +201,13 @@ class WalletHomePage extends StatelessWidget {
             PopupMenuButton<String>(
               tooltip: 'Opciones del historial',
               onSelected: (value) => switch (value) {
+                'month' => _showMonth(context),
                 'logout' => _confirmLogout(context),
                 'profile' => _editProfile(context),
                 _ => _confirmClear(context),
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(value: 'month', child: Text('Consultar mes')),
                 PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
                 PopupMenuItem(value: 'profile', child: Text('Editar perfil')),
                 PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),

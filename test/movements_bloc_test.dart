@@ -124,6 +124,8 @@ class _FailingRepository implements WalletRepository {
   @override
   Stream<WalletSummary> watchSummary() => Stream.error(Exception());
   @override
+  Stream<WalletSummary> watchMonth(DateTime month) => Stream.error(Exception());
+  @override
   Future<WalletSummary> loadSummary() async => throw Exception('Sin servicio');
   @override
   Future<WalletSummary> addMovement(Movement movement) async =>

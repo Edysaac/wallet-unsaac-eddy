@@ -37,6 +37,8 @@ const _latencia = Duration(
 class _FailOnceRepository implements WalletRepository {
   @override
   Stream<WalletSummary> watchSummary() => _delegate.watchSummary();
+  @override
+  Stream<WalletSummary> watchMonth(DateTime month) => _delegate.watchMonth(month);
   final WalletRepository _delegate = InMemoryWalletRepository(
     latency: _latencia,
   );

@@ -2,6 +2,27 @@
 
 ## Taller: movimientos en Cloud Firestore
 
+### Reto 1: consulta por mes
+
+Rama `sesion-05-reto-1`. `WalletRepository.watchMonth(DateTime month)`
+emite resúmenes del intervalo [primer día del mes, primer día del siguiente).
+Se usa el calendario local del parámetro o UTC si el parámetro es UTC; los
+límites se convierten a Timestamp antes de consultar el servidor.
+Firestore combina `date >= start`, `date < end` y `orderBy(date, descending: true)`.
+Esta consulta necesita el índice de campo único descendente de `date`, creado
+automáticamente por Firestore; no necesita un nuevo índice compuesto. El índice
+tipo + fecha del taller sigue declarado para consultas que combinen esos campos.
+
+En Billetera → Opciones del historial → Consultar mes se elige una fecha del
+mes deseado. El diálogo escucha el repositorio inyectado; muestra el saldo del
+mes y los movimientos en orden descendente, respetando la privacidad del monto.
+Es una consulta independiente: no modifica el saldo global de la pantalla.
+
+`flutter test test/month_query_test.dart`: tres pruebas cubren límites inclusivo
+y exclusivo, orden, diciembre/enero, febrero bisiesto, UTC, mes vacío, cambios
+reactivos y lista inmutable. La suite pasa de 197 a 200 pruebas.
+Capturas pendientes: mes con el ingreso existente y otro mes vacío.
+
 Con Firebase Auth, cada sesión utiliza su propia colección
 `users/{uid}/transactions/{txId}`. El identificador proviene del documento;
 la ruta delimita la consulta y permite comparar el propietario con el UID

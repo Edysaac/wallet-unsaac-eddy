@@ -22,6 +22,22 @@ class FirestoreWalletRepository implements WalletRepository {
   @override
   Stream<WalletSummary> watchSummary() => _ordered.snapshots().map(_summary);
   @override
+  Stream<WalletSummary> watchMonth(DateTime month) {
+    final start = month.isUtc
+        ? DateTime.utc(month.year, month.month)
+        : DateTime(month.year, month.month);
+    final end = month.isUtc
+        ? DateTime.utc(month.year, month.month + 1)
+        : DateTime(month.year, month.month + 1);
+    return _collection
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .where('date', isLessThan: Timestamp.fromDate(end))
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map(_summary);
+  }
+
+  @override
   Future<WalletSummary> loadSummary() async => _summary(await _ordered.get());
   @override
   Future<WalletSummary> addMovement(Movement m) async {

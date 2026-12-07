@@ -24,6 +24,28 @@ class InMemoryWalletRepository implements WalletRepository {
     listener.onCancel = subscription.cancel;
   });
   Future<void> dispose() => _changes.close();
+  @override
+  Stream<WalletSummary> watchMonth(DateTime month) {
+    final start = month.isUtc
+        ? DateTime.utc(month.year, month.month)
+        : DateTime(month.year, month.month);
+    final end = month.isUtc
+        ? DateTime.utc(month.year, month.month + 1)
+        : DateTime(month.year, month.month + 1);
+    return watchSummary().map((summary) {
+      final movements =
+          summary.movements
+              .where(
+                (movement) =>
+                    !movement.date.isBefore(start) &&
+                    movement.date.isBefore(end),
+              )
+              .toList()
+            ..sort((a, b) => b.date.compareTo(a.date));
+      return WalletSummary(movements: List.unmodifiable(movements));
+    });
+  }
+
   WalletSummary _publish() {
     final summary = _snapshot();
     if (!_changes.isClosed) _changes.add(summary);
