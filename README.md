@@ -61,7 +61,7 @@ los metadatos que reciba, pero no simula un servidor autenticado de Firebase.
 
 `test/movement_audit_test.dart`: tres pruebas de tipos y round-trip de los
 metadatos, conservación al copiar/editar y lectura de datos anteriores o
-timestamps pendientes. Suite final: 206 pruebas aprobadas. Capturas pendientes:
+timestamps pendientes. Suite final: 206 pruebas aprobadas. Evidencias:
 documento nuevo con los tres campos y documento editado con el mismo createdAt
 y createdBy, pero updatedAt posterior: capturas confirmadas por el estudiante.
 La comparación de reglas fue completada mediante ocho pruebas automatizadas
@@ -100,7 +100,7 @@ Las reglas admiten deletedAt ausente, null o timestamp, manteniendo el dueño
 y la validación de los demás campos. Los documentos nuevos incluyen null.
 Tres pruebas nuevas verifican exclusión del resumen y del mes, reconstrucción
 de papelera, ID y datos conservados, idempotencia, mapper y datos anteriores.
-Suite: 203 aprobadas. Capturas pendientes: billetera antes/después de eliminar,
+Suite: 203 aprobadas. Capturas confirmadas: billetera antes/después de eliminar,
 papelera con el mismo ID y documento Firestore conservado con deletedAt.
 
 ### Reto 1: consulta por mes
@@ -122,7 +122,7 @@ Es una consulta independiente: no modifica el saldo global de la pantalla.
 `flutter test test/month_query_test.dart`: tres pruebas cubren límites inclusivo
 y exclusivo, orden, diciembre/enero, febrero bisiesto, UTC, mes vacío, cambios
 reactivos y lista inmutable. La suite pasa de 197 a 200 pruebas.
-Capturas pendientes: mes con el ingreso existente y otro mes vacío.
+Capturas del mes con datos y del mes vacío confirmadas por el estudiante.
 
 Con Firebase Auth, cada sesión utiliza su propia colección
 `users/{uid}/transactions/{txId}`. El identificador proviene del documento;
