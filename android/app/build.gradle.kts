@@ -12,6 +12,15 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // Optional workstation-only TLS configuration; never part of release.
+    val localDebugManifest = file("src/localDebug/AndroidManifest.xml")
+    if (localDebugManifest.exists()) {
+        sourceSets.getByName("debug") {
+            manifest.srcFile(localDebugManifest)
+            res.srcDir("src/localDebug/res")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

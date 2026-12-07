@@ -4,6 +4,16 @@
 
 ### Reto 2: borrado lógico
 
+Nota del entorno Android: se detectó inspección HTTPS de Avast. El emulador
+no confiaba en la raíz usada por ese antivirus y Firestore fallaba con
+`Trust anchor for certification path not found`. Para este equipo se preparó
+un overlay opcional en `android/app/src/localDebug/`, ignorado por Git. Contiene
+solo el certificado público de confianza de Windows y una configuración
+`debug-overrides`; no se incorpora a release ni desactiva validación TLS.
+Gradle usa ese overlay solo en debug y solo si existe. Se verificó la eliminación
+real desde Android: el resumen pasó de 2 movimientos / S/ 300 a 1 / S/ 150.
+En equipos sin inspección HTTPS ese overlay no es necesario.
+
 Rama `sesion-05-reto-2`. `deletedAt` es Timestamp o null; si el campo falta
 en un documento del taller, se trata como activo. `softDelete(id)` marca la
 fecha y conserva ID, título, monto, tipo y fecha del movimiento. Repetir la
