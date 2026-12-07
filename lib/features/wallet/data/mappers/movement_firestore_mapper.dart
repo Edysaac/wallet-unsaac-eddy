@@ -8,12 +8,16 @@ abstract final class MovementFirestoreMapper {
     'amount': m.amount,
     'type': m.type.name,
     'date': Timestamp.fromDate(m.date),
+    'deletedAt': m.deletedAt == null ? null : Timestamp.fromDate(m.deletedAt!),
   };
   static Movement fromMap(String id, Map<String, dynamic> data) {
     final date = data['date'];
     final amount = data['amount'];
     return Movement(
       id: id,
+      deletedAt: data['deletedAt'] is Timestamp
+          ? (data['deletedAt'] as Timestamp).toDate()
+          : null,
       title: data['title'] is String ? data['title'] : 'Sin título',
       category: data['category'] is String ? data['category'] : '',
       amount: amount is num && amount.isFinite ? amount.toDouble() : 0,

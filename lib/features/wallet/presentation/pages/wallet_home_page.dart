@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../widgets/month_summary_dialog.dart';
+import '../widgets/trash_dialog.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -86,7 +87,7 @@ class WalletHomePage extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('¿Vaciar historial?'),
         content: const Text(
-          'Se eliminarán todos los movimientos de esta sesión.',
+          'Todos los movimientos activos se moverán a la papelera.',
         ),
         actions: [
           TextButton(
@@ -201,12 +202,19 @@ class WalletHomePage extends StatelessWidget {
             PopupMenuButton<String>(
               tooltip: 'Opciones del historial',
               onSelected: (value) => switch (value) {
+                'trash' => showDialog<void>(
+                  context: context,
+                  builder: (_) => TrashDialog(
+                    summaries: context.read<WalletRepository>().watchDeleted(),
+                  ),
+                ),
                 'month' => _showMonth(context),
                 'logout' => _confirmLogout(context),
                 'profile' => _editProfile(context),
                 _ => _confirmClear(context),
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(value: 'trash', child: Text('Papelera')),
                 PopupMenuItem(value: 'month', child: Text('Consultar mes')),
                 PopupMenuItem(value: 'clear', child: Text('Vaciar historial')),
                 PopupMenuItem(value: 'profile', child: Text('Editar perfil')),

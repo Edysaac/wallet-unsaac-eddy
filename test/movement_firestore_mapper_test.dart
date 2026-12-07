@@ -17,7 +17,7 @@ void main() {
     type: MovementType.income,
     date: DateTime(2026, 12, 1),
   );
-  test('escribe cinco campos con Timestamp sin duplicar id', () {
+  test('escribe campos con Timestamp y borrado lógico sin duplicar id', () {
     final data = MovementFirestoreMapper.toMap(m);
     expect(data, {
       'title': 'Beca',
@@ -25,6 +25,7 @@ void main() {
       'amount': 12.5,
       'type': 'income',
       'date': Timestamp.fromDate(m.date),
+      'deletedAt': null,
     });
   });
   test('reconstruye movimiento usando el id del documento', () {

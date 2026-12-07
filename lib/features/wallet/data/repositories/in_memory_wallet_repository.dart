@@ -23,6 +23,30 @@ class InMemoryWalletRepository implements WalletRepository {
     listener.add(_snapshot());
     listener.onCancel = subscription.cancel;
   });
+  @override
+  Stream<WalletSummary> watchDeleted() => Stream.multi((listener) {
+    WalletSummary trash() => WalletSummary(
+      movements: List.unmodifiable(
+        _movements.where((movement) => movement.deletedAt != null),
+      ),
+    );
+    final subscription = _changes.stream.listen(
+      (_) => listener.add(trash()),
+      onDone: listener.close,
+    );
+    listener.add(trash());
+    listener.onCancel = subscription.cancel;
+  });
+  @override
+  Future<WalletSummary> softDelete(String id) async {
+    await _simulateNetwork();
+    final index = _movements.indexWhere((movement) => movement.id == id);
+    if (index != -1 && _movements[index].deletedAt == null) {
+      _movements[index] = _movements[index].copyWith(deletedAt: DateTime.now());
+    }
+    return _publish();
+  }
+
   Future<void> dispose() => _changes.close();
   @override
   Stream<WalletSummary> watchMonth(DateTime month) {
@@ -81,15 +105,18 @@ class InMemoryWalletRepository implements WalletRepository {
 
   @override
   Future<WalletSummary> removeMovement(String movementId) async {
-    await _simulateNetwork();
-    _movements.removeWhere((movement) => movement.id == movementId);
-    return _publish();
+    return softDelete(movementId);
   }
 
   @override
   Future<WalletSummary> clearMovements() async {
     await _simulateNetwork();
-    _movements.clear();
+    final now = DateTime.now();
+    for (var i = 0; i < _movements.length; i++) {
+      if (_movements[i].deletedAt == null) {
+        _movements[i] = _movements[i].copyWith(deletedAt: now);
+      }
+    }
     return _publish();
   }
 
@@ -100,8 +127,11 @@ class InMemoryWalletRepository implements WalletRepository {
   }
 
   // Copia inmutable: un cambio posterior no altera los estados ya emitidos.
-  WalletSummary _snapshot() =>
-      WalletSummary(movements: List<Movement>.unmodifiable(_movements));
+  WalletSummary _snapshot() => WalletSummary(
+    movements: List<Movement>.unmodifiable(
+      _movements.where((movement) => movement.deletedAt == null),
+    ),
+  );
 
   static final List<Movement> _demoMovements = <Movement>[
     Movement(

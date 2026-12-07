@@ -8,6 +8,8 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 /// memoria; en la Sesión 5 se sustituirá por Firestore sin tocar la interfaz.
 abstract interface class WalletRepository {
   Stream<WalletSummary> watchSummary();
+  Stream<WalletSummary> watchDeleted();
+  Future<WalletSummary> softDelete(String movementId);
 
   /// Inicio del mes incluido; inicio del siguiente mes excluido.
   Stream<WalletSummary> watchMonth(DateTime month);

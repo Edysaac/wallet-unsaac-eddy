@@ -15,6 +15,7 @@ class Movement extends Equatable {
     required this.amount,
     required this.type,
     required this.date,
+    this.deletedAt,
   });
 
   final String id;
@@ -23,6 +24,7 @@ class Movement extends Equatable {
   final double amount;
   final MovementType type;
   final DateTime date;
+  final DateTime? deletedAt;
 
   bool get isIncome => type == MovementType.income;
 
@@ -35,6 +37,7 @@ class Movement extends Equatable {
     double? amount,
     MovementType? type,
     DateTime? date,
+    DateTime? deletedAt,
   }) => Movement(
     id: id,
     title: title ?? this.title,
@@ -42,8 +45,17 @@ class Movement extends Equatable {
     amount: amount ?? this.amount,
     type: type ?? this.type,
     date: date ?? this.date,
+    deletedAt: deletedAt ?? this.deletedAt,
   );
 
   @override
-  List<Object?> get props => [id, title, category, amount, type, date];
+  List<Object?> get props => [
+    id,
+    title,
+    category,
+    amount,
+    type,
+    date,
+    deletedAt,
+  ];
 }

@@ -2,6 +2,31 @@
 
 ## Taller: movimientos en Cloud Firestore
 
+### Reto 2: borrado lógico
+
+Rama `sesion-05-reto-2`. `deletedAt` es Timestamp o null; si el campo falta
+en un documento del taller, se trata como activo. `softDelete(id)` marca la
+fecha y conserva ID, título, monto, tipo y fecha del movimiento. Repetir la
+operación conserva la primera marca. El botón Eliminar y Vaciar historial
+utilizan borrado lógico; no eliminan los documentos. El menú Papelera muestra
+los registros marcados y su ID. Este reto permite reconstruir la papelera,
+pero no incorpora todavía una acción de restauración.
+
+`watchSummary`, `loadSummary` y `watchMonth` excluyen eliminados; `watchDeleted`
+los recupera. Firestore filtra la marca en el adaptador después de recibir
+los snapshots ordenados, para conservar los documentos antiguos sin deletedAt:
+una consulta de igualdad a null excluiría campos ausentes. La consulta mensual
+sigue restringiendo fechas en el servidor. Este enfoque descarga también las
+marcas del rango; una colección grande requeriría migrar el campo y filtrar
+activos en la consulta con su índice correspondiente.
+
+Las reglas admiten deletedAt ausente, null o timestamp, manteniendo el dueño
+y la validación de los demás campos. Los documentos nuevos incluyen null.
+Tres pruebas nuevas verifican exclusión del resumen y del mes, reconstrucción
+de papelera, ID y datos conservados, idempotencia, mapper y datos anteriores.
+Suite: 203 aprobadas. Capturas pendientes: billetera antes/después de eliminar,
+papelera con el mismo ID y documento Firestore conservado con deletedAt.
+
 ### Reto 1: consulta por mes
 
 Rama `sesion-05-reto-1`. `WalletRepository.watchMonth(DateTime month)`
