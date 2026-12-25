@@ -80,13 +80,13 @@ reales en el código, capturas ni README. Solo si se inyecta un valor se envía
 Authorization: Bearer. Dart-define evita subir el valor al código fuente, pero
 no convierte una credencial compilada en un secreto inaccesible.
 
-**Pendiente de captura manual**: tarjeta inicial y consulta real exitosa.
-Después se probará URL inválida o red desconectada: consultar, capturar error
-y Reintentar, comprobar CRUD disponible y recuperar la red para obtener éxito.
+**Evidencias del taller confirmadas por el estudiante**: tarjeta inicial,
+clima real, análisis/pruebas, error sin red y reintento tras restablecerla.
+La desconexión se limitó al emulador. El panel conservó los movimientos visibles;
+las pruebas de integración cubren CRUD independiente del error REST.
 Si se cambia dart-define hay que detener y ejecutar de nuevo; hot reload no
 cambia la URL compilada. Una URL permanentemente inválida no se corrige con
-Reintentar: hay que volver a la URL correcta. No se declara esta evidencia
-manual completada hasta confirmación del estudiante.
+Reintentar: hay que volver a la URL correcta.
 
 ### Confianza TLS local del emulador (25/12/2026)
 
@@ -104,7 +104,7 @@ Se comprobó en el emulador una respuesta real: 19.0 grados Celsius, llovizna,
 viento 5.7 km/h, observación 25/12/2026 11:45 Cusco. Estos valores son una
 observación de verificación, no datos fijos de la aplicación.
 Resultado final: 243 pruebas Flutter aprobadas y análisis sin observaciones.
-La confirmación de las capturas y la prueba manual sin red siguen pendientes.
+El estudiante confirmó las capturas y la prueba manual sin red y recuperación.
 
 ### Lista D4 del taller
 
@@ -114,8 +114,9 @@ La confirmación de las capturas y la prueba manual sin red siguen pendientes.
 - [x] Configuración con dart-define; clave pública innecesaria y no incrustada.
 - [x] Firestore y servicio externo desacoplados.
 - [x] Pruebas de repositorio, Bloc y tarjeta.
-- [ ] Insertar evidencias del clima exitoso, servidor apagado y recuperación.
-- [ ] Verificación manual final y revisión personal/entre pares.
+- [x] Capturas de clima exitoso, error sin red y recuperación confirmadas.
+- [x] Verificación manual del taller confirmada por el estudiante.
+- [ ] Insertar las imágenes en el informe; revisión personal/entre pares.
 
 Documentación técnica consultada: [http 1.6.0](https://pub.dev/packages/http/versions/1.6.0)
 y [Open-Meteo](https://open-meteo.com/en/docs). Los apartados siguientes conservan
