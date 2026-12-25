@@ -23,7 +23,7 @@ void main() {
   Future<void> tab(WidgetTester tester, String label) =>
       tapVisible(tester, find.widgetWithText(NavigationDestination, label));
 
-  testWidgets('goNamed lee section y las tres ramas conservan estado y pila', (
+  testWidgets('goNamed lee section y las cuatro ramas conservan estado y pila', (
     tester,
   ) async {
     await openAuthApp(tester, repository);
@@ -37,7 +37,7 @@ void main() {
     await tab(tester, 'Ajustes');
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
-      hasLength(3),
+      hasLength(4),
     );
     await tapVisible(tester, find.text('Apariencia'));
     expect(

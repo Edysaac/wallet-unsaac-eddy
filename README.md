@@ -1,4 +1,111 @@
-# Wallet UNSAAC — Sesión 7
+# Wallet UNSAAC — Sesión 8
+
+## Taller S8: panel, indicadores y gráficas
+
+Rama `sesion-08`, creada desde el cierre publicado de S7 (`0b2d585`).
+Paso 1: dependencias resueltas, análisis limpio y 285 pruebas de base.
+Las 79 pruebas de referencia de la guía no sustituyen la suite acumulada.
+No se generan archivos .log de comandos en la carpeta del proyecto.
+
+### Pasos 2 a 5: biblioteca y cálculo en el dominio
+
+Se declara una sola biblioteca de gráficas: `fl_chart: ^1.3.0` (resuelta en
+1.3.2 por pub). No se agregó otra dependencia de visualización.
+`DashboardCalculator`, `DashboardFilter`, `DashboardData`, `CategoryTotal` y
+`MonthlyTotal` no importan Flutter, Firestore ni fl_chart.
+
+El filtro se aplica antes de sumar y agrupar. Admite todos/ingresos/egresos y
+un rango inclusivo de días de calendario: el día final incluye también sus
+últimos segundos y microsegundos. Se excluyen siempre las marcas deletedAt.
+Categorías vacías se muestran como Sin categoría; se recortan espacios externos.
+Las categorías se ordenan de mayor a menor importe (empates por nombre), y los
+meses por año y mes, no alfabéticamente. Las series devueltas son inmutables.
+
+Los indicadores corresponden al resultado filtrado:
+
+| Indicador / serie | Definición |
+| --- | --- |
+| Ingresos | Suma de importes de movimientos income seleccionados |
+| Egresos | Suma de importes de movimientos expense seleccionados |
+| Saldo | Ingresos menos egresos del período/tipo seleccionados |
+| Conteo | Número de movimientos activos incluidos |
+| Categorías | Suma de importes y conteo por categoría, sin compensar signos |
+| Meses | Dos sumas por año-mes: ingreso y egreso |
+
+Con Todos, el circular representa participación de importes de ambos tipos;
+no se presenta como gasto ni como saldo neto. Para ver solo gastos se elige
+Egresos. El Panel no modifica los filtros ni el saldo global de Billetera.
+
+### Pasos 6 a 10: panel, gráficas y navegación
+
+DashboardPage observa el mismo MovementsBloc que Billetera. No crea un
+repositorio, suscripción Firestore ni una segunda fuente financiera.
+Los filtros viven en el estado de su pestaña. Se distinguen carga, error con
+Reintentar panel, vacío de filtros y datos. Si un fallo conserva previousReady,
+se muestra ese resumen con aviso y reintento en vez de destruir el contenido.
+Los controles permiten elegir tipo, rango de fechas y Quitar fechas sin perder
+el tipo seleccionado. No se borran ni se crean datos financieros para la demo.
+
+El circular tiene porcentajes dentro del sector solo desde el 8 %, leyenda con
+todas las categorías y sus montos, colores derivados de Material 3 y contraste
+de texto. En celular se apilan gráfica y leyenda para mantener legibilidad.
+Las barras muestran dos valores por mes, eje Y desde cero, maxY con 25 % de
+margen, etiquetas de mes/año y grilla horizontal. Si hay muchos meses, el eje X
+se desplaza horizontalmente. Debajo se muestran los valores exactos en texto
+para que la información no dependa solo del color o del tooltip.
+
+`/dashboard` es una ruta privada de StatefulShellRoute.indexedStack. Se conservan
+las funciones anteriores con cuatro destinos: Billetera, Panel, Perfil y Ajustes.
+El shell existente vive en lib/core/router/shell_scaffold.dart, por lo que se
+modifica allí y no se crea otro shell duplicado. Sin sesión, Panel redirige al
+login. Las pilas y filtros se conservan al alternar pestañas.
+La preferencia existente de privacidad también se respeta: al ocultar montos,
+se ocultan indicadores numéricos y gráficas, sin destruir los datos calculados.
+
+### Pasos 11 y 12: pruebas y rendimiento
+
+Se añaden nueve pruebas del calculador y ocho del panel/navegación: totales,
+orden de categorías y meses entre años, tipo y rango combinados, día final
+inclusivo, papelera, vacío, normalización y listas inmutables; indicadores y
+gráficas, selección de fechas por UI, carga/error/reintento, cambios del Bloc,
+privacidad, estado entre pestañas y acceso protegido. La prueba previa de Ajustes
+se actualizó para esperar cuatro destinos, conservando las comprobaciones
+anteriores. **302 pruebas Flutter aprobadas** y **flutter analyze limpio**.
+
+Justificación de rendimiento: una pasada O(n) para agregar y ordenación de
+categorías/meses, no de todas las filas. BlocSelector observa resumen y estado
+visible, no los cambios de búsqueda de Billetera. El resultado agregado se
+reutiliza mientras no cambie WalletSummary ni DashboardFilter. Los gráficos
+reciben series agregadas y no la lista de movimientos. Las pruebas comprueban
+la identidad del resultado reutilizado al cambiar búsqueda, repetir un filtro
+y alternar privacidad. No se añadieron isolates ni una caché global ilimitada.
+No se afirma una medición de FPS/tiempos ni un benchmark que no se haya ejecutado.
+
+```powershell
+flutter analyze
+flutter test
+flutter test test/dashboard_calculator_test.dart test/dashboard_page_test.dart
+flutter run -d emulator-5554 --dart-define-from-file=config/github.local.json
+```
+
+### Documentación y verificación técnica del taller
+
+- [x] Dependencia, dominio y calculadora separados de la UI.
+- [x] Indicadores coherentes con tipo y fechas.
+- [x] Circular por categoría y barras por mes con leyendas y vacío.
+- [x] Pestaña Panel privada sin quitar Ajustes.
+- [x] Pruebas, análisis y justificación de rendimiento.
+- [ ] Confirmación de capturas del panel, filtros, vacío y verificación.
+- [ ] Retos en ramas independientes, después de verificar este taller.
+
+Capturas sugeridas: indicadores/circular, barras y leyenda, filtro de tipo,
+rango de fechas y un rango sin movimientos; resultados de analyze y test.
+No se han implementado todavía línea acumulada, comparación mensual ni CSV.
+
+Referencia de biblioteca: https://pub.dev/packages/fl_chart/versions/1.3.0
+Los apartados siguientes conservan el historial de las sesiones anteriores.
+
+## Historial: Sesión 7
 
 ## Cierre de implementación S7
 

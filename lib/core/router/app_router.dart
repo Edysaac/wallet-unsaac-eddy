@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wallet_unsaac/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
@@ -72,6 +73,15 @@ class AppRouter {
             StatefulShellBranch(
               routes: [
                 GoRoute(
+                  path: AppRoutes.dashboard,
+                  name: AppRoutes.dashboardName,
+                  builder: (_, _) => const DashboardPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
                   path: AppRoutes.profile,
                   name: AppRoutes.profileName,
                   builder: (_, _) => const ProfilePage(),
@@ -115,6 +125,7 @@ class AppRouter {
     final splash = path == AppRoutes.splash || path == '/';
     final private =
         path == AppRoutes.home ||
+        path == AppRoutes.dashboard ||
         path == AppRoutes.profile ||
         path == AppRoutes.settings ||
         path.startsWith('${AppRoutes.settings}/') ||
