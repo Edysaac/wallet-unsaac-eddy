@@ -234,6 +234,125 @@ class DashboardMonthlyChart extends StatelessWidget {
   );
 }
 
+class DashboardBalanceChart extends StatelessWidget {
+  const DashboardBalanceChart({super.key, required this.data});
+  final DashboardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final days = data.byDay;
+    if (days.isEmpty) {
+      return const DashboardChartFrame(
+        title: 'Saldo acumulado por día',
+        children: [Text('No hay movimientos para calcular el saldo diario.')],
+      );
+    }
+    final first = days.first.date;
+    final spots = [
+      for (final day in days)
+        FlSpot(day.date.difference(first).inDays.toDouble(), day.balance),
+    ];
+    final low = days.fold(0.0, (value, day) => math.min(value, day.balance));
+    final high = days.fold(0.0, (value, day) => math.max(value, day.balance));
+    final margin = high == low ? 1.0 : (high - low) * 0.15;
+    final maxX = math.max(1.0, spots.last.x);
+    return DashboardChartFrame(
+      title: 'Saldo acumulado por día',
+      children: [
+        const Text(
+          'Acumulado desde cero con los filtros seleccionados; no es el saldo histórico anterior al período. '
+          'Cada punto corresponde al cierre de un día con movimientos.',
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 245,
+          child: LineChart(
+            LineChartData(
+              minX: 0,
+              maxX: maxX,
+              minY: low - margin,
+              maxY: high + margin,
+              gridData: const FlGridData(drawVerticalLine: false),
+              borderData: FlBorderData(show: false),
+              titlesData: FlTitlesData(
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                leftTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 48,
+                    getTitlesWidget: (value, _) => Text(
+                      value.abs() >= 1000
+                          ? '${(value / 1000).toStringAsFixed(1)}k'
+                          : value.toStringAsFixed(0),
+                      style: const TextStyle(fontSize: 10),
+                    ),
+                  ),
+                ),
+                bottomTitles: AxisTitles(
+                  sideTitles: SideTitles(
+                    showTitles: true,
+                    reservedSize: 32,
+                    interval: math.max(1.0, (maxX / 3).ceilToDouble()),
+                    getTitlesWidget: (value, _) {
+                      final date = first.add(Duration(days: value.round()));
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          '${date.day}/${date.month}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipItems: (touched) => [
+                    for (final spot in touched)
+                      LineTooltipItem(
+                        '${formatShortDate(days[spot.spotIndex].date)}\n${MoneyFormat.soles(spot.y)}',
+                        TextStyle(color: scheme.onInverseSurface),
+                      ),
+                  ],
+                  getTooltipColor: (_) => scheme.inverseSurface,
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isCurved: false,
+                  isStepLineChart: true,
+                  lineChartStepData: const LineChartStepData(
+                    stepDirection: LineChartStepData.stepDirectionForward,
+                  ),
+                  color: scheme.primary,
+                  barWidth: 3,
+                  dotData: const FlDotData(show: true),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        for (final day in days)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              '${formatShortDate(day.date)}: saldo ${MoneyFormat.soles(day.balance)}',
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class DashboardChartFrame extends StatelessWidget {
   const DashboardChartFrame({
     super.key,

@@ -58,6 +58,79 @@ final dashboardSummary = WalletSummary(
 );
 
 void main() {
+  test(
+    'saldo diario agrupa horas, ordena fechas y acumula ingresos menos egresos',
+    () {
+      final data = DashboardCalculator.build(
+        WalletSummary(
+          movements: [
+            dashboardMovement(
+              '3',
+              80,
+              MovementType.expense,
+              DateTime(2027, 1, 2),
+              'Gasto',
+            ),
+            dashboardMovement(
+              '1',
+              100,
+              MovementType.income,
+              DateTime(2026, 12, 31, 23),
+              'Ingreso',
+            ),
+            dashboardMovement(
+              '2',
+              30,
+              MovementType.expense,
+              DateTime(2026, 12, 31, 1),
+              'Gasto',
+            ),
+            dashboardMovement(
+              '4',
+              20,
+              MovementType.income,
+              DateTime(2027, 1, 4),
+              'Ingreso',
+            ),
+          ],
+        ),
+      );
+      expect(data.byDay.map((e) => e.date), [
+        DateTime.utc(2026, 12, 31),
+        DateTime.utc(2027, 1, 2),
+        DateTime.utc(2027, 1, 4),
+      ]);
+      expect(data.byDay.map((e) => e.balance), [70, -10, 10]);
+      expect(data.byDay.last.balance, data.balance);
+      expect(() => data.byDay.clear(), throwsUnsupportedError);
+    },
+  );
+  test('serie diaria aplica tipo, rango y papelera antes de acumular', () {
+    final data = DashboardCalculator.build(
+      WalletSummary(
+        movements: [
+          ...dashboardSummary.movements,
+          dashboardSummary.movements.last.copyWith(
+            deletedAt: DateTime(2026, 12, 2),
+          ),
+        ],
+      ),
+      filter: DashboardFilter(
+        type: MovementType.expense,
+        from: DateTime(2026, 11, 4),
+        to: DateTime(2026, 11, 5),
+      ),
+    );
+    expect(data.byDay.map((e) => e.balance), [-200, -250]);
+    expect(data.byDay.last.balance, data.balance);
+    expect(
+      DashboardCalculator.build(
+        dashboardSummary,
+        filter: DashboardFilter(from: DateTime(2030)),
+      ).byDay,
+      isEmpty,
+    );
+  });
   test('indicadores y categorías se calculan sobre los mismos movimientos', () {
     final data = DashboardCalculator.build(dashboardSummary);
     expect(data.income, 1650);

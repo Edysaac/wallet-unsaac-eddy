@@ -136,7 +136,9 @@ class _DashboardPageState extends State<DashboardPage> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 6),
-                const Text('Consulta tus ingresos y egresos por tipo y período.'),
+                const Text(
+                  'Consulta tus ingresos y egresos por tipo y período.',
+                ),
                 if (source.error != null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -257,6 +259,8 @@ class _DashboardPageState extends State<DashboardPage> {
                   DashboardCategoryChart(data: data),
                   const SizedBox(height: 16),
                   DashboardMonthlyChart(data: data),
+                  const SizedBox(height: 16),
+                  DashboardBalanceChart(data: data),
                 ],
               ],
             ),

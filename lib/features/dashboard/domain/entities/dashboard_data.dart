@@ -48,6 +48,14 @@ class MonthlyTotal extends Equatable {
   List<Object?> get props => [year, month, income, expenses];
 }
 
+class DailyBalance extends Equatable {
+  const DailyBalance({required this.date, required this.balance});
+  final DateTime date;
+  final double balance;
+  @override
+  List<Object?> get props => [date, balance];
+}
+
 class DashboardData extends Equatable {
   DashboardData({
     required this.income,
@@ -55,14 +63,17 @@ class DashboardData extends Equatable {
     required this.balance,
     required List<CategoryTotal> byCategory,
     required List<MonthlyTotal> byMonth,
+    List<DailyBalance> byDay = const [],
     required this.movementCount,
   }) : byCategory = List.unmodifiable(byCategory),
-       byMonth = List.unmodifiable(byMonth);
+       byMonth = List.unmodifiable(byMonth),
+       byDay = List.unmodifiable(byDay);
   final double income;
   final double expenses;
   final double balance;
   final List<CategoryTotal> byCategory;
   final List<MonthlyTotal> byMonth;
+  final List<DailyBalance> byDay;
   final int movementCount;
   bool get isEmpty => movementCount == 0;
   @override
@@ -72,6 +83,7 @@ class DashboardData extends Equatable {
     balance,
     byCategory,
     byMonth,
+    byDay,
     movementCount,
   ];
 }
@@ -109,6 +121,7 @@ abstract final class DashboardCalculator {
     final to = filter.to == null ? null : _day(filter.to!);
     final categories = <String, (double, int)>{};
     final months = <(int, int), (double, double)>{};
+    final days = <int, double>{};
     var income = 0.0;
     var expenses = 0.0;
     var count = 0;
@@ -121,6 +134,9 @@ abstract final class DashboardCalculator {
         continue;
       }
       count++;
+      days[day] =
+          (days[day] ?? 0) +
+          (movement.isIncome ? movement.amount : -movement.amount);
       if (movement.isIncome) {
         income += movement.amount;
       } else {
@@ -167,12 +183,22 @@ abstract final class DashboardCalculator {
             final year = a.year.compareTo(b.year);
             return year != 0 ? year : a.month.compareTo(b.month);
           });
+    final orderedDays = days.keys.toList()..sort();
+    var accumulated = 0.0;
+    final byDay = [
+      for (final day in orderedDays)
+        DailyBalance(
+          date: DateTime.utc(day ~/ 10000, day ~/ 100 % 100, day % 100),
+          balance: accumulated += days[day]!,
+        ),
+    ];
     return DashboardData(
       income: income,
       expenses: expenses,
       balance: income - expenses,
       byCategory: byCategory,
       byMonth: byMonth,
+      byDay: byDay,
       movementCount: count,
     );
   }

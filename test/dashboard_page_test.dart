@@ -58,6 +58,88 @@ Future<MovementsBloc> openDashboard(
 }
 
 void main() {
+  testWidgets(
+    'línea diaria muestra cierres, responde al tipo y respeta privacidad',
+    (tester) async {
+      await openDashboard(
+        tester,
+        InMemoryWalletRepository(
+          latency: Duration.zero,
+          movements: dashboardSummary.movements,
+        ),
+      );
+      var chart = tester.widget<LineChart>(find.byType(LineChart));
+      expect(
+        chart.data.lineBarsData.single.lineChartStepData.stepDirection,
+        LineChartStepData.stepDirectionForward,
+      );
+      expect(chart.data.lineBarsData.single.spots.map((e) => e.y), [
+        1200,
+        1650,
+        1450,
+        1400,
+        1100,
+      ]);
+      expect(chart.data.lineBarsData.single.spots.map((e) => e.x), [
+        0,
+        1,
+        2,
+        3,
+        29,
+      ]);
+      await tester.tap(find.byKey(const ValueKey('dashboard_filter_expense')));
+      await tester.pumpAndSettle();
+      chart = tester.widget<LineChart>(find.byType(LineChart));
+      expect(chart.data.lineBarsData.single.spots.map((e) => e.y), [
+        -200,
+        -250,
+        -550,
+      ]);
+      expect(chart.data.minY, lessThan(-550));
+      await tester.tap(find.byTooltip('Ocultar montos del panel'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LineChart), findsNothing);
+    },
+  );
+  testWidgets('línea maneja vacío, un día y saldo cero sin ejes degenerados', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DashboardBalanceChart(
+            data: DashboardCalculator.build(const WalletSummary(movements: [])),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.text('No hay movimientos para calcular el saldo diario.'),
+      findsOneWidget,
+    );
+    expect(find.byType(LineChart), findsNothing);
+    final movements = [
+      dashboardSummary.movements.first,
+      dashboardSummary.movements.first.copyWith(type: MovementType.expense),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DashboardBalanceChart(
+            data: DashboardCalculator.build(
+              WalletSummary(movements: movements),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final chart = tester.widget<LineChart>(find.byType(LineChart));
+    expect(chart.data.lineBarsData.single.spots.single.y, 0);
+    expect(chart.data.maxX, greaterThan(chart.data.minX));
+    expect(chart.data.maxY, greaterThan(chart.data.minY));
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('indicadores, gráficas y filtro de egresos son coherentes', (
     tester,
   ) async {

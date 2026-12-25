@@ -95,8 +95,30 @@ flutter run -d emulator-5554 --dart-define-from-file=config/github.local.json
 - [x] Circular por categoría y barras por mes con leyendas y vacío.
 - [x] Pestaña Panel privada sin quitar Ajustes.
 - [x] Pruebas, análisis y justificación de rendimiento.
-- [ ] Confirmación de capturas del panel, filtros, vacío y verificación.
+- [x] Confirmación de capturas del panel, filtros, vacío y verificación.
 - [ ] Retos en ramas independientes, después de verificar este taller.
+
+### Reto 1: saldo acumulado por día
+
+Rama `sesion-08-reto-1`. DailyBalance y DashboardData.byDay calculan la serie
+en el dominio: una suma con signo por día de calendario, orden cronológico y
+acumulación desde cero, después de aplicar tipo, fechas y exclusión de papelera.
+Se representa el cierre de cada día con movimientos; no se crean filas para
+días sin actividad. El último punto coincide con el saldo filtrado. No incluye
+el saldo histórico previo al rango seleccionado.
+
+LineChart muestra puntos y una línea escalonada que conserva el último cierre
+hasta el siguiente día con actividad. Las distancias X corresponden a días
+reales, no a posiciones equidistantes. Admite saldos negativos, un solo día,
+saldo cero y vacío, sin ejes degenerados. Incluye fechas y montos exactos en
+texto y tooltip; se oculta junto a las demás gráficas con privacidad.
+Se reutilizan el Bloc, filtros y agregado existentes, sin otra consulta de red.
+
+Cuatro pruebas nuevas verifican datos conocidos desordenados con varias horas
+del mismo día, cambio de año, negativos, filtros y papelera, listas inmutables,
+coherencia final, coordenadas, privacidad, vacío y un día de saldo cero.
+Verificación: 306 pruebas aprobadas y flutter analyze sin incidencias.
+Capturas del reto 1 pendientes de confirmación.
 
 Capturas sugeridas: indicadores/circular, barras y leyenda, filtro de tipo,
 rango de fechas y un rango sin movimientos; resultados de analyze y test.
