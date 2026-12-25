@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show SocketException;
+import 'dart:io' show SocketException, TlsException;
 import 'package:http/http.dart' as http;
 import 'package:wallet_unsaac/core/config/api_config.dart';
 import '../../domain/entities/weather.dart';
@@ -87,6 +87,11 @@ class OpenMeteoWeatherRepository implements WeatherRepository {
       throw const WeatherException(
         WeatherFailureReason.timeout,
         WeatherMessages.timeout,
+      );
+    } on TlsException {
+      throw const WeatherException(
+        WeatherFailureReason.secureConnection,
+        WeatherMessages.secureConnection,
       );
     } on SocketException {
       throw const WeatherException(

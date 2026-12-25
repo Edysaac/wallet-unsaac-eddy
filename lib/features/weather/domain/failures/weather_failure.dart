@@ -1,4 +1,5 @@
 enum WeatherFailureReason {
+  secureConnection,
   network,
   timeout,
   unauthorized,
@@ -17,6 +18,8 @@ class WeatherException implements Exception {
 }
 
 abstract final class WeatherMessages {
+  static const secureConnection =
+      'No se pudo establecer una conexión segura con el servicio.';
   static const network = 'Sin conexión. Revisa tu red e inténtalo de nuevo.';
   static const timeout = 'El servicio tardó demasiado. Inténtalo de nuevo.';
   static const unauthorized = 'El servicio rechazó la credencial de acceso.';

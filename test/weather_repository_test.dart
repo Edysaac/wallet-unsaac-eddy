@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -19,6 +20,22 @@ Matcher reason(WeatherFailureReason value) =>
     isA<WeatherException>().having((e) => e.reason, 'reason', value);
 
 void main() {
+  test(
+    'fallo TLS tiene mensaje específico y no se reintenta automáticamente',
+    () async {
+      var calls = 0;
+      final client = MockClient((_) async {
+        calls++;
+        throw const HandshakeException('certificate verification');
+      });
+      addTearDown(client.close);
+      await expectLater(
+        OpenMeteoWeatherRepository(client: client).fetchCurrentWeather(),
+        throwsA(reason(WeatherFailureReason.secureConnection)),
+      );
+      expect(calls, 1);
+    },
+  );
   test(
     '200: Uri, parámetros, cabecera y JSON real se convierten al dominio',
     () async {

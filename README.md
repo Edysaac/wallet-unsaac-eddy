@@ -57,9 +57,9 @@ Pruebas: MockClient valida 200, parámetros y cabeceras, 500 recuperable,
 401/403/404/400 y 5xx persistentes, JSON inválido, estructura/tipos/fecha,
 timeout y red. Bloc verifica éxito, fallo, reintento y consultas duplicadas.
 Widget verifica inicio manual, carga, éxito, fallo y desacoplamiento financiero.
-Total: 23 pruebas nuevas incluidas en las 242 Flutter; no son adicionales
+Total: 24 pruebas nuevas incluidas en las 243 Flutter; no son adicionales
 al acumulado. Las pruebas no dependen de la red real. Verificación automática:
-242 pruebas aprobadas y flutter analyze sin observaciones.
+243 pruebas aprobadas y flutter analyze sin observaciones.
 
 ```powershell
 flutter analyze
@@ -87,6 +87,24 @@ Si se cambia dart-define hay que detener y ejecutar de nuevo; hot reload no
 cambia la URL compilada. Una URL permanentemente inválida no se corrige con
 Reintentar: hay que volver a la URL correcta. No se declara esta evidencia
 manual completada hasta confirmación del estudiante.
+
+### Confianza TLS local del emulador (25/12/2026)
+
+La consulta Android falló con HandshakeException: el certificado local de
+inspección HTTPS de Avast, ya configurado para Firebase, no se estaba usando
+en Dart. DebugNetworkTrust carga del recurso Android workstation_root la CA
+local opcional y la añade a la confianza estándar de Dart antes de los servicios.
+El canal y Dart comprueban el modo debug; sin recurso no se modifica nada.
+El certificado permanece en src/localDebug, ignorado por Git y fuera de release.
+No se desactiva la validación TLS ni se aceptan certificados arbitrarios.
+
+El repositorio ahora clasifica TlsException como secureConnection con mensaje
+específico y sin reintento automático. Una prueba nueva cubre este caso.
+Se comprobó en el emulador una respuesta real: 19.0 grados Celsius, llovizna,
+viento 5.7 km/h, observación 25/12/2026 11:45 Cusco. Estos valores son una
+observación de verificación, no datos fijos de la aplicación.
+Resultado final: 243 pruebas Flutter aprobadas y análisis sin observaciones.
+La confirmación de las capturas y la prueba manual sin red siguen pendientes.
 
 ### Lista D4 del taller
 
