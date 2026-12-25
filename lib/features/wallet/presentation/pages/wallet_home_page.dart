@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/features/github_profile/presentation/widgets/github_profile_card.dart';
 import 'package:wallet_unsaac/features/air_quality/presentation/widgets/air_quality_card.dart';
 import 'package:wallet_unsaac/features/weather/presentation/widgets/weather_card.dart';
 import '../../domain/repositories/wallet_repository.dart';
@@ -332,6 +333,8 @@ class _MovementsView extends StatelessWidget {
               const WeatherCard(),
               const SizedBox(height: 12),
               const AirQualityCard(),
+              const SizedBox(height: 12),
+              const GithubProfileCard(),
               const SizedBox(height: 12),
               FirebaseStatusCard(status: firebaseStatus),
             ],

@@ -1,5 +1,97 @@
 # Wallet UNSAAC — Sesión 7
 
+## Reto 3 S7: servicio autenticado (GitHub REST)
+
+Rama `sesion-07-reto-3`. Se eligió `GET https://api.github.com/user`, un endpoint
+autenticado de solo lectura. GithubProfile, contrato, mapper, repositorio, Bloc
+y tarjeta viven separados del clima, calidad del aire y movimientos.
+Solo se muestran login, nombre opcional y número de repositorios públicos;
+no se conservan correo, datos de repositorios privados ni JSON completo.
+
+### Configuración y transporte
+
+ApiConfig lee `GITHUB_API_TOKEN` con String.fromEnvironment. El repositorio envía
+`Authorization: Bearer` en la cabecera, nunca en la URL. Añade Accept de GitHub,
+User-Agent y X-GitHub-Api-Version=2026-03-10. El host HTTPS es fijo y se desactivan
+redirecciones para no reenviar la credencial a otro origen. Timeout: 8 segundos
+para envío y lectura completa. Las peticiones son manuales, sin reintentos
+invisibles; si falta el token ni siquiera se contacta al servidor.
+
+| Caso | Mensaje / comportamiento |
+| --- | --- |
+| Token ausente | Configurar token siguiendo las instrucciones; cero peticiones |
+| 401 | Token inválido, vencido o revocado; sin reintento automático |
+| 403 | Acceso denegado; revisar permisos, restricciones o límites; sin reintento automático |
+| 5xx | Servicio temporalmente no disponible |
+| Red / timeout / TLS | Mensaje específico, sin exponer la excepción de transporte |
+| JSON inválido | No se muestra perfil inventado |
+
+La tarjeta distingue Initial/Loading/Ready/Failure y permite Reintentar GitHub.
+Ni los mensajes ni los estados muestran el token o el cuerpo crudo del error.
+No se usa la clave de Open-Meteo como credencial de GitHub.
+
+### Configurar la credencial real localmente
+
+1. Crear un personal access token fine-grained de prueba en la cuenta propia,
+   con caducidad corta. Este endpoint no requiere permisos adicionales de un
+   token fine-grained: no conceder escritura ni acceso innecesario a repositorios.
+2. Se entrega la plantilla `config/github.local.example.json` sin credenciales.
+   La copia `config/github.local.json` es exclusivamente local y está ignorada
+   por Git. Si no existe, copiar la plantilla; no sobrescribir una copia ya configurada.
+3. Editar localmente el valor GITHUB_API_TOKEN en esa copia. No pegar el valor
+   en el chat, README, pruebas, capturas ni comandos guardados en el historial.
+4. Detener la app y ejecutar desde la raíz:
+
+```powershell
+flutter run -d emulator-5554 --dart-define-from-file=config/github.local.json
+```
+
+Dart-define-from-file suministra el mismo String.fromEnvironment de dart-define.
+Cambiar la clave requiere una nueva ejecución; hot reload no cambia esos valores.
+La clave no se guarda en SharedPreferences, en el caché del clima ni en Firestore.
+Un valor compilado puede extraerse del APK: para este ejercicio se usa un token
+limitado y temporal. No distribuir un APK que contenga un token personal;
+para una aplicación distribuida se necesita un flujo de autenticación adecuado.
+
+### Restricción y rotación
+
+Elegir caducidad corta, permisos mínimos y propietario/recurso limitado al crear
+el token. Para rotarlo: generar un nuevo token con igual o menor privilegio,
+actualizar SOLO el archivo local, recompilar y comprobar GET /user; después
+revocar el anterior en GitHub Settings > Developer settings > Personal access
+tokens. Si se expone un token, revocarlo sin esperar a las capturas. Al terminar
+la demostración, revocarlo y volver a compilar sin credenciales personales.
+Un 403 no implica siempre token incorrecto: puede responder a restricciones
+o a cuotas; repetir solicitudes sin corregir la causa no lo soluciona.
+
+Fuentes oficiales consultadas:
+[GET usuario autenticado](https://docs.github.com/en/rest/users/users#get-the-authenticated-user)
+y [gestión de tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
+### Pruebas y evidencia del reto 3
+
+19 pruebas nuevas con MockClient, Bloc y widget: cabecera Bearer, host fijo,
+sin redirecciones, token ausente, 200, 401/403 sin reintentos, 5xx, JSON/mapeo,
+timeout/red/TLS y errores que no revelan credenciales. La integración mantiene
+clima, aire y alta de movimientos con GitHub rechazado. Total acumulado:
+**285 pruebas Flutter aprobadas** y flutter analyze sin observaciones.
+
+```powershell
+flutter test test/github_profile_repository_test.dart test/github_profile_bloc_test.dart test/github_profile_card_test.dart
+flutter test
+flutter analyze
+```
+
+Para capturar un rechazo real sin usar ningún secreto, se instaló la app con
+una cadena intencionalmente inválida de demostración. Curl comprobó HTTP 401
+real. El caso 403 y el perfil exitoso están probados con respuestas controladas;
+**no se afirman como una consulta real autenticada exitosa**.
+
+Pendiente: capturas del rechazo 401, análisis/pruebas y, si se configura el token
+local, captura del perfil real. La consulta real exitosa requiere una credencial
+válida proporcionada localmente por el estudiante. No se ha suministrado ni
+incluido una clave real en el repositorio.
+
 ## Reto 2 S7: caché del último clima válido
 
 Rama `sesion-07-reto-2`. Se eligió la opción de caché **en memoria** permitida
@@ -42,7 +134,7 @@ flutter test
 flutter analyze
 ```
 
-Capturas pendientes del reto 2:
+Capturas del reto 2 confirmadas por el estudiante:
 
 1. Con red, consultar clima y capturar Respuesta en línea.
 2. Sin cerrar la app, desactivar la red solo del emulador, pulsar Actualizar
@@ -53,7 +145,7 @@ Capturas pendientes del reto 2:
 
 La prueba de desconexión del taller no sustituye estas capturas: ahora se
 verifica específicamente que el dato siga visible y esté marcado como antiguo.
-No se ha iniciado el reto 3.
+El reto 3 se desarrolla por separado en sesion-07-reto-3.
 
 ## Reto 1 S7: segunda fuente REST (calidad del aire)
 

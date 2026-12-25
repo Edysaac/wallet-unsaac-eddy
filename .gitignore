@@ -1,4 +1,6 @@
 # Miscellaneous
+# Configuración local de credenciales de servicios (solo ejemplos en Git).
+/config/*.local.json
 *.class
 *.log
 *.pyc

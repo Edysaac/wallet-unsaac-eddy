@@ -1,3 +1,5 @@
+import 'helpers/fake_github_profile_repository.dart';
+import 'package:wallet_unsaac/features/github_profile/presentation/blocs/github_profile/github_profile_bloc.dart';
 import 'helpers/fake_air_quality_repository.dart';
 import 'package:wallet_unsaac/features/air_quality/presentation/blocs/air_quality/air_quality_bloc.dart';
 import 'helpers/fake_weather_repository.dart';
@@ -34,6 +36,10 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (_) =>
+                GithubProfileBloc(repository: FakeGithubProfileRepository()),
+          ),
           BlocProvider(
             create: (_) =>
                 AirQualityBloc(repository: FakeAirQualityRepository()),

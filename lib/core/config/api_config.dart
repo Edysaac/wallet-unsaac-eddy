@@ -1,5 +1,6 @@
 /// Configuración del servicio externo en tiempo de compilación.
 abstract final class ApiConfig {
+  static const githubApiToken = String.fromEnvironment('GITHUB_API_TOKEN');
   static const airQualityBaseUrl = String.fromEnvironment(
     'AIR_QUALITY_BASE_URL',
     defaultValue: 'https://air-quality-api.open-meteo.com',
