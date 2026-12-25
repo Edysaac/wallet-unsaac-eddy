@@ -22,8 +22,8 @@ perfil GitHub autenticado con token local y resultados de análisis/pruebas.
 Las capturas permanecen en poder del estudiante para el informe. La revisión
 entre pares y la defensa personal no se declaran realizadas automáticamente.
 
-Las cuatro ramas S7 están guardadas localmente; **pendientes de publicación**
-a petición del estudiante. No se incluye `config/github.local.json`, el certificado
+Las cuatro ramas S7 fueron publicadas en GitHub el 25/12/2026 a petición
+del estudiante, conservando las ramas independientes. No se incluye `config/github.local.json`, el certificado
 local ni un APK con credenciales personales en Git. Falta preparar el informe
 editable con la plantilla usada en sesiones anteriores e insertar las imágenes.
 
