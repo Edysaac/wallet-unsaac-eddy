@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/features/air_quality/presentation/widgets/air_quality_card.dart';
 import 'package:wallet_unsaac/features/weather/presentation/widgets/weather_card.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../widgets/month_summary_dialog.dart';
@@ -329,6 +330,8 @@ class _MovementsView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const WeatherCard(),
+              const SizedBox(height: 12),
+              const AirQualityCard(),
               const SizedBox(height: 12),
               FirebaseStatusCard(status: firebaseStatus),
             ],

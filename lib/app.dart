@@ -1,4 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:wallet_unsaac/features/air_quality/data/repositories/open_meteo_air_quality_repository.dart';
+import 'package:wallet_unsaac/features/air_quality/domain/repositories/air_quality_repository.dart';
+import 'package:wallet_unsaac/features/air_quality/presentation/blocs/air_quality/air_quality_bloc.dart';
 import 'package:wallet_unsaac/features/weather/data/repositories/open_meteo_weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
@@ -114,6 +117,7 @@ class WalletApp extends StatelessWidget {
     this.repository,
     this.authRepository,
     this.weatherRepository,
+    this.airQualityRepository,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -122,11 +126,22 @@ class WalletApp extends StatelessWidget {
   final WalletRepository? repository;
   final AuthRepository? authRepository;
   final WeatherRepository? weatherRepository;
+  final AirQualityRepository? airQualityRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<AirQualityRepository>(
+          create: (_) =>
+              airQualityRepository ?? OpenMeteoAirQualityRepository(),
+          dispose: (repository) {
+            if (airQualityRepository == null &&
+                repository is OpenMeteoAirQualityRepository) {
+              repository.dispose();
+            }
+          },
+        ),
         RepositoryProvider<WeatherRepository>(
           create: (_) => weatherRepository ?? OpenMeteoWeatherRepository(),
           dispose: (repository) {
@@ -168,6 +183,11 @@ class WalletApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (context) => AirQualityBloc(
+              repository: context.read<AirQualityRepository>(),
+            ),
+          ),
           BlocProvider(
             create: (context) =>
                 WeatherBloc(repository: context.read<WeatherRepository>()),

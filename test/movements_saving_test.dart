@@ -1,3 +1,5 @@
+import 'helpers/fake_air_quality_repository.dart';
+import 'package:wallet_unsaac/features/air_quality/presentation/blocs/air_quality/air_quality_bloc.dart';
 import 'helpers/fake_weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 import 'helpers/movement_form_actions.dart';
@@ -174,6 +176,9 @@ Future<void> _openApp(
   await tester.pumpWidget(
     MultiBlocProvider(
       providers: [
+        BlocProvider(
+          create: (_) => AirQualityBloc(repository: FakeAirQualityRepository()),
+        ),
         BlocProvider(
           create: (_) => WeatherBloc(repository: FakeWeatherRepository()),
         ),

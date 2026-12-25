@@ -88,6 +88,11 @@ void main() {
       await open(tester);
       await create(tester);
       final id = (await repository.loadSummary()).movements.single.id;
+      await tester.dragUntilVisible(
+        find.byTooltip('Eliminar Beca de estudios'),
+        find.byType(ListView).first,
+        const Offset(0, 250),
+      );
       await tapVisible(tester, find.byTooltip('Eliminar Beca de estudios'));
       await tapVisible(tester, find.text('Cancelar'));
       expect((await repository.loadSummary()).movements.single.id, id);

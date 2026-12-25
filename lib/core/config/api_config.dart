@@ -1,5 +1,9 @@
 /// Configuración del servicio externo en tiempo de compilación.
 abstract final class ApiConfig {
+  static const airQualityBaseUrl = String.fromEnvironment(
+    'AIR_QUALITY_BASE_URL',
+    defaultValue: 'https://air-quality-api.open-meteo.com',
+  );
   static const openMeteoBaseUrl = String.fromEnvironment(
     'OPEN_METEO_BASE_URL',
     defaultValue: 'https://api.open-meteo.com',

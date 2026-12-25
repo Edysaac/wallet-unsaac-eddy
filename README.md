@@ -1,9 +1,74 @@
 # Wallet UNSAAC — Sesión 7
 
+## Reto 1 S7: segunda fuente REST (calidad del aire)
+
+Rama `sesion-07-reto-1`. Se integra un segundo endpoint público sin clave:
+`https://air-quality-api.open-meteo.com/v1/air-quality`, distinto del endpoint
+de pronóstico. Se eligió la calidad del aire, una de las opciones de la guía.
+Fuente de datos para Cusco: CAMS Global Atmospheric Composition Forecasts,
+expuesta por Open-Meteo; no es una medición de estación local.
+
+- Dominio independiente: AirQuality, AirQualityRepository y AirQualityException.
+- Mapper propio: valida current, fecha, PM10/PM2.5 no negativos y finitos y las
+  unidades reales `μg/m³` del JSON; no confunde miligramos con microgramos.
+- HTTP propio con Uri, latitude/longitude de Cusco, current=pm10,pm2_5,
+  timezone=America/Lima y domains=cams_global. No envía clave ni Authorization.
+- Timeout de 8 s y un reintento automático a los 400 ms para red/timeout/5xx.
+  TLS, credenciales rechazadas, 404 y JSON inválido no se reintentan solos.
+- AirQualityBloc y tarjeta propios, con inicio por Consultar aire, carga,
+  éxito, error y Reintentar aire. No se consulta al abrir el panel.
+- La configuración opcional `AIR_QUALITY_BASE_URL` no cambia OPEN_METEO_BASE_URL;
+  cada repositorio, Bloc y botón mantiene su estado independiente.
+- La UI conserva la tarjeta de clima, agrega calidad del aire antes de Firebase
+  y muestra origen, unidades, hora UTC-5, naturaleza modelada y licencia.
+
+### Origen y licencia
+
+[Documentación de calidad del aire](https://open-meteo.com/en/docs/air-quality-api),
+[licencia de Open-Meteo](https://open-meteo.com/en/licence) y
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Los datos de la API se ofrecen bajo CC BY 4.0. Se atribuye Open-Meteo y
+Copernicus Atmosphere Monitoring Service (CAMS), incluido el reconocimiento
+CAMS ENSEMBLE exigido por la documentación; Cusco utiliza CAMS global.
+La tarjeta identifica el origen, permite consultar las URLs de fuente/licencia
+y declara el redondeo a un decimal. El software del proveedor tiene licencia
+propia: no se confunde con la licencia de sus datos. Se usa el acceso público
+sin clave para este ejercicio educativo, sin afirmar que su servicio alojado
+sea gratuito para cualquier uso comercial.
+
+### Criterio de aceptación y pruebas
+
+La segunda fuente no rompe la primera ni el CRUD. La prueba de integración
+mantiene clima exitoso mientras falla calidad del aire, crea/edita/elimina un
+movimiento y recupera calidad del aire sin volver a consultar el clima.
+MockClient cubre endpoint/parámetros/unidades, 200, reintento recuperable,
+401/404/503, JSON/tipos/fecha/unidades inválidas, timeout, red y TLS.
+Las pruebas de Bloc cubren inicio manual, éxito y fallo/recuperación.
+Se añaden 16 pruebas: total 259 Flutter aprobadas; analyze sin observaciones.
+Las pruebas anteriores de pantalla directa inyectan el nuevo contrato; una
+prueba de formulario desplaza la lista antes de pulsar una fila diferida.
+
+```powershell
+flutter analyze
+flutter test
+flutter test test/air_quality_repository_test.dart test/air_quality_bloc_test.dart test/air_quality_card_test.dart
+flutter run -d emulator-5554
+```
+
+Ejemplo para probar SOLO el error de la segunda fuente, sin cambiar el clima:
+
+```powershell
+flutter run -d emulator-5554 --dart-define=AIR_QUALITY_BASE_URL=https://host-invalido.example
+```
+
+Curl verificó el JSON real antes del mapper. Capturas del reto 1 pendientes:
+calidad del aire con PM2.5/PM10 y atribución, clima funcionando junto a la
+segunda fuente y resultados de análisis/pruebas. No se han iniciado los retos 2/3.
+
 ## Taller S7: APIs REST y manejo de errores
 
-Rama `sesion-07`, creada desde el cierre de S6 (`0204876`). No se han iniciado
-los retos de ampliación. Paso 1 verificado: dependencias resueltas, 219 pruebas
+Rama `sesion-07`, creada desde el cierre de S6 (`0204876`). Taller cerrado y capturas confirmadas; el reto 1 se desarrolla
+en su rama independiente. Paso 1 verificado: dependencias resueltas, 219 pruebas
 Flutter aprobadas y análisis sin observaciones. El total de referencia de la
 guía no reemplaza nuestra suite acumulada.
 
