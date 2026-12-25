@@ -1,5 +1,32 @@
 # Wallet UNSAAC — Sesión 7
 
+## Cierre de implementación S7
+
+Taller, verificación manual y tres retos completados; capturas confirmadas por
+el estudiante. Integración fast-forward en `sesion-07` sin reescribir ni eliminar
+las ramas de los retos. Resultado: **285 pruebas Flutter aprobadas**, análisis
+sin observaciones y APK debug compilado e instalado. No se modificaron las
+reglas de Firestore durante S7. Sus 12 pruebas de S6 son un antecedente separado,
+no se contabilizan como pruebas nuevas de esta sesión.
+
+| Rama conservada | Implementación |
+| --- | --- |
+| sesion-07 | Taller y cierre integrado de los tres retos |
+| sesion-07-reto-1 | 6952571: segunda fuente REST de calidad del aire |
+| sesion-07-reto-2 | afcb0bc: caché en memoria y dato desactualizado |
+| sesion-07-reto-3 | 77202cb: servicio autenticado GitHub y errores 401/403 |
+
+Evidencias confirmadas: clima real y error/recuperación sin red, segunda fuente
+y atribución, clima en caché diferenciado del dato en línea, rechazo 401,
+perfil GitHub autenticado con token local y resultados de análisis/pruebas.
+Las capturas permanecen en poder del estudiante para el informe. La revisión
+entre pares y la defensa personal no se declaran realizadas automáticamente.
+
+Las cuatro ramas S7 están guardadas localmente; **pendientes de publicación**
+a petición del estudiante. No se incluye `config/github.local.json`, el certificado
+local ni un APK con credenciales personales en Git. Falta preparar el informe
+editable con la plantilla usada en sesiones anteriores e insertar las imágenes.
+
 ## Reto 3 S7: servicio autenticado (GitHub REST)
 
 Rama `sesion-07-reto-3`. Se eligió `GET https://api.github.com/user`, un endpoint
@@ -82,15 +109,12 @@ flutter test
 flutter analyze
 ```
 
-Para capturar un rechazo real sin usar ningún secreto, se instaló la app con
-una cadena intencionalmente inválida de demostración. Curl comprobó HTTP 401
-real. El caso 403 y el perfil exitoso están probados con respuestas controladas;
-**no se afirman como una consulta real autenticada exitosa**.
-
-Pendiente: capturas del rechazo 401, análisis/pruebas y, si se configura el token
-local, captura del perfil real. La consulta real exitosa requiere una credencial
-válida proporcionada localmente por el estudiante. No se ha suministrado ni
-incluido una clave real en el repositorio.
+Se comprobó un HTTP 401 real con una credencial ficticia y el estudiante
+confirmó su captura. Después configuró su token en el archivo local ignorado,
+comprobó el perfil autenticado real y confirmó la captura de éxito. El 403 se
+verificó con MockClient/Bloc/widget, no se afirma una captura de 403 real.
+Las capturas de análisis/pruebas también fueron confirmadas. No se leyó ni se
+incluyó el valor del token real en los commits o en este documento.
 
 ## Reto 2 S7: caché del último clima válido
 
