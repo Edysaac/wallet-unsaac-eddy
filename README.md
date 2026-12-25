@@ -1,5 +1,60 @@
 # Wallet UNSAAC — Sesión 7
 
+## Reto 2 S7: caché del último clima válido
+
+Rama `sesion-07-reto-2`. Se eligió la opción de caché **en memoria** permitida
+por la guía. WeatherBloc conserva solo la entidad Weather de la última respuesta
+válida mientras vive el Bloc. No se guarda JSON crudo, cabeceras, API keys ni
+se escriben datos de clima en SharedPreferences o Firestore. Al cerrar/reiniciar
+completamente la aplicación se pierde la caché; no se promete persistencia en disco.
+La caché se aplica al clima; calidad del aire conserva su flujo independiente
+del reto 1, sin caché añadida en esta etapa.
+
+Cada consulta sigue intentando la red con la política acotada del taller.
+Tras un fallo de red, timeout o servidor, si existe un Weather válido se emite
+WeatherReady con isStale y el mensaje del fallo. La tarjeta mantiene temperatura,
+condición, viento y fecha originales, muestra **Desactualizado · dato en caché**
+y ofrece **Reintentar clima**. Una respuesta exitosa reemplaza la caché,
+retira el aviso y se identifica como **Respuesta en línea**.
+
+Un primer fallo sin caché sigue mostrando error y Reintentar, sin inventar datos.
+Fallar varias veces no reemplaza el último dato válido. Una respuesta malformada,
+una credencial rechazada o un error TLS no se ocultan con la caché: mantienen
+el mensaje de error específico. La fecha mostrada es la observación del dato,
+no una hora de actualización ficticia cuando falla la consulta.
+
+La API key no se guarda porque no es un dato del clima, no es necesaria para
+consultar Open-Meteo público y no debe mezclarse con contenido reutilizable.
+String.fromEnvironment y Authorization continúan exclusivamente en configuración
+y transporte; el objeto Weather no tiene ningún campo de credenciales.
+
+### Verificación y capturas del reto 2
+
+Siete pruebas nuevas cubren fallback por red/timeout/5xx, reintentos fallidos,
+recuperación, fecha conservada, ausencia de caché previa, errores no ocultados,
+sustitución por el último dato válido, pérdida al cerrar el Bloc y las marcas
+distinguibles en la tarjeta. Suite acumulada: **266 pruebas Flutter aprobadas**;
+flutter analyze sin observaciones.
+
+```powershell
+flutter test test/weather_cache_test.dart
+flutter test
+flutter analyze
+```
+
+Capturas pendientes del reto 2:
+
+1. Con red, consultar clima y capturar Respuesta en línea.
+2. Sin cerrar la app, desactivar la red solo del emulador, pulsar Actualizar
+   clima y capturar los datos conservados con Desactualizado y Reintentar clima.
+3. Restablecer la red, pulsar Reintentar clima y capturar Respuesta en línea
+   sin aviso de caché. No es necesario que el valor cambie para verificar éxito.
+4. Salida de flutter test y flutter analyze.
+
+La prueba de desconexión del taller no sustituye estas capturas: ahora se
+verifica específicamente que el dato siga visible y esté marcado como antiguo.
+No se ha iniciado el reto 3.
+
 ## Reto 1 S7: segunda fuente REST (calidad del aire)
 
 Rama `sesion-07-reto-1`. Se integra un segundo endpoint público sin clave:
@@ -61,9 +116,9 @@ Ejemplo para probar SOLO el error de la segunda fuente, sin cambiar el clima:
 flutter run -d emulator-5554 --dart-define=AIR_QUALITY_BASE_URL=https://host-invalido.example
 ```
 
-Curl verificó el JSON real antes del mapper. Capturas del reto 1 pendientes:
-calidad del aire con PM2.5/PM10 y atribución, clima funcionando junto a la
-segunda fuente y resultados de análisis/pruebas. No se han iniciado los retos 2/3.
+Curl verificó el JSON real antes del mapper. Capturas del reto 1 confirmadas
+por el estudiante: PM2.5/PM10 y atribución, clima y segunda fuente funcionando
+juntos y resultados de análisis/pruebas.
 
 ## Taller S7: APIs REST y manejo de errores
 

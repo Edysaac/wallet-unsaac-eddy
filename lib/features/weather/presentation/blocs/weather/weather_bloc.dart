@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../domain/entities/weather.dart';
 import '../../../domain/failures/weather_failure.dart';
 import '../../../domain/repositories/weather_repository.dart';
 import 'weather_event.dart';
@@ -10,6 +11,9 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     on<WeatherRetryRequested>(_onRequested);
   }
   final WeatherRepository repository;
+  // Solo datos de dominio válidos; nunca cabeceras, JSON crudo ni API keys.
+  // Su vida útil es la de este Bloc: no persiste al cerrar la aplicación.
+  Weather? _lastValidWeather;
 
   Future<void> _onRequested(
     WeatherEvent event,
@@ -19,9 +23,23 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     emit(const WeatherLoading());
     try {
       final weather = await repository.fetchCurrentWeather();
-      if (!emit.isDone) emit(WeatherReady(weather));
+      if (emit.isDone) return;
+      _lastValidWeather = weather;
+      emit(WeatherReady(weather));
     } on WeatherException catch (error) {
-      if (!emit.isDone) emit(WeatherFailure(error.message, error.reason));
+      if (emit.isDone) return;
+      final cached = _lastValidWeather;
+      final unavailable =
+          error.reason == WeatherFailureReason.network ||
+          error.reason == WeatherFailureReason.timeout ||
+          error.reason == WeatherFailureReason.server;
+      if (cached != null && unavailable) {
+        emit(
+          WeatherReady(cached, isStale: true, refreshMessage: error.message),
+        );
+      } else {
+        emit(WeatherFailure(error.message, error.reason));
+      }
     } on Exception {
       if (!emit.isDone) {
         emit(

@@ -55,27 +55,60 @@ class WeatherCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                WeatherReady(:final weather) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      '${weather.temperatureC.toStringAsFixed(1)} °C',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    Text(weather.condition),
-                    Text(
-                      'Viento: ${weather.windSpeedKmh.toStringAsFixed(1)} km/h',
-                    ),
-                    Text(
-                      'Observación: ${_date(weather.observedAt)} · Cusco (UTC−5)',
-                    ),
-                    TextButton.icon(
-                      onPressed: () => bloc.add(const WeatherRequested()),
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Actualizar clima'),
-                    ),
-                  ],
-                ),
+                WeatherReady(
+                  :final weather,
+                  :final isStale,
+                  :final refreshMessage,
+                ) =>
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            isStale ? Icons.history : Icons.cloud_done_outlined,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              isStale
+                                  ? 'Desactualizado · dato en caché'
+                                  : 'Respuesta en línea',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (isStale && refreshMessage != null)
+                        Text(refreshMessage),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${weather.temperatureC.toStringAsFixed(1)} °C',
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      Text(weather.condition),
+                      Text(
+                        'Viento: ${weather.windSpeedKmh.toStringAsFixed(1)} km/h',
+                      ),
+                      Text(
+                        'Observación: ${_date(weather.observedAt)} · Cusco (UTC−5)',
+                      ),
+                      TextButton.icon(
+                        onPressed: () => bloc.add(
+                          isStale
+                              ? const WeatherRetryRequested()
+                              : const WeatherRequested(),
+                        ),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          isStale ? 'Reintentar clima' : 'Actualizar clima',
+                        ),
+                      ),
+                    ],
+                  ),
                 WeatherFailure(:final message) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

@@ -17,10 +17,12 @@ final class WeatherLoading extends WeatherState {
 }
 
 final class WeatherReady extends WeatherState {
-  const WeatherReady(this.weather);
+  const WeatherReady(this.weather, {this.isStale = false, this.refreshMessage});
   final Weather weather;
+  final bool isStale;
+  final String? refreshMessage;
   @override
-  List<Object?> get props => [weather];
+  List<Object?> get props => [weather, isStale, refreshMessage];
 }
 
 final class WeatherFailure extends WeatherState {
