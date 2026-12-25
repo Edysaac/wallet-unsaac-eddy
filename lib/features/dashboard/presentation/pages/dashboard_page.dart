@@ -11,6 +11,7 @@ import '../../domain/entities/dashboard_data.dart';
 import '../widgets/dashboard_charts.dart';
 import '../../domain/entities/expense_comparison.dart';
 import '../widgets/expense_comparison_card.dart';
+import '../widgets/dashboard_csv_export.dart';
 
 typedef _PanelSource = ({WalletSummary? summary, bool loading, String? error});
 
@@ -245,6 +246,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   '${data.movementCount} movimientos en el período seleccionado',
                 ),
                 const SizedBox(height: 20),
+                DashboardCsvExport(data: data, hidden: hidden),
                 if (!hidden) ...[
                   ExpenseComparisonCard(
                     comparison: _comparison!,

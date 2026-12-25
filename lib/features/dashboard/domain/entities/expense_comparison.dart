@@ -39,7 +39,8 @@ class ExpenseComparison extends Equatable {
       if (date.year == target.year && date.month == target.month) {
         current += movement.amount;
       }
-      if (date.year == previousMonth.year && date.month == previousMonth.month) {
+      if (date.year == previousMonth.year &&
+          date.month == previousMonth.month) {
         previous += movement.amount;
       }
     }

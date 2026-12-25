@@ -140,7 +140,30 @@ resumen/filtro y no consulta nuevamente Firestore.
 Pruebas de aumento conocido, disminución, igualdad, ceros, cambio de año,
 papelera, ingresos excluidos, meses sin registros y representación visual;
 comprobaciones del panel para cambio de fechas y privacidad.
-Verificación: 311 pruebas aprobadas. Capturas del reto 2 pendientes de confirmación.
+Verificación: 311 pruebas aprobadas. Capturas del reto 2 confirmadas.
+
+### Reto 3: categorías y totales en CSV
+
+Rama `sesion-08-reto-3`. Se utiliza la alternativa de portapapeles de la guía,
+sin añadir dependencias. El botón Copiar categorías en CSV exporta exactamente
+DashboardData.byCategory: respeta tipo y fechas, orden y exclusión de papelera.
+Formato: cabecera `categoria,total`, coma como separador, totales con dos
+decimales y punto sin moneda/separador de miles, filas CRLF y categorías entre
+comillas dobles. Las comillas internas se duplican; se conservan Unicode,
+comas y saltos de línea. Categorías que podrían ser fórmulas se prefijan con
+apóstrofo solo en la copia CSV, sin alterar los datos originales.
+
+Solo se copian categorías y totales; no títulos, fechas de movimientos, IDs,
+credenciales, datos personales, comparación mensual ni series diarias.
+La explicación aparece junto al botón. Al ocultar montos o no haber datos se
+deshabilita copiar; mientras copia se evita repetir la operación. Se informa
+el éxito o el fallo recuperable del portapapeles. No genera archivos ni envía
+datos a servicios externos; el usuario puede pegar el texto donde decida.
+
+Pruebas de formato exacto, filtros, vacío, escape de caracteres y fórmulas,
+integridad del agregado, copia, privacidad, fallo y reintento.
+Verificación: 314 pruebas aprobadas y flutter analyze sin incidencias.
+Capturas del reto 3 pendientes de confirmación.
 
 Capturas sugeridas: indicadores/circular, barras y leyenda, filtro de tipo,
 rango de fechas y un rango sin movimientos; resultados de analyze y test.
