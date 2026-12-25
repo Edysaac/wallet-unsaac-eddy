@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/features/weather/presentation/widgets/weather_card.dart';
 import '../../domain/repositories/wallet_repository.dart';
 import '../widgets/month_summary_dialog.dart';
 import 'trash_page.dart';
@@ -324,7 +325,14 @@ class _MovementsView extends StatelessWidget {
           hideAmounts: privacy.hidden,
           onCreate: () => _addMovement(context, MovementType.income),
           onEdit: (movement) => _editMovement(context, movement),
-          footer: FirebaseStatusCard(status: firebaseStatus),
+          footer: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const WeatherCard(),
+              const SizedBox(height: 12),
+              FirebaseStatusCard(status: firebaseStatus),
+            ],
+          ),
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

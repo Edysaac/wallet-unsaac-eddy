@@ -1,3 +1,5 @@
+import 'helpers/fake_weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +39,9 @@ void main() {
         value: repository,
         child: MultiBlocProvider(
           providers: [
+            BlocProvider(
+              create: (_) => WeatherBloc(repository: FakeWeatherRepository()),
+            ),
             BlocProvider(create: (_) => ThemeCubit(preferences: prefs)),
             BlocProvider(create: (_) => PrivacyCubit()),
             BlocProvider(
@@ -81,6 +86,9 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (_) => WeatherBloc(repository: FakeWeatherRepository()),
+          ),
           BlocProvider(
             create: (_) =>
                 ThemeCubit(preferences: prefs, initialMode: ThemeMode.dark),

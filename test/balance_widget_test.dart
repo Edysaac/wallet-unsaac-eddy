@@ -1,3 +1,5 @@
+import 'helpers/fake_weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -30,6 +32,9 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (_) => WeatherBloc(repository: FakeWeatherRepository()),
+          ),
           BlocProvider(create: (_) => ThemeCubit(preferences: prefs)),
           BlocProvider(create: (_) => PrivacyCubit()),
           BlocProvider(

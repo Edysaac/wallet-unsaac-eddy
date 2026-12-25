@@ -1,4 +1,109 @@
-# Wallet UNSAAC — Sesión 6
+# Wallet UNSAAC — Sesión 7
+
+## Taller S7: APIs REST y manejo de errores
+
+Rama `sesion-07`, creada desde el cierre de S6 (`0204876`). No se han iniciado
+los retos de ampliación. Paso 1 verificado: dependencias resueltas, 219 pruebas
+Flutter aprobadas y análisis sin observaciones. El total de referencia de la
+guía no reemplaza nuestra suite acumulada.
+
+### Pasos 2 a 6: dependencia, configuración, dominio y HTTP
+
+Se declara `http: ^1.6.0` como dependencia directa. ApiConfig concentra la URL,
+la clave opcional y Cusco (-13.5318, -71.9675). El dominio Weather y
+WeatherRepository no importan HTTP ni JSON. OpenMeteoMapper valida current,
+números finitos, viento no negativo, código entero y fecha interpretable;
+una fecha inválida se rechaza, en lugar de inventar la hora actual.
+Los códigos WMO se convierten a una condición legible.
+
+Origen: [Open-Meteo](https://open-meteo.com/en/docs).
+Endpoint: `https://api.open-meteo.com/v1/forecast`. GET mediante Uri.replace,
+parámetros latitude, longitude, current (temperature_2m,
+relative_humidity_2m, wind_speed_10m, weather_code), timezone=America/Lima;
+cabecera Accept: application/json. Curl verificó una respuesta real antes
+de implementar el mapper. Unidades de consulta predeterminadas: grados Celsius
+y km/h; fecha observada en Cusco (UTC-5). La UI atribuye el origen a Open-Meteo.
+
+| Motivo | Mensaje | Reintento automático |
+| --- | --- | --- |
+| Red | Sin conexión. Revisa tu red e inténtalo de nuevo. | Sí |
+| Timeout | El servicio tardó demasiado. Inténtalo de nuevo. | Sí |
+| 401 / 403 | El servicio rechazó la credencial de acceso. | No |
+| 404 | No se encontró el recurso solicitado. | No |
+| 5xx | El servicio externo no está disponible en este momento. | Sí |
+| JSON / estructura inválida | La respuesta del servicio no tiene el formato esperado. | No |
+| Otro estado | Ocurrió un error inesperado. (HTTP código) | No |
+
+Política: timeout de 8 segundos por petición; un único reintento automático
+tras 400 ms para errores transitorios (máximo dos intentos por acción).
+La UI siempre permite reintentar manualmente tras un fallo. No se imprimen
+respuestas, URLs con credenciales ni cabeceras Authorization. El cliente creado
+por el repositorio se cierra al liberar su provider; los clientes inyectados
+son responsabilidad del llamador.
+
+### Pasos 7 a 12: Bloc, tarjeta, integración y pruebas
+
+WeatherBloc expone Initial, Loading, Ready y Failure; WeatherRequested y
+WeatherRetryRequested consultan el contrato, sin conocer HTTP. No se consulta
+al construir la pantalla. Durante Loading se ignoran peticiones duplicadas.
+WeatherCard aparece después de los movimientos y antes de FirebaseStatusCard.
+Ofrece Consultar clima, temperatura/condición/viento/hora observada, Actualizar
+clima y Reintentar. MovementsBloc y WalletRepository permanecen independientes:
+un error del clima no altera el saldo ni impide el CRUD. La prueba de
+integración agrega un movimiento mientras el clima falla y luego recupera
+el clima sin cambiar el saldo financiero.
+
+Pruebas: MockClient valida 200, parámetros y cabeceras, 500 recuperable,
+401/403/404/400 y 5xx persistentes, JSON inválido, estructura/tipos/fecha,
+timeout y red. Bloc verifica éxito, fallo, reintento y consultas duplicadas.
+Widget verifica inicio manual, carga, éxito, fallo y desacoplamiento financiero.
+Total: 23 pruebas nuevas incluidas en las 242 Flutter; no son adicionales
+al acumulado. Las pruebas no dependen de la red real. Verificación automática:
+242 pruebas aprobadas y flutter analyze sin observaciones.
+
+```powershell
+flutter analyze
+flutter test
+flutter test test/weather_repository_test.dart test/weather_bloc_test.dart test/weather_card_test.dart
+flutter run -d emulator-5554
+```
+
+### Pasos 10 y 13: configuración y evidencia manual
+
+```powershell
+flutter run -d emulator-5554 --dart-define=OPEN_METEO_BASE_URL=https://host-invalido.example
+```
+
+La clave opcional se lee de OPEN_METEO_API_KEY mediante String.fromEnvironment;
+Open-Meteo público no necesita clave, por lo que se deja vacía. No incluir valores
+reales en el código, capturas ni README. Solo si se inyecta un valor se envía
+Authorization: Bearer. Dart-define evita subir el valor al código fuente, pero
+no convierte una credencial compilada en un secreto inaccesible.
+
+**Pendiente de captura manual**: tarjeta inicial y consulta real exitosa.
+Después se probará URL inválida o red desconectada: consultar, capturar error
+y Reintentar, comprobar CRUD disponible y recuperar la red para obtener éxito.
+Si se cambia dart-define hay que detener y ejecutar de nuevo; hot reload no
+cambia la URL compilada. Una URL permanentemente inválida no se corrige con
+Reintentar: hay que volver a la URL correcta. No se declara esta evidencia
+manual completada hasta confirmación del estudiante.
+
+### Lista D4 del taller
+
+- [x] HTTP, Uri, parámetros, timeout y errores traducidos.
+- [x] JSON transformado a dominio y WeatherException.
+- [x] Reintentos automáticos acotados y manuales.
+- [x] Configuración con dart-define; clave pública innecesaria y no incrustada.
+- [x] Firestore y servicio externo desacoplados.
+- [x] Pruebas de repositorio, Bloc y tarjeta.
+- [ ] Insertar evidencias del clima exitoso, servidor apagado y recuperación.
+- [ ] Verificación manual final y revisión personal/entre pares.
+
+Documentación técnica consultada: [http 1.6.0](https://pub.dev/packages/http/versions/1.6.0)
+y [Open-Meteo](https://open-meteo.com/en/docs). Los apartados siguientes conservan
+el historial de las sesiones anteriores.
+
+## Historial: Sesión 6
 
 ## Taller S6: CRUD reactivo y estados de interfaz
 

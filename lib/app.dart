@@ -1,4 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:wallet_unsaac/features/weather/data/repositories/open_meteo_weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/firestore_wallet_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,6 +113,7 @@ class WalletApp extends StatelessWidget {
     this.initialMode = ThemeMode.system,
     this.repository,
     this.authRepository,
+    this.weatherRepository,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -117,11 +121,21 @@ class WalletApp extends StatelessWidget {
   final ThemeMode initialMode;
   final WalletRepository? repository;
   final AuthRepository? authRepository;
+  final WeatherRepository? weatherRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
+        RepositoryProvider<WeatherRepository>(
+          create: (_) => weatherRepository ?? OpenMeteoWeatherRepository(),
+          dispose: (repository) {
+            if (weatherRepository == null &&
+                repository is OpenMeteoWeatherRepository) {
+              repository.dispose();
+            }
+          },
+        ),
         RepositoryProvider<AuthRepository>(
           create: (_) =>
               authRepository ??
@@ -154,6 +168,10 @@ class WalletApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (context) =>
+                WeatherBloc(repository: context.read<WeatherRepository>()),
+          ),
           BlocProvider(
             lazy: false,
             create: (context) =>
