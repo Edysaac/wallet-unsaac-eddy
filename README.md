@@ -96,7 +96,7 @@ flutter run -d emulator-5554 --dart-define-from-file=config/github.local.json
 - [x] Pestaña Panel privada sin quitar Ajustes.
 - [x] Pruebas, análisis y justificación de rendimiento.
 - [x] Confirmación de capturas del panel, filtros, vacío y verificación.
-- [ ] Retos en ramas independientes, después de verificar este taller.
+- [x] Tres retos en ramas independientes y capturas confirmadas.
 
 ### Reto 1: saldo acumulado por día
 
@@ -163,7 +163,16 @@ datos a servicios externos; el usuario puede pegar el texto donde decida.
 Pruebas de formato exacto, filtros, vacío, escape de caracteres y fórmulas,
 integridad del agregado, copia, privacidad, fallo y reintento.
 Verificación: 314 pruebas aprobadas y flutter analyze sin incidencias.
-Capturas del reto 3 pendientes de confirmación.
+Capturas del reto 3 confirmadas por el estudiante.
+
+### Cierre de la sesión 8
+
+La rama sesion-08 integra taller y tres retos. Se conservan los puntos de
+entrega sesion-08-reto-1 (449323d), sesion-08-reto-2 (6337bce) y
+sesion-08-reto-3 (1d43f52). Todas las capturas fueron confirmadas por el
+estudiante; se reservarán espacios para insertarlas en el informe Word.
+Resultado final: 314 pruebas aprobadas, análisis limpio y aplicación Android
+compilada e instalada. No se generaron archivos .log de comandos.
 
 Capturas sugeridas: indicadores/circular, barras y leyenda, filtro de tipo,
 rango de fechas y un rango sin movimientos; resultados de analyze y test.
