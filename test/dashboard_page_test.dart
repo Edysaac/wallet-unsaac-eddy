@@ -23,6 +23,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.d
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 import 'helpers/fake_auth_repository.dart';
 import 'dashboard_calculator_test.dart' show dashboardSummary;
+import 'package:wallet_unsaac/features/dashboard/presentation/widgets/expense_comparison_card.dart';
 
 Future<MovementsBloc> openDashboard(
   WidgetTester tester,
@@ -156,6 +157,7 @@ void main() {
     );
     expect(find.text('S/ 1,650.00'), findsWidgets);
     expect(find.text('S/ 1,100.00'), findsOneWidget);
+    expect(find.text('+20.0 % · Aumento'), findsOneWidget);
     expect(find.byType(PieChart), findsOneWidget);
     expect(find.byType(BarChart), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('dashboard_filter_expense')));
@@ -196,8 +198,13 @@ void main() {
       find.text('2 movimientos en el período seleccionado'),
       findsOneWidget,
     );
+    expect(
+      find.text('Sin base porcentual: el mes anterior no tuvo egresos.'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('dashboard_clear_range')));
     await tester.pumpAndSettle();
+    expect(find.text('+20.0 % · Aumento'), findsOneWidget);
     expect(
       find.text('3 movimientos en el período seleccionado'),
       findsOneWidget,
@@ -320,6 +327,7 @@ void main() {
     await tester.tap(find.byTooltip('Ocultar montos del panel'));
     await tester.pumpAndSettle();
     expect(find.text('S/ 1,100.00'), findsNothing);
+    expect(find.byType(ExpenseComparisonCard), findsNothing);
     expect(find.byType(PieChart), findsNothing);
     expect(
       find.text('Montos y gráficas ocultos por privacidad.'),

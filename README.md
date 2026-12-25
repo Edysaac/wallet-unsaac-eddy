@@ -118,7 +118,29 @@ Cuatro pruebas nuevas verifican datos conocidos desordenados con varias horas
 del mismo día, cambio de año, negativos, filtros y papelera, listas inmutables,
 coherencia final, coordenadas, privacidad, vacío y un día de saldo cero.
 Verificación: 306 pruebas aprobadas y flutter analyze sin incidencias.
-Capturas del reto 1 pendientes de confirmación.
+Capturas del reto 1 confirmadas por el estudiante.
+
+### Reto 2: variación mensual de egresos
+
+Rama `sesion-08-reto-2`. ExpenseComparison calcula en el dominio
+`(actual - anterior) / anterior * 100`. Compara meses calendario completos,
+incluido el cambio de enero a diciembre del año anterior; solo egresos activos.
+Mes de referencia: fecha final del filtro o, sin ella, mes más reciente con
+movimientos activos. No se sustituye el mes anterior sin registros por otro
+mes más antiguo. La tarjeta explica que esta comparación independiente no
+recorta días ni aplica el filtro de tipo del resto del panel.
+
+Ambos meses en cero: 0 %, sin cambios. Anterior cero y actual positivo:
+sin base porcentual (no se inventa 100 % ni infinito). Actual cero con anterior
+positivo: -100 %. Se muestran flechas, porcentaje con signo, texto de aumento,
+disminución o estabilidad y ambos importes. Sin actividad se informa el vacío.
+La privacidad oculta también esta tarjeta. El cálculo se reutiliza con el
+resumen/filtro y no consulta nuevamente Firestore.
+
+Pruebas de aumento conocido, disminución, igualdad, ceros, cambio de año,
+papelera, ingresos excluidos, meses sin registros y representación visual;
+comprobaciones del panel para cambio de fechas y privacidad.
+Verificación: 311 pruebas aprobadas. Capturas del reto 2 pendientes de confirmación.
 
 Capturas sugeridas: indicadores/circular, barras y leyenda, filtro de tipo,
 rango de fechas y un rango sin movimientos; resultados de analyze y test.

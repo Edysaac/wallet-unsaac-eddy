@@ -9,6 +9,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
 import '../../domain/entities/dashboard_data.dart';
 import '../widgets/dashboard_charts.dart';
+import '../../domain/entities/expense_comparison.dart';
+import '../widgets/expense_comparison_card.dart';
 
 typedef _PanelSource = ({WalletSummary? summary, bool loading, String? error});
 
@@ -27,12 +29,14 @@ class _DashboardPageState extends State<DashboardPage> {
   WalletSummary? _cachedSummary;
   DashboardFilter? _cachedFilter;
   DashboardData? _cachedData;
+  ExpenseComparison? _comparison;
 
   DashboardData _data(WalletSummary summary) {
     if (_cachedData == null ||
         _cachedSummary != summary ||
         _cachedFilter != _filter) {
       _cachedData = DashboardCalculator.build(summary, filter: _filter);
+      _comparison = ExpenseComparison.calculate(summary, month: _filter.to);
       _cachedSummary = summary;
       _cachedFilter = _filter;
     }
@@ -241,6 +245,15 @@ class _DashboardPageState extends State<DashboardPage> {
                   '${data.movementCount} movimientos en el período seleccionado',
                 ),
                 const SizedBox(height: 20),
+                if (!hidden) ...[
+                  ExpenseComparisonCard(
+                    comparison: _comparison!,
+                    hasMovements: source.summary!.movements.any(
+                      (m) => m.deletedAt == null,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (hidden)
                   const Card(
                     child: Padding(
