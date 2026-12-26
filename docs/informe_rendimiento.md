@@ -43,8 +43,8 @@ a una estadística de múltiples recorridos controlados.
 Existe evidencia de un frame lento de rasterización. **No se ha identificado
 todavía su causa ni una gráfica concreta responsable.** Un cálculo en otro
 isolate no soluciona por sí mismo trabajo de Raster: no hay base para añadir
-`compute` a partir de estos datos. Tampoco se añade `RepaintBoundary` solo por
-la presencia de barras rojas; falta observar el repintado y su alcance.
+`compute` a partir de estos datos. La presencia de barras rojas no demuestra
+por sí sola que un RepaintBoundary vaya a mejorar el resultado.
 
 Los tiempos incluyen las condiciones del emulador, GPU virtualizada y carga
 del equipo. No se extrapolan a rendimiento de un dispositivo físico ni se
@@ -63,7 +63,30 @@ presenta 44 FPS como tasa constante de la aplicación.
 6. Registrar números, capturas, decisión y limitaciones. Si no hay mejora
    reproducible, no afirmar optimización ni conservar complejidad innecesaria.
 
-Todavía **no hay resultado después de una optimización**, ni se declara
-completado el paso 10. Este documento se actualizará con la evidencia real.
+## Diagnóstico complementario recibido y prueba acotada
+
+Con Trace paints activado, la captura del frame 741 muestra **UI Jank Detected**,
+Paint **40,4 ms**, Raster **7,2 ms** y promedio visible **40 FPS**.
+Timeline Events muestra `PAINT (root)`, `PAINT` y `RenderSingleChildViewport`.
+Esto registra repintado en el área desplazable, pero no cuantifica todavía el
+coste individual de cada gráfica. El trazado añade sobrecarga: los 40 FPS no
+constituyen una regresión respecto de la captura inicial sin instrumentación.
+
+Se preparó una intervención experimental: un RepaintBoundary alrededor de cada
+DashboardChartFrame, para separar la tarjeta y sus gráficas del repintado del
+viewport. No altera datos, cálculos ni filtros. Hipótesis: evitar propagación de
+repintados entre tarjetas durante desplazamiento/animaciones. Aún **no está
+demostrada** y añade capas; debe retirarse si la comparación no muestra utilidad.
+No se presenta como solución confirmada a los 25,6 ms de Raster.
+
+Verificación de la intervención: flutter analyze sin incidencias y 31 pruebas
+de dominio, panel, casos límite, comparación mensual y CSV aprobadas. No se
+añadió una prueba que simplemente compruebe la existencia del wrapper.
+
+La nueva compilación profile debe medirse con Trace paints desactivado y el
+mismo conjunto de siete movimientos. Abrir el Panel una vez para calentar,
+volver a Billetera, limpiar la grabación y repetir el recorrido indicado.
+Todavía **no hay resultado posterior**, ni se declara completado el paso 10.
+La captura de un solo frame no permite afirmar una mejora porcentual global.
 
 Referencia: [Performance view de Flutter](https://docs.flutter.dev/tools/devtools/performance).
