@@ -194,8 +194,12 @@ los reportes temporales se eliminan y no se crean .log dentro del proyecto.
 Resultado: **20 apariciones históricas y 5 actuales**, exclusivamente regla
 gcp-api-key en lib/firebase_options.dart. No se detectó PAT ni clave privada
 en el alcance escaneado. Las coincidencias son configuración cliente Firebase,
-no automáticamente una credencial secreta. **Pendiente confirmar restricciones
-de APIs en Google Cloud para cerrar su clasificación**. Se conserva código de
+no automáticamente una credencial secreta. El estudiante aportó la captura de
+Credenciales y lista restringida Android de 25 APIs, sin Generative Language API.
+Se documenta la clasificación y queda revisar mínimo privilegio de APIs no
+usadas antes de publicar. No se identificó una credencial privada que deba
+rotarse a partir de esas detecciones; no se garantiza ausencia absoluta.
+Se conserva código de
 salida 1 y los avisos: no se ocultan con excepciones ni se declara cero secretos.
 No se rotaron claves ni se reescribieron ramas sin verificar una exposición real.
 El [informe de escaneo](docs/escaneo_secretos.md) contiene proceso, requisitos,

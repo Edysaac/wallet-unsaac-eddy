@@ -6,7 +6,8 @@ Revisión local del código y archivos versionados de `sesion-09`. No equivale a
 auditoría MASVS completa ni certificación. No se modificaron reglas publicadas,
 cuentas, permisos del proyecto Firebase ni tokens. No se imprimió ni se abrió
 el contenido del archivo local de credenciales. El escaneo automatizado de todo
-el historial corresponde al reto 3 y todavía está pendiente.
+el historial se ejecutó en el reto 3; sus resultados y límites constan en el
+informe específico.
 
 | Control | Comprobación local / estado |
 | --- | --- |
@@ -83,8 +84,10 @@ No se crean registros .log para esta actividad.
 - Documento local: revisión y comandos anteriores, disponibles para captura.
 - Reto 1: 20 pruebas de reglas aprobadas en emulador; captura del resultado confirmada.
 - Reto 3: historial y árbol no ignorado escaneados con Gitleaks; 20 avisos
-  históricos y 5 actuales de configuración Firebase. Restricciones de APIs
-  pendientes de confirmar; ver [escaneo_secretos.md](escaneo_secretos.md).
+  históricos y 5 actuales clasificados como configuración cliente Firebase.
+  El estudiante aportó la lista restringida de Android, sin Generative Language
+  API. Queda revisar mínimo privilegio de las APIs adicionales antes de publicar;
+  ver [escaneo_secretos.md](escaneo_secretos.md).
 - Firma release, diseño de credenciales de producción y revisión por pares:
   no completados por esta actividad.
 

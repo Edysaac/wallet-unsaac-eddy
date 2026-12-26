@@ -85,7 +85,7 @@ def main():
         print('Excluye credenciales locales ignoradas, cachés, dependencias y objetos Git no alcanzables.')
         print('Los reportes temporales se eliminan al terminar; no se generan .log del proyecto.')
         if total_findings:
-            print('RESULTADO: HAY AVISOS QUE REQUIEREN CLASIFICACIÓN. No se declara cero secretos.')
+            print('RESULTADO: HAY AVISOS. Consultar la clasificación en docs/escaneo_secretos.md; no se declara cero secretos.')
             return 1
         print('RESULTADO: SIN DETECCIONES en el alcance y reglas utilizados; no es garantía absoluta.')
         return 0

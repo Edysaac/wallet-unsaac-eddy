@@ -72,10 +72,29 @@ solas el acceso a datos, y pueden publicarse si se usan exclusivamente con las
 APIs Firebase y tienen restricciones apropiadas. No son equivalentes a un PAT
 personal, contraseña ni clave privada de una cuenta de servicio.
 
-**Pendiente externo:** confirmar en Google Cloud → APIs y servicios →
-Credenciales que las claves estén restringidas a las APIs Firebase necesarias
-y no habiliten APIs ajenas como Gemini. Esta configuración remota no se puede
-deducir del archivo local. No compartir ni capturar sus valores.
+**Evidencia externa recibida:** la captura de Credenciales muestra claves iOS,
+Android y Browser creadas por Firebase, cada una restringida a 25 APIs. Al revisar
+Android, el estudiante compartió la lista: Cloud Datastore, Cloud Firestore,
+Cloud Logging, Cloud SQL Admin, Cloud Storage for Firebase, FCM Registration,
+Firebase AI Logic, App Check, App Distribution, App Hosting, App Testers,
+Hosting, In-App Messaging, Installations, Management, ML, Phone Number
+Verification, Realtime Database Management, Remote Config, Remote Config
+Realtime, Rules, SQL Connect, Identity Toolkit, ML Kit y Token Service.
+
+La lista aportada no contiene Generative Language API. Firebase AI Logic y
+Cloud Logging sí aparecen en la tabla oficial de APIs relacionadas con Firebase:
+no se confunden con una clave secreta directa de Gemini. Las coincidencias se
+clasifican como configuración cliente Firebase, no como PAT o clave privada.
+La evidencia se recibió del estudiante; no se consultaron valores de claves
+ni la configuración remota mediante la API de administración.
+
+**Hallazgo de endurecimiento:** 25 APIs es más amplio que el uso actual de
+Wallet (Auth y Firestore). Antes de publicar, evaluar qué entradas adicionales,
+como Cloud SQL Admin y servicios no utilizados, se necesitan realmente y
+reducirlas solo después de probar. No se afirma que todas las APIs de esa lista
+sean necesarias ni que se hayan auditado a fondo restricciones de aplicación,
+cuotas o App Check. La lista detallada de iOS/Browser no se revisó por separado;
+su captura confirma el número de restricciones, no que sean idénticas.
 
 No se rotaron claves de forma automática ni se borró su configuración, pues
 eso puede interrumpir la app y los avisos no prueban por sí mismos una exposición
@@ -105,10 +124,13 @@ inspección de archivos y archivos anidados hasta profundidad 2 por el detector.
 
 ## Evidencia y estado de aceptación
 
-Captura requerida: salida del wrapper con ambos conteos, rutas y aviso de revisión,
-sin valores de credenciales. **Escaneo ejecutado y documentado; criterio de
-“sin secretos” no cerrado mientras esté pendiente la clasificación remota de
-las claves de Firebase.** No se fuerza un resultado verde ocultando avisos.
+Captura del wrapper recibida: ambos conteos y aviso de revisión, sin valores.
+Captura de Credenciales recibida y lista Android aportada en texto. **Se cierra
+la actividad de escaneo y clasificación con avisos documentados:** no se
+identificó una credencial privada expuesta que requiera rotación a partir de
+estas detecciones. Esto no equivale a una garantía de cero secretos ni declara
+resueltas las recomendaciones de endurecimiento antes de publicar.
+El detector conserva código 1; no se fuerza un resultado verde ocultando avisos.
 
 Referencias: [Gitleaks](https://github.com/gitleaks/gitleaks) y
 [Claves API para Firebase](https://firebase.google.com/docs/projects/api-keys).
