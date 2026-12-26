@@ -37,9 +37,8 @@ flutter test
 La base acumulada es 314 y se añaden 10: el resultado esperado de este paso es
 324, no 89 como en el proyecto de referencia. Verificación ejecutada: 324 pruebas
 aprobadas y flutter analyze sin incidencias. Capturas de esta etapa confirmadas.
-El perfilado, seguridad y documentación de los pasos siguientes
-siguen pendientes. No se afirma una medición de rendimiento o revisión por
-pares no realizada.
+El perfilado está en diagnóstico; seguridad y documentación de los pasos
+siguientes siguen pendientes. No se afirma una revisión por pares no realizada.
 
 ### Paso 7: integración en Android
 
@@ -90,7 +89,18 @@ aparte. Hay 14 archivos Dart ausentes del LCOV que no se consideran cubiertos.
 El resumen reproducible no requiere paquetes Python adicionales ni crea logs.
 El [reporte de cobertura](docs/cobertura.md) explica capas, brechas, exclusiones
 y prioridades. LCOV se genera en coverage/lcov.info, ignorado en Git.
-Capturas de cobertura pendientes de confirmación antes del perfilado.
+Capturas de cobertura confirmadas por el estudiante.
+
+### Paso 9: perfilado inicial
+
+Aplicación en profile con AUTH_LOCAL=true, siete movimientos de demostración,
+Medium Phone x64 API 37 e Impeller. El estudiante proporcionó una captura con
+44 FPS de promedio y el frame 653: Raster Jank Detected, Paint 2,1 ms y Raster
+25,6 ms. No se confunde Paint con el tiempo total de UI ni se extrapola el
+resultado del emulador a un dispositivo físico.
+El [informe de rendimiento](docs/informe_rendimiento.md) registra la evidencia,
+limitaciones y diagnóstico pendiente. No se declara una mejora antes/después:
+se debe localizar el repintado antes de decidir una intervención del paso 10.
 
 ## Historial: sesión 8
 
