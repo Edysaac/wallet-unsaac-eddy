@@ -205,6 +205,31 @@ No se rotaron claves ni se reescribieron ramas sin verificar una exposición rea
 El [informe de escaneo](docs/escaneo_secretos.md) contiene proceso, requisitos,
 hallazgos, limitaciones del historial binario y acciones ante secretos confirmados.
 
+### Cierre técnico y publicación de S9
+
+La rama sesion-09 integra taller y retos sin reescribir el historial. Se
+conservan los puntos de entrega:
+
+| Rama | Commit del reto |
+| --- | --- |
+| sesion-09-reto-1 | 6e6717d |
+| sesion-09-reto-2 | 2a5f55e |
+| sesion-09-reto-3 | 671b803 |
+
+Resultados comprobados: 324 pruebas Flutter unitarias/widget, una integración
+Android aprobada por separado, 20 pruebas JavaScript de reglas en emulador,
+análisis limpio y cobertura Dart actualizada 2451/2798 (87,60 %).
+Benchmark AOT y comparación visual de rendimiento documentados con sus límites.
+Escaneo: 20 apariciones históricas y 5 actuales de configuración Firebase,
+clasificadas y conservadas como avisos, sin declarar cero secretos.
+Capturas de cada etapa confirmadas por el estudiante.
+
+No se marca D5 íntegramente cerrado: revisión por pares independiente pendiente;
+firma release propia, restricciones de aplicación y mínimo privilegio de APIs
+quedan como tareas previas a distribución. La ofuscación se documentó, no se
+afirma una compilación ofuscada ejecutada. El informe Word individual queda
+pendiente de elaboración; los reportes técnicos Markdown ya están disponibles.
+
 ## Historial: sesión 8
 
 ## Taller S8: panel, indicadores y gráficas
