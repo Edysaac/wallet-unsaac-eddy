@@ -36,11 +36,46 @@ flutter test
 
 La base acumulada es 314 y se añaden 10: el resultado esperado de este paso es
 324, no 89 como en el proyecto de referencia. Verificación ejecutada: 324 pruebas
-aprobadas y flutter analyze sin incidencias. Capturas de esta etapa pendientes.
-La integración real en dispositivo,
-cobertura, perfilado, seguridad y documentación de los pasos siguientes siguen
-pendientes. No se contabiliza todavía una prueba de integración ni se afirma
-una medición de rendimiento o revisión por pares no realizada.
+aprobadas y flutter analyze sin incidencias. Capturas de esta etapa confirmadas.
+La cobertura, perfilado, seguridad y documentación de los pasos siguientes
+siguen pendientes. No se afirma una medición de rendimiento o revisión por
+pares no realizada.
+
+### Paso 7: integración en Android
+
+`integration_test/app_test.dart` utiliza IntegrationTestWidgetsFlutterBinding y
+la WalletApp real en dispositivo: formulario de acceso, AuthBloc, router, shell,
+billetera, indicadores y gráficas. Inicia con la cuenta de demostración de
+InMemoryAuthRepository y un resumen determinista en memoria (ingreso 300 y
+egreso 50); no inicia Firebase ni utiliza credenciales reales. Es integración
+de la aplicación en Android, no una validación del backend Firebase o REST.
+
+El flujo comprueba login visible, acceso, saldo 250, navegación al Panel,
+PieChart y BarChart con los importes exactos, desplazamiento hasta ambas
+gráficas y filtro Egresos con saldo -50. Se liberan providers/repositorios al
+terminar. No se sustituye el dispositivo por una prueba de widget de escritorio.
+
+```powershell
+flutter test integration_test/app_test.dart -d emulator-5554
+```
+
+La integración se contabiliza aparte de las 324 pruebas unitarias/widget.
+Resultado ejecutado en Medium Phone, emulator-5554, Android 17/API 37:
+**1 integración aprobada (All tests passed!)**. flutter analyze sin incidencias.
+Captura del resultado de integración pendiente de confirmación.
+El comando instala una compilación de prueba: para volver a los datos reales
+se ejecuta nuevamente la aplicación normal.
+
+Incidencia de entorno: Java rechazó el certificado HTTPS al descargar la
+dependencia Android de integration_test. La comprobación fuera del entorno
+restringido reprodujo el fallo. Se preparó una copia temporal del almacén de
+confianza estándar del JDK, añadiendo el certificado local ya configurado para
+el equipo, y se seleccionó solo para el proceso mediante JAVA_TOOL_OPTIONS.
+No se desactivó TLS, no se modificó el almacén global ni se incorporó el
+certificado al repositorio. Este ajuste es local, no un requisito general del
+proyecto ni una protección de la aplicación publicada.
+Se ignora android/build/, salida generada por las herramientas Android; no se
+incluyen compilaciones ni el almacén temporal de confianza en Git.
 
 ## Historial: sesión 8
 
