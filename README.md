@@ -1,4 +1,48 @@
-# Wallet UNSAAC — Sesión 8
+# Wallet UNSAAC — Sesión 9
+
+## Taller S9: pruebas, rendimiento y seguridad
+
+Rama `sesion-09`, desde el cierre publicado de S8 (`c2b1387`). Paso 1:
+dependencias resueltas, análisis sin incidencias y 314 pruebas aprobadas.
+Capturas de la base confirmadas por el estudiante.
+
+### Pasos 2 a 6: dependencias, mocks y casos límite
+
+Se declara `mocktail: ^1.0.5` como dependencia directa de desarrollo y
+`integration_test` desde el SDK. `bloc_test: ^10.0.0` ya estaba declarado.
+Son herramientas de prueba, no dependencias de producción.
+
+Diez pruebas nuevas en cuatro archivos:
+
+| Archivo | Casos |
+| --- | --- |
+| test/mocktail_auth_bloc_test.dart | Login, credenciales rechazadas, sesión por stream y cierre voluntario; secuencias de estados y llamadas verificadas |
+| test/mocktail_weather_bloc_test.dart | Éxito y timeout inicial con motivo/mensaje, una llamada por evento |
+| test/dashboard_edge_test.dart | Filtro sin coincidencias y saldo negativo; coherencia de indicadores y series |
+| test/weather_failure_messages_test.dart | Todos los motivos emiten mensaje de dominio; mensaje de red exacto y distinto de timeout/TLS |
+
+Se adaptaron los ejemplos a los contratos reales del proyecto: el login solo
+se confirma si currentUser coincide y el cierre voluntario conserva su motivo,
+sin confundirse con expiración. No se modifica el código de producción para
+acomodar los mocks. Las pruebas nuevas no inicializan Firebase ni consultan
+Open-Meteo; repositorios simulados permiten comprobar respuestas y llamadas.
+El timeout inicial no usa caché, respetando el comportamiento añadido en S7.
+
+```powershell
+flutter test test/mocktail_auth_bloc_test.dart test/mocktail_weather_bloc_test.dart test/dashboard_edge_test.dart test/weather_failure_messages_test.dart
+flutter analyze
+flutter test
+```
+
+La base acumulada es 314 y se añaden 10: el resultado esperado de este paso es
+324, no 89 como en el proyecto de referencia. Verificación ejecutada: 324 pruebas
+aprobadas y flutter analyze sin incidencias. Capturas de esta etapa pendientes.
+La integración real en dispositivo,
+cobertura, perfilado, seguridad y documentación de los pasos siguientes siguen
+pendientes. No se contabiliza todavía una prueba de integración ni se afirma
+una medición de rendimiento o revisión por pares no realizada.
+
+## Historial: sesión 8
 
 ## Taller S8: panel, indicadores y gráficas
 
