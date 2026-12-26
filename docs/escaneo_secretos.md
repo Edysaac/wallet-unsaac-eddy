@@ -96,6 +96,12 @@ sean necesarias ni que se hayan auditado a fondo restricciones de aplicación,
 cuotas o App Check. La lista detallada de iOS/Browser no se revisó por separado;
 su captura confirma el número de restricciones, no que sean idénticas.
 
+La captura posterior muestra Restricciones de aplicaciones = Ninguno. Es un
+control distinto de las 25 restricciones de API: no se presenta la clave como
+vinculada a un paquete/certificado Android. Se conserva como recomendación de
+endurecimiento antes de publicar, con prueba de compatibilidad de la firma;
+no se modificó esa opción ni se solicitaron más capturas de la misma sección.
+
 No se rotaron claves de forma automática ni se borró su configuración, pues
 eso puede interrumpir la app y los avisos no prueban por sí mismos una exposición
 de secretos. Si la revisión descubre uso como clave secreta de otra API o una

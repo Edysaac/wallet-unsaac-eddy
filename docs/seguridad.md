@@ -88,6 +88,9 @@ No se crean registros .log para esta actividad.
   El estudiante aportó la lista restringida de Android, sin Generative Language
   API. Queda revisar mínimo privilegio de las APIs adicionales antes de publicar;
   ver [escaneo_secretos.md](escaneo_secretos.md).
+- La captura de restricciones de aplicaciones muestra Ninguno. No anula las
+  restricciones de API; vincular la clave a la aplicación/firma sigue pendiente
+  de evaluar y probar antes de distribución. No se cambió la consola.
 - Firma release, diseño de credenciales de producción y revisión por pares:
   no completados por esta actividad.
 
