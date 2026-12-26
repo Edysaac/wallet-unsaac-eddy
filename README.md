@@ -175,7 +175,31 @@ incluye p95, media, metodología y límites. Se mantiene el cálculo directo par
 la carga actual; el isolate tuvo mayor latencia total en ambas cargas. Eso no
 descarta su utilidad para liberar UI en cargas mayores: hay que medir Android.
 No se modificó el Panel ni se añadieron pruebas Flutter para inflar el conteo.
-Captura de la salida de ambas cargas pendiente de confirmación.
+Captura de la salida de ambas cargas confirmada por el estudiante.
+
+### Reto 3 S9: escaneo de secretos
+
+Rama `sesion-09-reto-3`. Gitleaks 8.30.1 oficial con checksum del ZIP verificado.
+El binario portable se conserva en .tools/gitleaks/, excluido de Git.
+
+```powershell
+python tool/scan_secrets.py
+```
+
+El ejecutor escanea parches de todas las referencias locales y una instantánea
+de archivos existentes versionados/no ignorados. No inspecciona credenciales
+locales ignoradas ni todo el disco. Redacta valores y solo presenta metadatos;
+los reportes temporales se eliminan y no se crean .log dentro del proyecto.
+
+Resultado: **20 apariciones históricas y 5 actuales**, exclusivamente regla
+gcp-api-key en lib/firebase_options.dart. No se detectó PAT ni clave privada
+en el alcance escaneado. Las coincidencias son configuración cliente Firebase,
+no automáticamente una credencial secreta. **Pendiente confirmar restricciones
+de APIs en Google Cloud para cerrar su clasificación**. Se conserva código de
+salida 1 y los avisos: no se ocultan con excepciones ni se declara cero secretos.
+No se rotaron claves ni se reescribieron ramas sin verificar una exposición real.
+El [informe de escaneo](docs/escaneo_secretos.md) contiene proceso, requisitos,
+hallazgos, limitaciones del historial binario y acciones ante secretos confirmados.
 
 ## Historial: sesión 8
 

@@ -82,7 +82,9 @@ No se crean registros .log para esta actividad.
   Contenido textual recibido y contrastado con firestore.rules, sin diferencias.
 - Documento local: revisión y comandos anteriores, disponibles para captura.
 - Reto 1: 20 pruebas de reglas aprobadas en emulador; captura del resultado confirmada.
-- Reto 3: escaneo completo del historial todavía pendiente.
+- Reto 3: historial y árbol no ignorado escaneados con Gitleaks; 20 avisos
+  históricos y 5 actuales de configuración Firebase. Restricciones de APIs
+  pendientes de confirmar; ver [escaneo_secretos.md](escaneo_secretos.md).
 - Firma release, diseño de credenciales de producción y revisión por pares:
   no completados por esta actividad.
 

@@ -1,6 +1,7 @@
 # Miscellaneous
 # Configuración local de credenciales de servicios (solo ejemplos en Git).
 /config/*.local.json
+/.tools/gitleaks/
 *.class
 *.log
 *.pyc
@@ -62,7 +63,6 @@ android/key.properties
 android/app/src/localDebug/
 test/firestore_rules/node_modules/
 
-# Nota: lib/firebase_options.dart NO se ignora porque el curso parte de una
-# plantilla con marcadores de posición. En un proyecto real, evalúa si tus
-# claves deben quedar fuera del repositorio y restringe la API key en Google
-# Cloud Console.
+# Configuración cliente Firebase: no es una credencial privada de servicio.
+# Sus API keys requieren restricciones de APIs en Google Cloud; no incorporar
+# PAT, cuentas de servicio ni claves de APIs ajenas en firebase_options.dart.
