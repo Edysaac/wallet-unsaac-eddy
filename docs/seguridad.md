@@ -14,7 +14,7 @@ el historial corresponde al reto 3 y todavía está pendiente.
 | Validación de datos | Solo campos autorizados; título y categoría acotados, monto positivo, tipo permitido y fecha timestamp. Se validan auditoría y deletedAt opcional. |
 | Auditoría | createdBy coincide con UID; updatedAt usa request.time; create exige createdAt del servidor y update conserva autor/creación existentes. |
 | Lectura y eliminación | Solo propietario; el borrado definitivo está permitido al dueño, coherente con el diseño actual. |
-| Reglas en Firebase | **Pendiente de contraste en consola**: revisar un archivo local no demuestra qué versión está publicada. |
+| Reglas en Firebase | El estudiante compartió el contenido en respuesta a la solicitud de revisar las reglas publicadas. Coincide con firestore.rules. Es contraste textual aportado por el usuario, no una consulta remota independiente del asistente; captura visual pendiente. |
 | Credenciales Git | git check-ignore confirmó config/github.local.json, google-services.json, key.properties, certificado local y build/symbols. git ls-files solo enumera el ejemplo de config, no esos archivos locales. Esto no demuestra ausencia de secretos en todo el historial. |
 | Configuración REST | [ApiConfig](../lib/core/config/api_config.dart) usa String.fromEnvironment; no contiene el token real. La configuración de compilación no es un almacén secreto seguro dentro del APK. |
 | Transporte GitHub | HTTPS a api.github.com, sin redirecciones del Bearer; timeout y mensajes de dominio sin cuerpo de respuesta ni token. |
@@ -32,8 +32,9 @@ el historial corresponde al reto 3 y todavía está pendiente.
 2. **Alta, antes de publicar:** configurar firma release propia y custodia de
    sus claves. No se generó un keystore ni se cambió la firma sin un proceso de
    publicación definido.
-3. **Media, verificación backend:** contrastar la versión de reglas publicada
-   con el archivo local y ejecutar pruebas contra emulador. Existen pruebas en
+3. **Media, verificación backend:** el contenido aportado por el estudiante
+   coincide con el archivo local; falta conservar la captura de la consola y
+   ejecutar pruebas contra emulador. Existen pruebas en
    [test/firestore_rules](../test/firestore_rules), procedentes de S6; se
    revisarán y ejecutarán como parte del reto 1, sin tocar producción. No se
    afirma una nueva ejecución solo por encontrar los archivos.
@@ -79,6 +80,7 @@ No se crean registros .log para esta actividad.
 
 - Captura de consola Firebase: reglas publicadas, UID y validaciones, sin datos
   personales ni credenciales. No publicar cambios por el solo hecho de capturar.
+  Contenido textual recibido y contrastado con firestore.rules, sin diferencias.
 - Documento local: revisión y comandos anteriores, disponibles para captura.
 - Retos 1 y 3: reglas en emulador y escaneo del historial todavía pendientes.
 - Firma release, diseño de credenciales de producción y revisión por pares:

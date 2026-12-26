@@ -122,7 +122,9 @@ validaciones, auditoría, exclusión Git de credenciales, transporte y firma.
 Contiene los comandos release con --obfuscate y --split-debug-info; no se
 afirma que se haya generado una compilación release ofuscada.
 Hallazgos: evitar distribuir PAT personal embebido, configurar firma release
-propia y contrastar reglas publicadas. No se leyó el contenido del archivo
+propia y comprobar reglas publicadas. El texto aportado por el estudiante en
+respuesta a esa revisión coincide con firestore.rules; captura visual pendiente.
+No se leyó el contenido del archivo
 local del token, no se rotaron credenciales ni se desplegaron reglas.
 La revisión por pares independiente (paso 14) sigue pendiente. Los escaneos
 completos del historial y las pruebas nuevas de reglas se abordarán en retos.
