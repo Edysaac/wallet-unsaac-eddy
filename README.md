@@ -152,7 +152,30 @@ El [detalle del reto](test/firestore_rules/README.md) incluye requisitos,
 versiones, instalación TLS local, casos, comparación manual y limitaciones.
 La evidencia manual muestra reglas publicadas; la suite valida repetiblemente
 el archivo local, sin confirmar por sí sola qué está desplegado.
-Capturas del taller confirmadas; captura del resultado del reto 1 pendiente.
+Capturas del taller y del resultado del reto 1 confirmadas.
+
+### Reto 2 S9: benchmark de cálculo del Panel
+
+Rama `sesion-09-reto-2`. El [benchmark](tool/benchmark_dashboard.dart) genera
+1000 y 10000 movimientos deterministas. Ejecuta la calculadora real completa,
+con 20 calentamientos y 40 muestras por vía/tamaño, alternando el orden.
+Comprueba resultados conocidos y equivalencia de todas las series fuera del
+cronómetro. Compara directo con Isolate.run, equivalente a compute en nativo,
+incluyendo arranque/transferencia/retorno. No usa red ni mide renderizado.
+
+```powershell
+New-Item -ItemType Directory -Force build/benchmarks | Out-Null
+dart compile exe tool/benchmark_dashboard.dart -o build/benchmarks/dashboard_benchmark.exe
+& ./build/benchmarks/dashboard_benchmark.exe
+```
+
+Primera medición AOT Windows: medianas directo/isolate de 0,374/0,871 ms con
+1000 y 2,316/4,944 ms con 10000. El [reporte del benchmark](docs/benchmark_dashboard.md)
+incluye p95, media, metodología y límites. Se mantiene el cálculo directo para
+la carga actual; el isolate tuvo mayor latencia total en ambas cargas. Eso no
+descarta su utilidad para liberar UI en cargas mayores: hay que medir Android.
+No se modificó el Panel ni se añadieron pruebas Flutter para inflar el conteo.
+Captura de la salida de ambas cargas pendiente de confirmación.
 
 ## Historial: sesión 8
 

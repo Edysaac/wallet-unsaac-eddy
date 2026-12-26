@@ -89,7 +89,7 @@ fuera de rango: las tres ejecuciones se rechazaron antes de conectar. No se
 cuentan como casos adicionales de reglas. Los avisos PERMISSION_DENIED de
 escenarios inválidos son esperados por assertFails; no son fallos de la suite.
 Cualquier rechazo inesperado de un caso válido o aceptación de un caso
-prohibido hace fallar la ejecución. Captura del resultado pendiente.
+prohibido hace fallar la ejecución. Captura del resultado confirmada.
 
 ## Incidencia local de TLS
 

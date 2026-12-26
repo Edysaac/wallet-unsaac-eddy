@@ -81,7 +81,7 @@ No se crean registros .log para esta actividad.
   personales ni credenciales. No publicar cambios por el solo hecho de capturar.
   Contenido textual recibido y contrastado con firestore.rules, sin diferencias.
 - Documento local: revisión y comandos anteriores, disponibles para captura.
-- Reto 1: 20 pruebas de reglas aprobadas en emulador; captura del resultado pendiente.
+- Reto 1: 20 pruebas de reglas aprobadas en emulador; captura del resultado confirmada.
 - Reto 3: escaneo completo del historial todavía pendiente.
 - Firma release, diseño de credenciales de producción y revisión por pares:
   no completados por esta actividad.
