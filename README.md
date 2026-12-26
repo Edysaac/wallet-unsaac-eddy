@@ -37,7 +37,7 @@ flutter test
 La base acumulada es 314 y se añaden 10: el resultado esperado de este paso es
 324, no 89 como en el proyecto de referencia. Verificación ejecutada: 324 pruebas
 aprobadas y flutter analyze sin incidencias. Capturas de esta etapa confirmadas.
-La cobertura, perfilado, seguridad y documentación de los pasos siguientes
+El perfilado, seguridad y documentación de los pasos siguientes
 siguen pendientes. No se afirma una medición de rendimiento o revisión por
 pares no realizada.
 
@@ -62,7 +62,7 @@ flutter test integration_test/app_test.dart -d emulator-5554
 La integración se contabiliza aparte de las 324 pruebas unitarias/widget.
 Resultado ejecutado en Medium Phone, emulator-5554, Android 17/API 37:
 **1 integración aprobada (All tests passed!)**. flutter analyze sin incidencias.
-Captura del resultado de integración pendiente de confirmación.
+Captura del resultado de integración confirmada por el estudiante.
 El comando instala una compilación de prueba: para volver a los datos reales
 se ejecuta nuevamente la aplicación normal.
 
@@ -76,6 +76,21 @@ certificado al repositorio. Este ajuste es local, no un requisito general del
 proyecto ni una protección de la aplicación publicada.
 Se ignora android/build/, salida generada por las herramientas Android; no se
 incluyen compilaciones ni el almacén temporal de confianza en Git.
+
+### Paso 8: cobertura
+
+```powershell
+flutter test --coverage
+python tool/coverage_summary.py
+```
+
+Medición ejecutada: 324 pruebas aprobadas; **2450/2797 líneas (87,59 %)** en
+81 archivos registrados, sin exclusiones manuales. La integración se cuenta
+aparte. Hay 14 archivos Dart ausentes del LCOV que no se consideran cubiertos.
+El resumen reproducible no requiere paquetes Python adicionales ni crea logs.
+El [reporte de cobertura](docs/cobertura.md) explica capas, brechas, exclusiones
+y prioridades. LCOV se genera en coverage/lcov.info, ignorado en Git.
+Capturas de cobertura pendientes de confirmación antes del perfilado.
 
 ## Historial: sesión 8
 
