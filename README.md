@@ -37,8 +37,8 @@ flutter test
 La base acumulada es 314 y se añaden 10: el resultado esperado de este paso es
 324, no 89 como en el proyecto de referencia. Verificación ejecutada: 324 pruebas
 aprobadas y flutter analyze sin incidencias. Capturas de esta etapa confirmadas.
-El perfilado está en diagnóstico; seguridad y documentación de los pasos
-siguientes siguen pendientes. No se afirma una revisión por pares no realizada.
+El perfilado y la revisión local de seguridad están documentados más abajo;
+no se afirma una revisión por pares no realizada.
 
 ### Paso 7: integración en Android
 
@@ -90,6 +90,8 @@ El resumen reproducible no requiere paquetes Python adicionales ni crea logs.
 El [reporte de cobertura](docs/cobertura.md) explica capas, brechas, exclusiones
 y prioridades. LCOV se genera en coverage/lcov.info, ignorado en Git.
 Capturas de cobertura confirmadas por el estudiante.
+Tras el cambio del paso 10, la medición se regeneró: **2451/2798 (87,60 %)**,
+con las mismas 324 pruebas aprobadas; se añadió una línea ejecutable del wrapper.
 
 ### Paso 9: perfilado inicial
 
@@ -98,9 +100,32 @@ Medium Phone x64 API 37 e Impeller. El estudiante proporcionó una captura con
 44 FPS de promedio y el frame 653: Raster Jank Detected, Paint 2,1 ms y Raster
 25,6 ms. No se confunde Paint con el tiempo total de UI ni se extrapola el
 resultado del emulador a un dispositivo físico.
-El [informe de rendimiento](docs/informe_rendimiento.md) registra la evidencia,
-limitaciones y diagnóstico pendiente. No se declara una mejora antes/después:
-se debe localizar el repintado antes de decidir una intervención del paso 10.
+El [informe de rendimiento](docs/informe_rendimiento.md) registra la evidencia
+y limitaciones. Con Trace paints se observó Paint 40,4 ms y Raster 7,2 ms en
+el frame 741; ese registro instrumentado no se compara directamente con el inicial.
+
+### Pasos 10 y 13: intervención y reporte de rendimiento
+
+Se añadió un RepaintBoundary por tarjeta gráfica tras observar PAINT en el
+viewport del panel. La captura posterior sin Trace paints muestra 49 FPS,
+frame 296 sin jank, Paint 0,2 ms y Raster 9,3 ms, frente a 44 FPS y frame 653
+con Raster 25,6 ms de la observación inicial. Persisten otros frames rojos.
+Se conserva por ahora el aislamiento, sin afirmar causalidad demostrada,
+ganancia sostenida ni eliminación del jank a partir de frames diferentes.
+El informe detalla entorno, flujo, evidencias, decisión y límites. No se
+añadió compute para un problema de repintado/raster con siete movimientos.
+
+### Pasos 11 y 12: revisión local de seguridad y ofuscación
+
+La [revisión de seguridad](docs/seguridad.md) documenta reglas por UID,
+validaciones, auditoría, exclusión Git de credenciales, transporte y firma.
+Contiene los comandos release con --obfuscate y --split-debug-info; no se
+afirma que se haya generado una compilación release ofuscada.
+Hallazgos: evitar distribuir PAT personal embebido, configurar firma release
+propia y contrastar reglas publicadas. No se leyó el contenido del archivo
+local del token, no se rotaron credenciales ni se desplegaron reglas.
+La revisión por pares independiente (paso 14) sigue pendiente. Los escaneos
+completos del historial y las pruebas nuevas de reglas se abordarán en retos.
 
 ## Historial: sesión 8
 

@@ -83,10 +83,37 @@ Verificación de la intervención: flutter analyze sin incidencias y 31 pruebas
 de dominio, panel, casos límite, comparación mensual y CSV aprobadas. No se
 añadió una prueba que simplemente compruebe la existencia del wrapper.
 
-La nueva compilación profile debe medirse con Trace paints desactivado y el
-mismo conjunto de siete movimientos. Abrir el Panel una vez para calentar,
-volver a Billetera, limpiar la grabación y repetir el recorrido indicado.
-Todavía **no hay resultado posterior**, ni se declara completado el paso 10.
-La captura de un solo frame no permite afirmar una mejora porcentual global.
+## Observación posterior y decisión del paso 10
+
+La nueva compilación profile se midió con Trace paints desactivado y el mismo
+conjunto local. El procedimiento indicado fue abrir el Panel para calentar,
+volver a Billetera, limpiar y repetir el recorrido. La captura posterior del
+estudiante muestra **49 FPS**, frame **296**, Paint **0,2 ms**, Raster **9,3 ms**
+y el diagnóstico **No jank detected** para ese frame. Persisten barras rojas
+en otros frames de la misma captura.
+
+| Captura sin Trace paints | Promedio visible | Frame | Paint | Raster |
+| --- | ---: | ---: | ---: | ---: |
+| Inicial, sin aislamiento añadido | 44 FPS | 653 (jank de Raster) | 2,1 ms | 25,6 ms |
+| Posterior, con aislamiento | 49 FPS | 296 (sin jank) | 0,2 ms | 9,3 ms |
+
+Decisión: se conserva por ahora el aislamiento, como intervención acotada que
+no alteró funciones y cuya observación posterior es favorable. **No se declara
+una ganancia causal demostrada ni resolución del jank.** Son grabaciones
+separadas en emulador y frames seleccionados distintos, no muestras repetidas
+equivalentes ni percentiles de toda la carga. No se usa la sesión instrumentada
+de 40 FPS como línea base. La evidencia no permite afirmar una mejora porcentual
+global o sostenida; un análisis de capas y varios recorridos A/B siguen siendo
+recomendables antes de generalizar el resultado a producción.
+
+No se añadió compute: el diagnóstico principal fue de repintado/raster y la
+carga es pequeña. BlocSelector y agregados reutilizables ya estaban presentes.
+Se completó la revisión del paso 10 con una intervención y una comparación
+observacional, documentando expresamente sus límites y el jank restante.
+
+La suite completa se volvió a ejecutar después de la intervención: **324 pruebas
+aprobadas**, flutter analyze sin incidencias y cobertura actualizada
+**2451/2798 (87,60 %)**. No se presenta como una nueva ejecución de la integración
+Android: su resultado previo de una prueba aprobada está documentado aparte.
 
 Referencia: [Performance view de Flutter](https://docs.flutter.dev/tools/devtools/performance).
