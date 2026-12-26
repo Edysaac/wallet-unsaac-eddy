@@ -123,11 +123,36 @@ Contiene los comandos release con --obfuscate y --split-debug-info; no se
 afirma que se haya generado una compilación release ofuscada.
 Hallazgos: evitar distribuir PAT personal embebido, configurar firma release
 propia y comprobar reglas publicadas. El texto aportado por el estudiante en
-respuesta a esa revisión coincide con firestore.rules; captura visual pendiente.
+respuesta a esa revisión coincide con firestore.rules; captura visual confirmada.
 No se leyó el contenido del archivo
 local del token, no se rotaron credenciales ni se desplegaron reglas.
 La revisión por pares independiente (paso 14) sigue pendiente. Los escaneos
-completos del historial y las pruebas nuevas de reglas se abordarán en retos.
+completos del historial se abordarán en el reto 3; las pruebas de reglas del
+reto 1 están descritas a continuación.
+
+### Reto 1 S9: pruebas de reglas automatizadas
+
+Rama `sesion-09-reto-1`. Se conservaron los 12 casos de S6 y se añadieron 8:
+lectura propia explícita, lectura y creación sin sesión, creación ajena,
+campo obligatorio ausente, campo extra, monto cero y título vacío. Los casos
+negativos mantienen los demás datos y auditoría válidos para aislar su causa.
+Resultado: **20/20 aprobadas**, código 0 y emulador detenido automáticamente.
+No son 20 pruebas nuevas sobre las 12 antiguas, ni se suman al total Flutter.
+
+```powershell
+npm ci --prefix test/firestore_rules
+powershell -NoProfile -File tool/test_firestore_rules.ps1
+```
+
+El script usa configuración separada, puerto 8088 y proyecto demo-wallet-audit.
+Rechaza hosts no locales; no se invoca deploy ni se usa el proyecto real.
+Los archivos internos del emulador se generan en una carpeta temporal fuera
+del proyecto. No se crean registros de comandos en el repositorio.
+El [detalle del reto](test/firestore_rules/README.md) incluye requisitos,
+versiones, instalación TLS local, casos, comparación manual y limitaciones.
+La evidencia manual muestra reglas publicadas; la suite valida repetiblemente
+el archivo local, sin confirmar por sí sola qué está desplegado.
+Capturas del taller confirmadas; captura del resultado del reto 1 pendiente.
 
 ## Historial: sesión 8
 
