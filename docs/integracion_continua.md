@@ -141,6 +141,20 @@ descargas que el navegador deje en carpetas sincronizadas.
    descifrarlo en privado y revisar su trazabilidad.
 7. Guardar capturas de jobs y del nombre del artefacto, nunca de valores de secrets.
 
+### Preparación remota del 27/12/2026
+
+Se publicaron las tres ramas S10 y se configuraron los seis secrets mediante
+GitHub CLI, usando la credencial de Git previamente autorizada. Solo se listaron
+sus nombres y fechas, nunca sus valores. La frase de artefactos se conserva en
+`android/keystore/ci-artifact-passphrase.local.txt`, ignorada por Git; respaldarla
+en un gestor seguro sin incorporarla a capturas ni al informe.
+
+Actions está habilitado. El primer intento de workflow_dispatch sobre sesion-10
+devolvió HTTP 404 y no se registró ningún run; no se interpreta como éxito ni se
+repite una solicitud aceptada. Se está comprobando la activación por push de la
+rama de sesión. Main no se modificó. La ejecución y los artefactos alojados aún
+no se consideran verificados.
+
 ## Verificación local y límites de la evidencia
 
 - actionlint 1.7.12 verifica el YAML y las expresiones/contextos de GitHub Actions;
