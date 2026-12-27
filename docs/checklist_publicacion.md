@@ -84,5 +84,5 @@ Los checks de implementación no sustituyen la evidencia de una ejecución real.
 - [x] 10 pruebas nuevas; 334 Flutter aprobadas y analyze limpio.
 - [x] [Configuración y límites documentados](entornos.md).
 - [x] Comprobar ambos APK, AAB prod y coexistencia instalada; detalles en entornos.
-- [ ] Capturas del estudiante de ambas variantes y explicación del aislamiento.
+- [x] El estudiante confirmó las capturas del reto 3; falta recibir los archivos para revisarlos e incorporarlos al informe.
 - [ ] Verificación remota funcional de la nueva prod en celular, sin extrapolar el login TLS fallido del emulador.

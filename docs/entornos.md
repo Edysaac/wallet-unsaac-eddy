@@ -178,8 +178,10 @@ comandos Flutter que regeneran plugins simultáneamente en el mismo checkout.
 La confianza Java local para descargar dependencias quedó restringida al proceso,
 igual que en el taller; no se trasladó al APK release.
 
-Pendientes de evidencia: capturas del estudiante de ambas aplicaciones y de DEV
-con el movimiento/aviso local; comprobación funcional de la nueva prod en celular.
+El estudiante confirmó las capturas del reto 3 al cerrar esta etapa. Los archivos
+no se recibieron como adjuntos: su revisión e incorporación al informe siguen
+pendientes, al igual que el resultado individual de la comprobación funcional
+de la nueva prod en celular.
 No hay nuevas capturas de Play ni ejecución alojada del CI.
 
 ## Referencias

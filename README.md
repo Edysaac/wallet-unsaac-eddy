@@ -79,6 +79,22 @@ meteorológicas siguen siendo servicios públicos de solo lectura. La base pasó
 de 324 a **334 pruebas Flutter aprobadas**, con analyze limpio. El CI de esta rama
 construye explícitamente prod y verifica su nueva ruta de AAB.
 
+### Cierre local de S10
+
+El estudiante confirmó las capturas de los retos. `sesion-10` reúne el taller y
+los retos 2 y 3 mediante avance directo, conservando sus ramas independientes:
+
+| Rama | Contenido |
+| --- | --- |
+| `sesion-10` | Cierre integrado del alcance local |
+| `sesion-10-reto-2` | CI antes de flavors, commit `0f62fca` |
+| `sesion-10-reto-3` | Dev/prod y compatibilidad CI, commit `0f7da42` |
+
+No se crea una rama ficticia del reto 1 excluido. Las capturas confirmadas pero
+no adjuntas aún no se consideran revisadas ni incorporadas a un informe Word.
+La subida de las tres ramas, configuración de secrets y ejecución real del CI
+continúan pendientes. La integración local no modifica main ni publica paquetes.
+
 ## Registro de la sesión 9
 
 ## Taller S9: pruebas, rendimiento y seguridad
