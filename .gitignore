@@ -2,6 +2,7 @@
 # Configuración local de credenciales de servicios (solo ejemplos en Git).
 /config/*.local.json
 /.tools/gitleaks/
+/.tools/bundletool/
 *.class
 *.log
 *.pyc
@@ -53,6 +54,7 @@ app.*.map.json
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 android/key.properties
+android/keystore/
 **/key.properties
 **/google-services.json
 **/serviceAccountKey.json

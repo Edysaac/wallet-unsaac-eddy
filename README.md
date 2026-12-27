@@ -1,4 +1,59 @@
-# Wallet UNSAAC — Sesión 9
+# Wallet UNSAAC — Sesión 10
+
+## Taller S10: firma y distribución local
+
+Rama `sesion-10`, desde el cierre de S9. Alcance acordado: realizar la preparación
+local sin las operaciones que requieren Play Console ni el reto 1 de publicación
+pública. No se afirma que la aplicación esté publicada o instalada desde Play.
+
+Base comprobada: **324 pruebas aprobadas y analyze limpio**. Versión del taller:
+**10.0.0+10**. Se configuró firma release con un almacén PKCS12 local ignorado,
+se generó el AAB ofuscado y se validó con bundletool 1.18.3. El APK universal
+verifica firmas v2/v3 y su certificado coincide con la clave release.
+Los paquetes se generan en `build/app/outputs/bundle/release/`, no se suben a Git.
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+```
+
+Antes de compilar, configurar localmente Firebase y la firma mediante
+[la plantilla sin secretos](android/key.properties.example). No incorporar el
+archivo local del token GitHub al paquete distribuible. Los símbolos deben
+respaldarse fuera de `build/` y fuera del equipo antes de limpiar.
+
+La app release se instaló y abrió en el emulador; su login encontró un problema
+TLS de la red inspeccionada por Avast. Se mantuvo la validación TLS y el estudiante
+continuó las capturas en celular. No se declara que ese login haya pasado en el
+emulador. La tarjeta GitHub autenticada queda sin configurar al no distribuir un
+PAT; requiere adaptación antes de considerarla operativa en un producto público.
+
+### Documentación local y evidencias
+
+- [Publicación: comandos, ficha, datos, privacidad e incidencias](docs/publicacion.md).
+- [Checklist: completado, pendiente y excluido](docs/checklist_publicacion.md).
+- [Manual de usuario](docs/manual_usuario.md).
+- [Manual técnico y preparación de sustentación](docs/manual_tecnico.md).
+- [Guion del video](docs/guion_video.md).
+- [Estructura del póster](docs/poster.md).
+
+Los textos de ficha y privacidad son borradores locales, no formularios enviados.
+Contacto/retención, identidad gráfica y mecanismo de eliminación de cuenta están
+pendientes para una eventual publicación. Video y póster final requieren sus
+evidencias reales; disponer de un guion no equivale a haberlos producido.
+No se incluye E3, que el estudiante desarrolla aparte.
+
+### Retos S10
+
+| Reto | Estado |
+| --- | --- |
+| 1. Publicación pública controlada | Excluido por alcance acordado |
+| 2. Integración continua | Pendiente; se trabajará en `sesion-10-reto-2` |
+| 3. Flavors dev/prod | Pendiente; se trabajará en `sesion-10-reto-3` |
+
+## Registro de la sesión 9
 
 ## Taller S9: pruebas, rendimiento y seguridad
 

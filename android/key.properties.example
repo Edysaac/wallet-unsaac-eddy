@@ -1,0 +1,6 @@
+# Copy to key.properties and replace placeholders locally. Never commit passwords.
+# storeFile is relative to android/app/.
+storePassword=REEMPLAZAR_CON_PASSWORD_DEL_ALMACEN
+keyPassword=REEMPLAZAR_CON_PASSWORD_DE_LA_CLAVE
+keyAlias=wallet-unsaac
+storeFile=../keystore/wallet-unsaac.jks
