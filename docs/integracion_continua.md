@@ -155,6 +155,13 @@ repite una solicitud aceptada. Se está comprobando la activación por push de l
 rama de sesión. Main no se modificó. La ejecución y los artefactos alojados aún
 no se consideran verificados.
 
+Se autorizó añadir únicamente el workflow a main; commit `f343ac9`. GitHub lo
+registró y aceptó la ejecución manual sobre sesion-10. El primer run
+`52172124712` aprobó calidad y falló al preparar Android porque sdkmanager no
+estaba en PATH del runner. Se corrige con setup-android fijado a un commit,
+instalando herramientas/SDK y aceptando licencias antes de reconstruir secretos.
+El fallo inicial se conserva como evidencia de diagnóstico, no como build exitoso.
+
 ## Verificación local y límites de la evidencia
 
 - actionlint 1.7.12 verifica el YAML y las expresiones/contextos de GitHub Actions;
