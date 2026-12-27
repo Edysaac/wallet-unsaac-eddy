@@ -162,6 +162,13 @@ estaba en PATH del runner. Se corrige con setup-android fijado a un commit,
 instalando herramientas/SDK y aceptando licencias antes de reconstruir secretos.
 El fallo inicial se conserva como evidencia de diagnóstico, no como build exitoso.
 
+El segundo run, `52172827767`, completó calidad, compiló el AAB y verificó su
+certificado, pero falló al cifrar. No se subieron paquetes en claro. Se aísla
+GnuPG en un homedir efímero privado, se cierra solo su agente y se conserva un
+diagnóstico acotado sin frases de cifrado. Se añade un preflight con un fixture
+público de prueba antes del build para verificar cifrado/descifrado en Linux.
+Los nombres de hashes en build-info coinciden ahora con las rutas del tar.
+
 ## Verificación local y límites de la evidencia
 
 - actionlint 1.7.12 verifica el YAML y las expresiones/contextos de GitHub Actions;

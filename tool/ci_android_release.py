@@ -161,13 +161,19 @@ def package(root):
     if destination.exists():
         raise CiError('Ya existe un artefacto cifrado; no se sobrescribe.')
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='wallet-ci-package-') as temp:
+    with tempfile.TemporaryDirectory(prefix='wallet-ci-package-') as temp, \
+            tempfile.TemporaryDirectory(prefix='wallet-ci-gpg-',
+                                        dir=Path.home() if os.name == 'nt' else None) as home:
         archive = Path(temp) / 'wallet-release.tar.gz'
         manifest = Path(temp) / 'build-info.json'
         manifest.write_text(json.dumps({
             'commit': os.environ.get('GITHUB_SHA', 'local-validation'),
             'run': os.environ.get('GITHUB_RUN_ID', 'local'),
-            'sha256': {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in files},
+            'sha256': {
+                ('app-release.aab' if index == 0 else 'symbols/' + path.name):
+                    hashlib.sha256(path.read_bytes()).hexdigest()
+                for index, path in enumerate(files)
+            },
         }, indent=2), encoding='utf-8')
         with tarfile.open(archive, 'w:gz') as output:
             output.add(files[0], arcname='app-release.aab')
@@ -175,16 +181,25 @@ def package(root):
                 output.add(path, arcname='symbols/' + path.name)
             output.add(manifest, arcname='build-info.json')
         gpg_env = os.environ.copy()
-        if gpg_env.get('GNUPGHOME'):
-            gpg_env['GNUPGHOME'] = gpg_path(gpg_env['GNUPGHOME'], gpg)
-        encrypted = subprocess.run([
-            gpg, '--no-options', '--batch', '--pinentry-mode', 'loopback',
-            '--no-symkey-cache', '--passphrase-fd', '0', '--symmetric', '--cipher-algo', 'AES256',
-            '--output', gpg_path(destination, gpg), gpg_path(archive, gpg),
-        ], input=(passphrase + '\n').encode('utf-8'), capture_output=True, env=gpg_env)
-        if encrypted.returncode:
-            destination.unlink(missing_ok=True)
-            raise CiError('GnuPG no pudo cifrar el paquete; no se subirán archivos en claro.')
+        # No depender de agentes, opciones ni llaveros preexistentes del runner.
+        gpg_env['GNUPGHOME'] = gpg_path(home, gpg)
+        try:
+            encrypted = subprocess.run([
+                gpg, '--no-options', '--batch', '--no-tty', '--pinentry-mode', 'loopback',
+                '--no-symkey-cache', '--passphrase-fd', '0', '--symmetric', '--cipher-algo', 'AES256',
+                '--output', gpg_path(destination, gpg), gpg_path(archive, gpg),
+            ], input=(passphrase + '\n').encode('utf-8'), capture_output=True, env=gpg_env)
+            if encrypted.returncode:
+                destination.unlink(missing_ok=True)
+                lines = encrypted.stderr.decode('utf-8', errors='replace').replace(passphrase, '[OMITIDO]').splitlines()
+                diagnostic = ' | '.join(line for line in lines
+                                        if not re.search(r'passphrase|password', line, re.I))[:900]
+                raise CiError(f'GnuPG falló (código {encrypted.returncode}); no se sube texto claro. {diagnostic}')
+        finally:
+            gpgconf = shutil.which('gpgconf')
+            if gpgconf:
+                subprocess.run([gpgconf, '--homedir', gpg_path(home, gpg), '--kill', 'gpg-agent'],
+                               capture_output=True, env=gpg_env)
     print('Artefacto cifrado preparado; AAB, símbolos y trazabilidad incluidos.')
 
 
