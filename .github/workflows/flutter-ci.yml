@@ -1,0 +1,100 @@
+name: Wallet - calidad y AAB release
+
+on:
+  push:
+    branches: [main, 'sesion-10*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: Compilar AAB firmado y guardar paquete cifrado
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wallet-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.47.5'
+
+jobs:
+  quality:
+    name: Analisis y pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Resolver versiones bloqueadas
+        run: flutter pub get --enforce-lockfile
+      - name: Analizar
+        run: flutter analyze
+      - name: Ejecutar suite unitaria y widget
+        run: flutter test --reporter expanded
+
+  release:
+    name: AAB firmado - ejecucion manual
+    if: github.event_name == 'workflow_dispatch' && inputs.build_release
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RELEASE_CERT_SHA256: '47057103673792849725f8360fbfbc631a4a313ea31b32df210934b13faa6c17'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: false
+      - name: Verificar y reconstruir credenciales temporales
+        env:
+          CI_SIGNING_DIR: ${{ runner.temp }}/wallet-ci-signing
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: python3 tool/ci_android_release.py prepare
+      - name: Preparar SDK Android
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Resolver versiones bloqueadas
+        run: flutter pub get --enforce-lockfile
+      - name: Compilar release sin PAT ni modos de demostracion
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define=AUTH_LOCAL=false --dart-define=GITHUB_API_TOKEN=
+      - name: Verificar firma release y archivos generados
+        run: python3 tool/ci_android_release.py verify
+      - name: Cifrar AAB y simbolos
+        env:
+          RELEASE_ARTIFACT_PASSPHRASE: ${{ secrets.RELEASE_ARTIFACT_PASSPHRASE }}
+        run: python3 tool/ci_android_release.py package
+      - name: Conservar exclusivamente el paquete cifrado
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: wallet-release-${{ github.run_number }}-${{ github.sha }}
+          path: build/ci-artifacts/wallet-release.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Limpiar credenciales reconstruidas
+        if: always()
+        env:
+          CI_SIGNING_DIR: ${{ runner.temp }}/wallet-ci-signing
+        run: python3 tool/ci_android_release.py cleanup

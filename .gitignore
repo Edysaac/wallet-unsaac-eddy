@@ -3,6 +3,7 @@
 /config/*.local.json
 /.tools/gitleaks/
 /.tools/bundletool/
+/.tools/actionlint/
 *.class
 *.log
 *.pyc

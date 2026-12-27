@@ -50,8 +50,16 @@ No se incluye E3, que el estudiante desarrolla aparte.
 | Reto | Estado |
 | --- | --- |
 | 1. Publicación pública controlada | Excluido por alcance acordado |
-| 2. Integración continua | Pendiente; se trabajará en `sesion-10-reto-2` |
+| 2. Integración continua | Implementada en `sesion-10-reto-2`; ejecución alojada pendiente |
 | 3. Flavors dev/prod | Pendiente; se trabajará en `sesion-10-reto-3` |
+
+El [reto 2](docs/integracion_continua.md) añade
+[GitHub Actions](.github/workflows/flutter-ci.yml): calidad automática sin secretos
+y build release manual después de aprobar calidad. El AAB y los símbolos se
+verifican y conservan como un artefacto cifrado; no se suben contraseñas ni el
+workspace. La implementación se valida localmente; configurar secrets, publicar
+la rama y ejecutar los jobs realmente en GitHub sigue pendiente. No depende de
+Play Console ni realiza despliegues.
 
 ## Registro de la sesión 9
 

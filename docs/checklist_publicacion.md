@@ -20,7 +20,7 @@ Ver [procedimiento y evidencias](publicacion.md).
 | 11. Instalar desde Play | Excluido | Instalación local no sustituye este paso |
 | 12. Materiales E4 | Preparados en texto | Manuales, guion y estructura; grabación/póster final pendientes |
 | 13. Sustentación | Preparación disponible | Preguntas en manual técnico; defensa no realizada |
-| 14. Retos | Pendiente de sus ramas | Reto 1 excluido; retos 2 y 3 aún no implementados |
+| 14. Retos | Parcial | Reto 1 excluido; reto 2 implementado localmente, run alojado pendiente; reto 3 pendiente |
 | 15. Documentar | Preparado localmente | README y documentación; publicación Git pendiente de solicitud |
 | 16. Revisión final | Parcial | Revisar brechas y completar las evidencias externas |
 
@@ -60,3 +60,17 @@ resultados individuales a operaciones cuyo resultado no se confirmó por separad
 - [ ] Póster final con evidencias y QR verificado.
 - [ ] Respaldo externo confirmado de keystore, credenciales y símbolos.
 - [ ] Informe Word S10 preparado con las evidencias reales al cerrar los retos.
+
+## Reto 2: integración continua
+
+- [x] Rama independiente `sesion-10-reto-2` desde el taller `bebd5dc`.
+- [x] Workflow de análisis y pruebas sin credenciales, separado del build manual.
+- [x] Preparación de credenciales efímeras, verificación de certificado y limpieza.
+- [x] Conservación cifrada de AAB/símbolos y trazabilidad de la ejecución.
+- [x] [Instrucciones de configuración y alcance](integracion_continua.md).
+- [ ] Publicar la rama cuando el estudiante solicite la subida.
+- [ ] Configurar secrets reales en GitHub, no en archivos versionados.
+- [ ] Ejecutar y comprobar quality/release en runners limpios de GitHub.
+- [ ] Descargar el artefacto alojado, verificarlo y respaldar símbolos externamente.
+
+Los checks de implementación no sustituyen la evidencia de una ejecución real.

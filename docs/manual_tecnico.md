@@ -9,8 +9,9 @@ Emulador: Medium Phone, Android 17/API 37, x86_64. Paquete del taller:
 Las versiones distintas del material del docente no se sustituyen ficticiamente.
 
 La publicación en Play y el reto 1 están excluidos por indicación del estudiante.
-Los retos de CI/flavors se documentarán al implementarse; aún no son requisitos
-de los comandos del taller de este documento.
+El [reto de CI](integracion_continua.md) tiene workflow y auxiliares implementados,
+con ejecución alojada pendiente. No cambia los comandos manuales del taller.
+El reto de flavors todavía está pendiente.
 
 ## Arquitectura
 
