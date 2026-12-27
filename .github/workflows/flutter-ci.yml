@@ -43,10 +43,22 @@ jobs:
       - name: Ejecutar suite unitaria y widget
         run: flutter test --reporter expanded
 
+  artifact_tools:
+    name: Preflight de artefactos cifrados
+    if: startsWith(github.ref, 'refs/heads/sesion-10')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Probar GnuPG con datos ficticios antes de compilar
+        run: python3 tool/check_ci_artifact.py
+
   release:
     name: AAB firmado - ejecucion manual
-    if: github.event_name == 'workflow_dispatch' && inputs.build_release
-    needs: quality
+    if: github.event_name == 'workflow_dispatch' && inputs.build_release && startsWith(github.ref, 'refs/heads/sesion-10')
+    needs: [quality, artifact_tools]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
