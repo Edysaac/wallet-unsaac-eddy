@@ -3,6 +3,16 @@
 Rama: `sesion-10-reto-2`, desde el taller local `bebd5dc` de `sesion-10`.
 No necesita Play Console ni realiza publicación, despliegue o envío a una tienda.
 
+**Actualización en la rama del reto 3:** el workflow construye `--flavor prod`
+con `config/prod.example.json`, verifica
+`build/app/outputs/bundle/prodRelease/app-prod-release.aab` y conserva símbolos
+de `build/symbols/prod/`. La rama independiente del reto 2 mantiene las rutas del
+taller sin flavors. Ver [entornos](entornos.md) para la configuración vigente.
+La ampliación del reto 3 dejó 334 pruebas Flutter aprobadas y analyze limpio;
+el verificador de CI se ejecutó sobre el nuevo AAB prod y sus símbolos. La
+ejecución alojada continúa pendiente; las 324 pruebas del registro inferior
+corresponden a la validación original de la rama independiente del reto 2.
+
 ## Qué se implementó
 
 [Workflow](../.github/workflows/flutter-ci.yml) y

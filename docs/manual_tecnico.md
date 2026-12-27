@@ -11,7 +11,8 @@ Las versiones distintas del material del docente no se sustituyen ficticiamente.
 La publicación en Play y el reto 1 están excluidos por indicación del estudiante.
 El [reto de CI](integracion_continua.md) tiene workflow y auxiliares implementados,
 con ejecución alojada pendiente. No cambia los comandos manuales del taller.
-El reto de flavors todavía está pendiente.
+El [reto de flavors](entornos.md) separa desarrollo local de producción Firebase;
+las nuevas salidas y comandos reemplazan las rutas sin flavor del taller.
 
 ## Arquitectura
 
@@ -78,6 +79,7 @@ ocultarlo bajo la afirmación de que el flujo de login pasó allí.
 ## Pruebas y mediciones
 
 - S10 comenzó con analyze limpio y 324 pruebas Flutter aprobadas.
+- Reto 3 S10: 10 casos nuevos de entorno/inyección; total 334, analyze limpio.
 - S9 ejecutó adicionalmente 1 integración Android con repositorios en memoria;
   no se cuenta como prueba del Firebase real ni se afirma repetida en S10.
 - S9 registró 20/20 casos de reglas en emulador local; no es un deploy.

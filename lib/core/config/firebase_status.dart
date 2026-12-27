@@ -9,9 +9,11 @@ class FirebaseStatus {
 
   const FirebaseStatus.ready() : this._(FirebaseState.ready);
 
-  const FirebaseStatus.notConfigured() : this._(FirebaseState.notConfigured);
+  const FirebaseStatus.notConfigured({String? detail})
+    : this._(FirebaseState.notConfigured, detail);
 
-  const FirebaseStatus.failed(String detail) : this._(FirebaseState.failed, detail);
+  const FirebaseStatus.failed(String detail)
+    : this._(FirebaseState.failed, detail);
 
   final FirebaseState state;
   final String? detail;
@@ -28,8 +30,9 @@ class FirebaseStatus {
     FirebaseState.ready =>
       'firebase_core se inicializó correctamente antes de runApp.',
     FirebaseState.notConfigured =>
-      'Ejecuta flutterfire configure y vuelve a compilar. '
-          'Mientras tanto, la app usa datos de demostración.',
+      detail ??
+          'Ejecuta flutterfire configure y vuelve a compilar. '
+              'Mientras tanto, la app usa datos de demostración.',
     FirebaseState.failed =>
       detail ?? 'Revisa la consola de Flutter para conocer el detalle.',
   };

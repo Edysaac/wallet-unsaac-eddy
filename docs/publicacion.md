@@ -2,6 +2,11 @@
 
 Fecha de ejecución: 27/12/2026. Versión del taller: `10.0.0+10`.
 
+**Lectura del registro:** los tamaños/rutas sin flavors de este documento son la
+evidencia histórica del taller. Desde el [reto 3](entornos.md), los comandos
+vigentes seleccionan dev/prod y las salidas están separadas por flavor. No usar
+un paquete antiguo como evidencia de una compilación nueva.
+
 ## Alcance acordado
 
 Se realiza la preparación local. Por indicación del estudiante se excluyen las
@@ -33,7 +38,7 @@ SHA-256 del certificado público de firma (no es una contraseña):
 ```
 
 Los resultados corresponden al taller antes de incorporar flavors. Los comandos
-y nombres de salida deberán adaptarse cuando se complete ese reto.
+y nombres de salida actuales se describen en [entornos](entornos.md).
 
 ## Reproducir la firma y el build
 

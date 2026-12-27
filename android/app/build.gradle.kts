@@ -54,6 +54,20 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "environment"
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "Wallet UNSAAC DEV"
+        }
+        create("prod") {
+            dimension = "environment"
+            manifestPlaceholders["appLabel"] = "Wallet UNSAAC"
+        }
+    }
+
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
             create("release") {
@@ -73,6 +87,13 @@ android {
             )
         }
     }
+}
+
+// DEV es local: no procesar la configuración Firebase de producción para él.
+tasks.matching {
+    it.name.startsWith("processDev") && it.name.endsWith("GoogleServices")
+}.configureEach {
+    enabled = false
 }
 
 kotlin {

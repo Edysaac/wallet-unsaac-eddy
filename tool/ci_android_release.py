@@ -104,11 +104,11 @@ def jdk_tool(name):
 
 
 def bundle(root):
-    return root / 'build/app/outputs/bundle/release/app-release.aab'
+    return root / 'build/app/outputs/bundle/prodRelease/app-prod-release.aab'
 
 
 def symbols(root):
-    found = sorted((root / 'build/symbols').glob('*.symbols'))
+    found = sorted((root / 'build/symbols/prod').glob('*.symbols'))
     if not found or any(path.stat().st_size == 0 for path in found):
         raise CiError('Faltan los símbolos de la compilación.')
     return found

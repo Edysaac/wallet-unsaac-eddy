@@ -20,7 +20,7 @@ Ver [procedimiento y evidencias](publicacion.md).
 | 11. Instalar desde Play | Excluido | Instalación local no sustituye este paso |
 | 12. Materiales E4 | Preparados en texto | Manuales, guion y estructura; grabación/póster final pendientes |
 | 13. Sustentación | Preparación disponible | Preguntas en manual técnico; defensa no realizada |
-| 14. Retos | Parcial | Reto 1 excluido; reto 2 implementado localmente, run alojado pendiente; reto 3 pendiente |
+| 14. Retos | Alcance local | Reto 1 excluido; reto 2 implementado, run alojado pendiente; reto 3 con flavors y pruebas locales |
 | 15. Documentar | Preparado localmente | README y documentación; publicación Git pendiente de solicitud |
 | 16. Revisión final | Parcial | Revisar brechas y completar las evidencias externas |
 
@@ -74,3 +74,15 @@ resultados individuales a operaciones cuyo resultado no se confirmó por separad
 - [ ] Descargar el artefacto alojado, verificarlo y respaldar símbolos externamente.
 
 Los checks de implementación no sustituyen la evidencia de una ejecución real.
+
+## Reto 3: flavors y datos separados
+
+- [x] Rama `sesion-10-reto-3` desde el reto 2.
+- [x] Identificadores y etiquetas dev/prod diferentes.
+- [x] DEV sin bootstrap Firebase y sin selección de repositorios cloud.
+- [x] APP_ENV coherente con flavor; URLs/clave opcional por dart-define.
+- [x] 10 pruebas nuevas; 334 Flutter aprobadas y analyze limpio.
+- [x] [Configuración y límites documentados](entornos.md).
+- [x] Comprobar ambos APK, AAB prod y coexistencia instalada; detalles en entornos.
+- [ ] Capturas del estudiante de ambas variantes y explicación del aislamiento.
+- [ ] Verificación remota funcional de la nueva prod en celular, sin extrapolar el login TLS fallido del emulador.

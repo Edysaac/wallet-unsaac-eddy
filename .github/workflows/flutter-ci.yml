@@ -78,7 +78,7 @@ jobs:
       - name: Resolver versiones bloqueadas
         run: flutter pub get --enforce-lockfile
       - name: Compilar release sin PAT ni modos de demostracion
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define=AUTH_LOCAL=false --dart-define=GITHUB_API_TOKEN=
+        run: flutter build appbundle --flavor prod --dart-define-from-file=config/prod.example.json --release --obfuscate --split-debug-info=build/symbols/prod --dart-define=AUTH_LOCAL=false --dart-define=GITHUB_API_TOKEN=
       - name: Verificar firma release y archivos generados
         run: python3 tool/ci_android_release.py verify
       - name: Cifrar AAB y simbolos

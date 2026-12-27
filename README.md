@@ -10,13 +10,13 @@ Base comprobada: **324 pruebas aprobadas y analyze limpio**. Versión del taller
 **10.0.0+10**. Se configuró firma release con un almacén PKCS12 local ignorado,
 se generó el AAB ofuscado y se validó con bundletool 1.18.3. El APK universal
 verifica firmas v2/v3 y su certificado coincide con la clave release.
-Los paquetes se generan en `build/app/outputs/bundle/release/`, no se suben a Git.
+Los paquetes se generan bajo `build/app/outputs/`, no se suben a Git.
 
 ```powershell
 flutter pub get
 flutter analyze
 flutter test
-flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+flutter build appbundle --flavor prod --dart-define-from-file=config/prod.example.json --release --obfuscate --split-debug-info=build/symbols/prod
 ```
 
 Antes de compilar, configurar localmente Firebase y la firma mediante
@@ -51,7 +51,7 @@ No se incluye E3, que el estudiante desarrolla aparte.
 | --- | --- |
 | 1. Publicación pública controlada | Excluido por alcance acordado |
 | 2. Integración continua | Implementada en `sesion-10-reto-2`; ejecución alojada pendiente |
-| 3. Flavors dev/prod | Pendiente; se trabajará en `sesion-10-reto-3` |
+| 3. Flavors dev/prod | Implementados en `sesion-10-reto-3`; verificación local y de paquetes |
 
 El [reto 2](docs/integracion_continua.md) añade
 [GitHub Actions](.github/workflows/flutter-ci.yml): calidad automática sin secretos
@@ -60,6 +60,24 @@ verifican y conservan como un artefacto cifrado; no se suben contraseñas ni el
 workspace. La implementación se valida localmente; configurar secrets, publicar
 la rama y ejecutar los jobs realmente en GitHub sigue pendiente. No depende de
 Play Console ni realiza despliegues.
+
+El [reto 3](docs/entornos.md) separa `pe.edu.unsaac.wallet_unsaac.dev` (cuentas y
+movimientos solo en memoria, sin Firebase) de `pe.edu.unsaac.wallet_unsaac`
+(Firebase actual). Ambas variantes pueden coexistir. DEV muestra un banner y un
+aviso de datos locales; no utilizar allí las credenciales reales de Wallet.
+PROD es el flavor predeterminado y conserva su identidad/firma anteriores.
+
+```powershell
+flutter run --flavor dev --dart-define-from-file=config/dev.example.json
+flutter run --flavor prod --dart-define-from-file=config/prod.example.json
+```
+
+Los ejemplos de configuración no contienen secretos. El flavor nativo y APP_ENV
+deben coincidir; URL y clave opcional se inyectan mediante dart-define. DEV no
+utiliza un segundo Firebase cloud: es un entorno local aislado. Las consultas
+meteorológicas siguen siendo servicios públicos de solo lectura. La base pasó
+de 324 a **334 pruebas Flutter aprobadas**, con analyze limpio. El CI de esta rama
+construye explícitamente prod y verifica su nueva ruta de AAB.
 
 ## Registro de la sesión 9
 

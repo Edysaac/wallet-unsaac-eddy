@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:wallet_unsaac/core/config/app_environment.dart';
 import 'package:wallet_unsaac/features/github_profile/data/repositories/github_api_profile_repository.dart';
 import 'package:wallet_unsaac/features/github_profile/domain/repositories/github_profile_repository.dart';
 import 'package:wallet_unsaac/features/github_profile/presentation/blocs/github_profile/github_profile_bloc.dart';
@@ -116,6 +117,7 @@ class WalletApp extends StatelessWidget {
     super.key,
     required this.firebaseStatus,
     required this.themePreferences,
+    this.environment = AppEnvironment.prod,
     this.initialMode = ThemeMode.system,
     this.repository,
     this.authRepository,
@@ -125,6 +127,7 @@ class WalletApp extends StatelessWidget {
   });
 
   final FirebaseStatus firebaseStatus;
+  final AppEnvironment environment;
   final ThemePreferences themePreferences;
   final ThemeMode initialMode;
   final WalletRepository? repository;
@@ -169,7 +172,8 @@ class WalletApp extends StatelessWidget {
         RepositoryProvider<AuthRepository>(
           create: (_) =>
               authRepository ??
-              (firebaseStatus.isReady &&
+              (environment.usesFirebase &&
+                      firebaseStatus.isReady &&
                       !_localAuth &&
                       !_simulateExpiration &&
                       !_simulateLogoutError &&
@@ -232,7 +236,10 @@ class WalletApp extends StatelessWidget {
                   ..add(const MovementsStarted()),
           ),
         ],
-        child: _RouterApp(firebaseStatus: firebaseStatus),
+        child: _RouterApp(
+          firebaseStatus: firebaseStatus,
+          environment: environment,
+        ),
       ),
     );
   }
@@ -240,8 +247,9 @@ class WalletApp extends StatelessWidget {
 
 /// Su State conserva el router incluso si ThemeCubit reconstruye MaterialApp.
 class _RouterApp extends StatefulWidget {
-  const _RouterApp({required this.firebaseStatus});
+  const _RouterApp({required this.firebaseStatus, required this.environment});
   final FirebaseStatus firebaseStatus;
+  final AppEnvironment environment;
   @override
   State<_RouterApp> createState() => _RouterAppState();
 }
@@ -313,7 +321,7 @@ class _RouterAppState extends State<_RouterApp> {
     },
     child: BlocBuilder<ThemeCubit, ThemeState>(
       builder: (context, themeState) => MaterialApp.router(
-        title: 'Wallet UNSAAC',
+        title: widget.environment.title,
         debugShowCheckedModeBanner: false,
         scaffoldMessengerKey: _messenger,
         theme: AppTheme.light(themeState.seedColor),
@@ -321,18 +329,26 @@ class _RouterAppState extends State<_RouterApp> {
         themeMode: themeState.mode,
         routerConfig: _appRouter.router,
         builder: (context, child) {
-          if (context.read<AuthRepository>() is! FirebaseAuthRepository ||
+          final content = widget.environment == AppEnvironment.dev
+              ? Banner(
+                  message: 'DEV',
+                  location: BannerLocation.topEnd,
+                  child: child!,
+                )
+              : child!;
+          if (!widget.environment.usesFirebase ||
+              context.read<AuthRepository>() is! FirebaseAuthRepository ||
               _simularError ||
               _simularErrorAlta ||
               _simulateUpdateError ||
               context.findAncestorWidgetOfExactType<WalletApp>()?.repository !=
                   null) {
-            return child!;
+            return content;
           }
           return BlocBuilder<AuthBloc, AuthState>(
             buildWhen: (_, next) => next is! AuthLoading,
             builder: (context, state) {
-              if (state is! AuthAuthenticated) return child!;
+              if (state is! AuthAuthenticated) return content;
               final uid = state.user.uid;
               return RepositoryProvider<WalletRepository>(
                 key: ValueKey(uid),
@@ -343,7 +359,7 @@ class _RouterAppState extends State<_RouterApp> {
                     repository: context.read<WalletRepository>(),
                     reactive: true,
                   )..add(const MovementsStarted()),
-                  child: child!,
+                  child: content,
                 ),
               );
             },

@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:wallet_unsaac/core/config/app_environment.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/firebase_options.dart';
 
@@ -21,7 +22,17 @@ abstract final class FirebaseBootstrap {
     }
   }
 
-  static Future<FirebaseStatus> initialize() async {
+  static Future<FirebaseStatus> initialize({
+    AppEnvironment? environment,
+  }) async {
+    final selected = environment ?? EnvironmentConfig.current;
+    if (!selected.usesFirebase) {
+      return const FirebaseStatus.notConfigured(
+        detail:
+            'Entorno DEV: cuentas y movimientos de prueba solo en memoria. '
+            'No se conecta a Firebase ni modifica datos de producción.',
+      );
+    }
     if (!isConfigured) {
       return const FirebaseStatus.notConfigured();
     }
